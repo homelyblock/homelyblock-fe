@@ -42,6 +42,7 @@ export const messages = {
     services: "सेवा",
     pending: "{count} लक्ष देण्यासारखे",
     societies: "सोसायट्या",
+    themes: "थीम",
     profile: "प्रोफाइल",
     signOut: "साइन आउट",
     groupCommunity: "समुदाय",

@@ -41,6 +41,7 @@ export const messages = {
     services: "Services",
     pending: "{count} needing attention",
     societies: "Societies",
+    themes: "Themes",
     profile: "Profile",
     signOut: "Sign out",
     groupCommunity: "Community",

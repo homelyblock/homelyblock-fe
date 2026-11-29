@@ -17,6 +17,7 @@ export async function AppFrame({ children }: AppFrameProps) {
         signOutReturnTo={
           me.platformRole === "PLATFORM_OWNER" ? "/admin/sign-in" : "/sign-in"
         }
+        isPlatformOwner={me.platformRole === "PLATFORM_OWNER"}
       />
       <main id="main" className="md:pb-[env(safe-area-inset-bottom)]">
         {children}

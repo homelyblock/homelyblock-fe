@@ -2,6 +2,10 @@
  * Generates HomelyBlock PWA icons from the brand mark (evergreen house).
  * Pure Node (zlib only) — no extra dependencies.
  *
+ * Icons are intentionally theme-independent: the installed app icon is a fixed
+ * HomelyBlock mark. Platform theme changes update in-app CSS tokens and, where
+ * supported, browser theme_color — not these raster assets.
+ *
  * Usage: node scripts/generate-pwa-icons.mjs
  */
 import { createWriteStream, mkdirSync } from "node:fs";

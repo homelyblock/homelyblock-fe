@@ -13,19 +13,21 @@ type TopBarProps = {
   email?: string | null;
   displayName?: string | null;
   signOutReturnTo?: "/sign-in" | "/admin/sign-in";
+  isPlatformOwner?: boolean;
 };
 
 export function TopBar({
   email,
   displayName,
   signOutReturnTo = "/sign-in",
+  isPlatformOwner = false,
 }: TopBarProps) {
   const pathname = usePathname();
   const label = displayName || email || "Account";
   const societyApp = isSocietyAppPath(pathname);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-card pt-[env(safe-area-inset-top)] text-card-foreground">
+    <header className="sticky top-0 z-30 border-b border-border bg-[var(--theme-top-nav)] pt-[env(safe-area-inset-top)] text-[var(--theme-top-nav-text)]">
       <div className="flex h-14 items-center gap-2 px-3 sm:gap-3 sm:px-6">
         <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
           <div className="min-w-0">
@@ -44,7 +46,12 @@ export function TopBar({
             <ThemeSwitcher />
             <LanguageSwitcher className="max-w-28" />
           </div>
-          <AccountMenu label={label} email={email} signOutReturnTo={signOutReturnTo} />
+          <AccountMenu
+            label={label}
+            email={email}
+            signOutReturnTo={signOutReturnTo}
+            isPlatformOwner={isPlatformOwner}
+          />
         </div>
       </div>
     </header>

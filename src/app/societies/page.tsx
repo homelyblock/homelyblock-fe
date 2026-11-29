@@ -62,9 +62,17 @@ export default async function SocietiesPage() {
         }
         actions={
           isPlatformOwner ? (
-            <Link href="/societies/new" className={buttonVariants()}>
-              Create society
-            </Link>
+            <>
+              <Link
+                href="/themes"
+                className={buttonVariants({ variant: "outline" })}
+              >
+                Themes
+              </Link>
+              <Link href="/societies/new" className={buttonVariants()}>
+                Create society
+              </Link>
+            </>
           ) : null
         }
       />

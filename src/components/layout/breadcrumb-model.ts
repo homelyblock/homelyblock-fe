@@ -1,5 +1,6 @@
 const LABELS: Record<string, string> = {
   societies: "Societies",
+  themes: "Themes",
   new: "New",
   edit: "Edit",
   profile: "Profile",
@@ -44,9 +45,11 @@ export function breadcrumbItems(pathname: string): BreadcrumbItem[] {
       const label =
         previous === "societies"
           ? "Society"
-          : previous === "bills"
-            ? "Bill"
-            : "Details";
+          : previous === "themes"
+            ? "Theme"
+            : previous === "bills"
+              ? "Bill"
+              : "Details";
       items.push({ href, label });
       return;
     }

@@ -83,13 +83,23 @@
   --theme-warning: #8a5a12;
   --theme-danger: #9f2d2d;
   --theme-info: #3d5563;
+  /* Platform-themeable chrome tokens (defaults match Evergreen & Ivory). */
+  --theme-sidebar: #ffffff;
+  --theme-sidebar-foreground: var(--theme-text);
+  --theme-sidebar-accent: var(--theme-sage);
+  --theme-sidebar-accent-foreground: var(--theme-primary);
+  --theme-top-nav: #ffffff;
+  --theme-top-nav-text: var(--theme-text);
+  --theme-input-background: #ffffff;
+  --theme-input-border: var(--theme-border);
+  --theme-focus-ring: var(--theme-primary);
   /* Single “needs action” accent — warm, not neon. */
   --theme-attention: #8a5a12;
   --theme-attention-soft: color-mix(in srgb, var(--theme-attention) 12%, var(--theme-surface));
-  --theme-overlay: color-mix(in srgb, #303b35 48%, transparent);
-  --theme-shadow: 0 1px 2px color-mix(in srgb, #303b35 6%, transparent);
-  --theme-shadow-raised: 0 1px 2px color-mix(in srgb, #303b35 5%, transparent),
-    0 8px 24px color-mix(in srgb, #303b35 6%, transparent);
+  --theme-overlay: color-mix(in srgb, var(--theme-text) 48%, transparent);
+  --theme-shadow: 0 1px 2px color-mix(in srgb, var(--theme-text) 6%, transparent);
+  --theme-shadow-raised: 0 1px 2px color-mix(in srgb, var(--theme-text) 5%, transparent),
+    0 8px 24px color-mix(in srgb, var(--theme-text) 6%, transparent);
 
   --background: var(--theme-bg);
   --foreground: var(--theme-text);
@@ -107,22 +117,22 @@
   --accent-foreground: var(--theme-primary);
   --destructive: var(--theme-danger);
   --border: var(--theme-border);
-  --input: var(--theme-border);
-  --ring: var(--theme-primary);
+  --input: var(--theme-input-border);
+  --ring: var(--theme-focus-ring);
   --chart-1: var(--theme-primary);
   --chart-2: var(--theme-accent-strong);
   --chart-3: var(--theme-info);
   --chart-4: var(--theme-success);
   --chart-5: var(--theme-warning);
   --radius: 0.75rem;
-  --sidebar: #ffffff;
-  --sidebar-foreground: var(--theme-text);
+  --sidebar: var(--theme-sidebar);
+  --sidebar-foreground: var(--theme-sidebar-foreground);
   --sidebar-primary: var(--theme-primary);
   --sidebar-primary-foreground: var(--theme-primary-foreground);
-  --sidebar-accent: var(--theme-sage);
-  --sidebar-accent-foreground: var(--theme-primary);
+  --sidebar-accent: var(--theme-sidebar-accent);
+  --sidebar-accent-foreground: var(--theme-sidebar-accent-foreground);
   --sidebar-border: var(--theme-border);
-  --sidebar-ring: var(--theme-primary);
+  --sidebar-ring: var(--theme-focus-ring);
   --sidebar-heading: var(--theme-accent-strong);
 }
 
@@ -153,6 +163,15 @@
   --theme-warning: #e3c07a;
   --theme-danger: #f0b0b0;
   --theme-info: #a9c3d2;
+  --theme-sidebar: var(--theme-surface-raised);
+  --theme-sidebar-foreground: var(--theme-text);
+  --theme-sidebar-accent: var(--theme-sage);
+  --theme-sidebar-accent-foreground: var(--theme-text);
+  --theme-top-nav: var(--theme-surface-raised);
+  --theme-top-nav-text: var(--theme-text);
+  --theme-input-background: var(--theme-surface-raised);
+  --theme-input-border: var(--theme-border);
+  --theme-focus-ring: var(--theme-primary);
   --theme-attention: #e3c07a;
   --theme-attention-soft: color-mix(in srgb, var(--theme-attention) 16%, var(--theme-surface));
   --theme-overlay: color-mix(in srgb, #070c09 64%, transparent);
@@ -176,21 +195,21 @@
   --accent-foreground: var(--theme-accent-foreground);
   --destructive: var(--theme-danger);
   --border: var(--theme-border);
-  --input: var(--theme-border);
-  --ring: var(--theme-primary);
+  --input: var(--theme-input-border);
+  --ring: var(--theme-focus-ring);
   --chart-1: var(--theme-primary);
   --chart-2: var(--theme-accent-strong);
   --chart-3: var(--theme-info);
   --chart-4: var(--theme-success);
   --chart-5: var(--theme-warning);
-  --sidebar: var(--theme-surface-raised);
-  --sidebar-foreground: var(--theme-text);
+  --sidebar: var(--theme-sidebar);
+  --sidebar-foreground: var(--theme-sidebar-foreground);
   --sidebar-primary: var(--theme-primary);
   --sidebar-primary-foreground: var(--theme-primary-foreground);
-  --sidebar-accent: var(--theme-sage);
-  --sidebar-accent-foreground: var(--theme-text);
+  --sidebar-accent: var(--theme-sidebar-accent);
+  --sidebar-accent-foreground: var(--theme-sidebar-accent-foreground);
   --sidebar-border: var(--theme-border);
-  --sidebar-ring: var(--theme-primary);
+  --sidebar-ring: var(--theme-focus-ring);
   --sidebar-heading: var(--theme-accent-strong);
 }
 

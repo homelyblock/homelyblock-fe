@@ -1,54 +1,21 @@
 import type { MetadataRoute } from "next";
+import { buildWebManifest } from "@/features/pwa/web-manifest";
+import { loadActiveThemeSafe } from "@/features/themes/load-active-theme";
+import { EVERGREEN_IVORY_COLORS } from "@/features/themes/theme-colors";
 
-export default function manifest(): MetadataRoute.Manifest {
-  return {
-    name: "HomelyBlock",
-    short_name: "HomelyBlock",
-    description:
-      "Manage residents, maintenance, visitors, complaints and everyday society operations in one simple platform.",
-    start_url: "/",
-    scope: "/",
-    display: "standalone",
-    orientation: "portrait-primary",
-    background_color: "#f7f6f0",
-    theme_color: "#244c3a",
-    lang: "en-IN",
-    categories: ["business", "productivity", "utilities"],
-    icons: [
-      {
-        src: "/icons/icon-192.png",
-        sizes: "192x192",
-        type: "image/png",
-        purpose: "any",
-      },
-      {
-        src: "/icons/icon-512.png",
-        sizes: "512x512",
-        type: "image/png",
-        purpose: "any",
-      },
-      {
-        src: "/icons/icon-maskable-512.png",
-        sizes: "512x512",
-        type: "image/png",
-        purpose: "maskable",
-      },
-    ],
-    shortcuts: [
-      {
-        name: "Sign in",
-        short_name: "Sign in",
-        description: "Sign in to HomelyBlock",
-        url: "/sign-in",
-        icons: [{ src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
-      },
-      {
-        name: "My societies",
-        short_name: "Societies",
-        description: "Open your societies list",
-        url: "/societies",
-        icons: [{ src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
-      },
-    ],
-  };
+/**
+ * Web App Manifest. `theme_color` / `background_color` follow the active
+ * platform theme when the manifest is fetched.
+ *
+ * Limitation: already-installed PWAs often cache the manifest and splash
+ * assets. OS splash screens and home-screen icons are not guaranteed to update
+ * when a Platform Owner applies a new theme. In-app CSS tokens still update.
+ * Icons remain the fixed HomelyBlock mark (see scripts/generate-pwa-icons.mjs).
+ */
+export default async function manifest(): Promise<MetadataRoute.Manifest> {
+  const theme = await loadActiveThemeSafe();
+  return buildWebManifest({
+    themeColor: theme.colors.primary || EVERGREEN_IVORY_COLORS.primary,
+    backgroundColor: theme.colors.background || EVERGREEN_IVORY_COLORS.background,
+  });
 }

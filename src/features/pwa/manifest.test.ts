@@ -3,7 +3,8 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
-import manifest from "../../app/manifest.ts";
+import { EVERGREEN_IVORY_COLORS } from "../themes/theme-colors.ts";
+import { buildWebManifest } from "./web-manifest.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 
@@ -14,15 +15,18 @@ function pngSize(path: string) {
 }
 
 describe("web app manifest", () => {
-  it("declares HomelyBlock identity and safe install settings", () => {
-    const data = manifest();
+  it("declares HomelyBlock identity and themeable chrome colors", () => {
+    const data = buildWebManifest({
+      themeColor: EVERGREEN_IVORY_COLORS.primary,
+      backgroundColor: EVERGREEN_IVORY_COLORS.background,
+    });
     assert.equal(data.name, "HomelyBlock");
     assert.equal(data.short_name, "HomelyBlock");
     assert.equal(data.display, "standalone");
     assert.equal(data.start_url, "/");
     assert.equal(data.scope, "/");
-    assert.equal(data.theme_color, "#244c3a");
-    assert.equal(data.background_color, "#f7f6f0");
+    assert.equal(data.theme_color, EVERGREEN_IVORY_COLORS.primary);
+    assert.equal(data.background_color, EVERGREEN_IVORY_COLORS.background);
     assert.ok(!String(data.start_url).includes("token"));
     assert.ok(!String(data.start_url).includes("?"));
     assert.ok(data.icons?.some((icon) => icon.purpose === "maskable"));
@@ -35,6 +39,15 @@ describe("web app manifest", () => {
         `unexpected shortcut ${shortcut.url}`,
       );
     }
+  });
+
+  it("accepts non-Evergreen theme colors for chrome metadata", () => {
+    const data = buildWebManifest({
+      themeColor: "#4b9dd8",
+      backgroundColor: "#f5f8fb",
+    });
+    assert.equal(data.theme_color, "#4b9dd8");
+    assert.equal(data.background_color, "#f5f8fb");
   });
 
   it("ships icon files matching declared dimensions", () => {

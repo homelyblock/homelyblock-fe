@@ -14,12 +14,14 @@ type AccountMenuProps = {
   label: string;
   email?: string | null;
   signOutReturnTo?: "/sign-in" | "/admin/sign-in";
+  isPlatformOwner?: boolean;
 };
 
 export function AccountMenu({
   label,
   email,
   signOutReturnTo = "/sign-in",
+  isPlatformOwner = false,
 }: AccountMenuProps) {
   const pathname = usePathname();
   const { t } = useI18n();
@@ -81,6 +83,16 @@ export function AccountMenu({
           >
             {t("nav.societies")}
           </Link>
+          {isPlatformOwner ? (
+            <Link
+              href="/themes"
+              role="menuitem"
+              className="block rounded-md px-2 py-2 text-sm hover:bg-muted"
+              onClick={() => setOpenPath(null)}
+            >
+              {t("nav.themes")}
+            </Link>
+          ) : null}
           <Link
             href="/profile"
             role="menuitem"
