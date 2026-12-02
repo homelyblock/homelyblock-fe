@@ -81,7 +81,7 @@ export function HouseholdList({ societyId }: HouseholdListProps) {
         <ul className="module-list">
           {query.data?.items.map((member) => (
             <li key={member.id}>
-              <div className="list-row px-3.5 py-3 sm:px-4">
+              <div className="list-row px-3 py-2.5 sm:px-3.5">
                 <EntityIdentity
                   title={member.name}
                   subtitle={
@@ -96,7 +96,7 @@ export function HouseholdList({ societyId }: HouseholdListProps) {
                     member.isActive ? (
                       <Link
                         href={`/societies/${societyId}/household/${member.id}/edit`}
-                        className="inline-flex min-h-11 items-center text-sm font-medium text-foreground underline-offset-4 hover:underline md:min-h-0"
+                        className="inline-flex h-9 items-center px-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
                       >
                         Edit
                       </Link>

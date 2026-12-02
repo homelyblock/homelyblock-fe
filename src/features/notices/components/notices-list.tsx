@@ -167,11 +167,11 @@ function NoticesListInner({ societyId, canManage }: NoticesListProps) {
               <li key={notice.id}>
                 <Link
                   href={`/societies/${societyId}/notices/${notice.id}`}
-                  className="list-row group flex min-h-14 items-start justify-between gap-3 px-3.5 py-3 transition-colors hover:bg-muted/50 sm:px-4"
+                  className="list-row group flex items-start justify-between gap-2.5 px-3 py-2.5 transition-colors hover:bg-muted/50 sm:px-3.5"
                 >
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <p className="text-base font-semibold tracking-tight text-foreground">
+                  <div className="min-w-0 flex-1 space-y-0.5">
+                    <div className="flex flex-wrap items-center gap-1">
+                      <p className="text-sm font-semibold tracking-tight text-foreground sm:text-base">
                         {notice.title}
                       </p>
                       <StatusBadge value={notice.status} />
@@ -182,7 +182,7 @@ function NoticesListInner({ societyId, canManage }: NoticesListProps) {
                         <Badge tone="neutral">{t("work.read")}</Badge>
                       ) : null}
                     </div>
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-xs text-muted-foreground sm:text-sm">
                       {t(`status.${notice.category}`)} ·{" "}
                       {t(`status.${notice.audienceType}`)}
                     </p>

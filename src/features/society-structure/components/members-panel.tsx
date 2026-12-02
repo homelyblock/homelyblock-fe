@@ -550,7 +550,9 @@ function MembersPanelInner({ societyId, canManage }: MembersPanelProps) {
                   key: "edit",
                   label: t("common.edit"),
                   variant: "outline",
-                  primary: actions.every((action) => !action.primary),
+                  // Keep Edit in the overflow when other actions exist so the
+                  // row stays a single compact line on phones.
+                  primary: actions.length === 0,
                   disabled: pending,
                   onClick: () => {
                     setEditing(member);
@@ -561,7 +563,7 @@ function MembersPanelInner({ societyId, canManage }: MembersPanelProps) {
               }
 
               return (
-                <li key={member.id} className="list-row px-3.5 py-3 sm:px-4">
+                <li key={member.id} className="list-row px-3 py-2.5 sm:px-3.5">
                   <EntityIdentity
                     title={member.displayName}
                     email={member.email}

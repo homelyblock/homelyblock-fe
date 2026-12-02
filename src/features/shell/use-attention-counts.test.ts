@@ -66,7 +66,8 @@ describe("notice form and list stabilization", () => {
 
   it("uses denser list-row cards and clearer date labels", () => {
     assert.match(noticesList, /list-row/);
-    assert.match(noticesList, /text-base font-semibold/);
+    assert.match(noticesList, /font-semibold/);
+    assert.match(noticesList, /sm:text-base/);
     assert.match(noticesList, /status === "DRAFT"/);
   });
 });

@@ -167,7 +167,7 @@ function VisitorsListInner({ societyId, canManage }: VisitorsListProps) {
             <li key={visitor.id}>
               <Link
                 href={`/societies/${societyId}/visitors/${visitor.id}`}
-                className="list-row block px-3.5 py-3 transition-colors hover:bg-muted/50 sm:px-4"
+                className="list-row block px-3 py-2.5 transition-colors hover:bg-muted/50 sm:px-3.5"
               >
                 <EntityIdentity
                   title={visitor.visitorName}

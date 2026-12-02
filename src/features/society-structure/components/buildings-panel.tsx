@@ -177,7 +177,7 @@ export function BuildingsPanel({ societyId, canManage }: BuildingsPanelProps) {
             {buildings.map((building) => (
               <li
                 key={building.id}
-                className="list-row flex flex-wrap items-center justify-between gap-3 px-3.5 py-3 sm:px-4"
+                className="list-row flex items-center justify-between gap-2.5 px-3 py-2.5 sm:px-3.5"
               >
                 <div className="min-w-0 flex-1 space-y-1">
                   <p className="text-base font-semibold tracking-tight text-foreground">

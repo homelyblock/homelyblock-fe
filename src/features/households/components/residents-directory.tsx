@@ -88,7 +88,7 @@ export function ResidentsDirectory({ societyId }: ResidentsDirectoryProps) {
         <ul className="module-list">
           {items.map((item) => (
             <li key={item.membershipId}>
-              <div className="list-row space-y-2 px-3.5 py-3 sm:px-4">
+              <div className="list-row space-y-1.5 px-3 py-2.5 sm:px-3.5">
                 <EntityIdentity
                   title={item.displayName}
                   subtitle={
@@ -105,17 +105,17 @@ export function ResidentsDirectory({ societyId }: ResidentsDirectoryProps) {
                     item.primaryUnitId ? (
                       <Link
                         href={`/societies/${societyId}/residents/units/${item.primaryUnitId}`}
-                        className="text-sm font-medium text-foreground underline-offset-4 hover:underline"
+                        className="inline-flex h-9 max-w-[7.5rem] items-center truncate px-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
                       >
-                        Unit occupancy
+                        Unit
                       </Link>
                     ) : null
                   }
                 />
                 {item.householdMembers.length > 0 ? (
-                  <ul className="space-y-1 border-t border-border pt-2 text-xs text-muted-foreground sm:ml-14">
+                  <ul className="space-y-0.5 border-t border-border pt-1.5 text-xs text-muted-foreground sm:ml-11">
                     {item.householdMembers.map((member) => (
-                      <li key={member.id}>
+                      <li key={member.id} className="truncate">
                         {member.name} · {member.relationship.replaceAll("_", " ")}
                       </li>
                     ))}

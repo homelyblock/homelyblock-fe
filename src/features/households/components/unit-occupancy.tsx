@@ -161,7 +161,7 @@ export function UnitOccupancy({ societyId, unitId }: UnitOccupancyProps) {
         {query.data?.items.map((item) => (
           <li
             key={item.membershipId}
-            className="list-row space-y-2 px-3.5 py-3 sm:px-4"
+            className="list-row space-y-1.5 px-3 py-2.5 sm:px-3.5"
           >
             <EntityIdentity
               title={item.displayName}
@@ -174,14 +174,14 @@ export function UnitOccupancy({ societyId, unitId }: UnitOccupancyProps) {
               showAvatar
             />
             {item.householdMembers.length === 0 ? (
-              <p className="text-xs text-muted-foreground sm:ml-14">
+              <p className="text-xs text-muted-foreground sm:ml-11">
                 No active household members.
               </p>
             ) : (
-              <ul className="space-y-1 border-t border-border pt-2 text-xs text-muted-foreground sm:ml-14">
+              <ul className="space-y-1 border-t border-border pt-1.5 text-xs text-muted-foreground sm:ml-11">
                 {item.householdMembers.map((member) => (
-                  <li key={member.id} className="flex flex-wrap items-center justify-between gap-2">
-                    <span>
+                  <li key={member.id} className="flex items-center justify-between gap-2">
+                    <span className="min-w-0 truncate">
                       {member.name} · {member.relationship.replaceAll("_", " ")}
                       {member.phone ? ` · ${formatIndianPhone(member.phone)}` : ""}
                     </span>

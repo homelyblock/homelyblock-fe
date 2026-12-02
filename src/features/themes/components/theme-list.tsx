@@ -136,34 +136,38 @@ export function ThemeList() {
             },
           ];
           return (
-            <li key={theme.id} className="list-row space-y-3 px-3.5 py-3 sm:px-4">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0 flex-1 space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-base font-semibold tracking-tight text-foreground">
+            <li key={theme.id} className="list-row px-3 py-2.5 sm:px-3.5">
+              <div className="flex items-start gap-2.5">
+                <div className="min-w-0 flex-1 space-y-0.5">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <h2 className="text-sm font-semibold tracking-tight text-foreground sm:text-base">
                       {theme.name}
                     </h2>
                     {theme.isActive ? (
-                      <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
+                      <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">
                         Active
                       </span>
                     ) : null}
                     {theme.isSystem ? (
-                      <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                      <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
                         Built-in
                       </span>
                     ) : null}
                   </div>
                   {theme.description ? (
-                    <p className="text-sm text-muted-foreground">{theme.description}</p>
+                    <p className="line-clamp-2 text-xs text-muted-foreground sm:text-sm">
+                      {theme.description}
+                    </p>
                   ) : null}
-                  <p className="text-xs text-muted-foreground">
-                    Updated {formatDateTime(theme.updatedAt)}
-                  </p>
+                  <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                    <ThemeSwatches colors={theme.colors} />
+                    <p className="text-xs text-muted-foreground">
+                      Updated {formatDateTime(theme.updatedAt)}
+                    </p>
+                  </div>
                 </div>
-                <ThemeSwatches colors={theme.colors} />
+                <ActionMenu actions={actions} />
               </div>
-              <ActionMenu actions={actions} />
             </li>
           );
         })}

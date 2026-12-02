@@ -8,7 +8,7 @@ type PersonAvatarProps = {
 };
 
 /** Soft sage initials chip for people and similar entities. */
-export function PersonAvatar({ name, email, size = "md" }: PersonAvatarProps) {
+export function PersonAvatar({ name, email, size = "sm" }: PersonAvatarProps) {
   const initials = userInitials(name === email ? null : name, email);
   const sizeClass =
     size === "sm"
@@ -35,8 +35,8 @@ type EntityIdentityProps = {
 };
 
 /**
- * Compact identity block used by Members-style mobile list rows:
- * optional avatar + title + subtitle/meta, with optional trailing actions.
+ * Compact identity block used by Members-style list rows:
+ * avatar + title/meta on the left, actions top-right on the same row.
  */
 export function EntityIdentity({
   title,
@@ -47,23 +47,23 @@ export function EntityIdentity({
   trailing,
 }: EntityIdentityProps) {
   return (
-    <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start">
-      <div className="flex min-w-0 flex-1 items-start gap-3">
-        {showAvatar ? <PersonAvatar name={title} email={email} /> : null}
-        <div className="min-w-0 flex-1 space-y-1">
-          <p className="truncate text-base font-semibold tracking-tight text-foreground">
-            {title}
-          </p>
-          {subtitle ? (
-            <div className="text-sm text-muted-foreground">{subtitle}</div>
-          ) : null}
-          {meta ? (
-            <div className="flex flex-wrap items-center gap-1.5">{meta}</div>
-          ) : null}
-        </div>
+    <div className="flex min-w-0 items-start gap-2.5">
+      {showAvatar ? <PersonAvatar name={title} email={email} /> : null}
+      <div className="min-w-0 flex-1 space-y-0.5">
+        <p className="truncate text-sm font-semibold tracking-tight text-foreground sm:text-base">
+          {title}
+        </p>
+        {subtitle ? (
+          <div className="truncate text-xs text-muted-foreground sm:text-sm">
+            {subtitle}
+          </div>
+        ) : null}
+        {meta ? (
+          <div className="flex flex-wrap items-center gap-1 pt-0.5">{meta}</div>
+        ) : null}
       </div>
       {trailing ? (
-        <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 sm:pt-0.5">
+        <div className="-mr-0.5 -mt-0.5 flex shrink-0 items-start justify-end gap-1.5">
           {trailing}
         </div>
       ) : null}

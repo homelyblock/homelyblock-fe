@@ -171,11 +171,11 @@ export function ServicesList({ societyId, canManage }: ServicesListProps) {
             : null;
           return (
             <li key={provider.id}>
-              <div className="list-row flex min-h-14 items-start justify-between gap-3 px-3.5 py-3 sm:px-4">
+              <div className="list-row flex items-start justify-between gap-2.5 px-3 py-2.5 sm:px-3.5">
                 <div className="min-w-0 flex-1 space-y-1">
                   <Link
                     href={`/societies/${societyId}/services/${provider.id}`}
-                    className="text-base font-semibold tracking-tight text-foreground underline-offset-4 hover:underline"
+                    className="text-sm font-semibold tracking-tight text-foreground underline-offset-4 hover:underline sm:text-base"
                   >
                     {provider.name}
                   </Link>

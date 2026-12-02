@@ -25,7 +25,7 @@ type ActionMenuProps = {
 
 /**
  * Responsive action cluster: primary buttons stay visible; remaining actions
- * collapse into a More menu on phones so list rows stay compact.
+ * collapse into a compact More menu on phones so list rows stay dense.
  */
 export function ActionMenu({ actions, label }: ActionMenuProps) {
   const { t } = useI18n();
@@ -34,7 +34,11 @@ export function ActionMenu({ actions, label }: ActionMenuProps) {
   const [open, setOpen] = useState(false);
   const primary = actions.filter((action) => action.primary);
   const overflow = actions.filter((action) => !action.primary);
-  const showOverflow = overflow.length > 0;
+  /** One leftover action is shown inline instead of a single-item More menu. */
+  const soleOverflow =
+    primary.length === 0 && overflow.length === 1 ? overflow[0] : null;
+  const menuItems = soleOverflow ? [] : overflow;
+  const showOverflow = menuItems.length > 0;
 
   useEffect(() => {
     if (!open) return;
@@ -57,7 +61,7 @@ export function ActionMenu({ actions, label }: ActionMenuProps) {
   return (
     <div
       ref={rootRef}
-      className="flex flex-wrap items-center justify-end gap-2"
+      className="flex shrink-0 flex-wrap items-start justify-end gap-1.5"
     >
       {primary.map((action) => (
         <ActionControl
@@ -66,9 +70,16 @@ export function ActionMenu({ actions, label }: ActionMenuProps) {
           onDone={() => setOpen(false)}
         />
       ))}
+      {soleOverflow ? (
+        <ActionControl
+          key={soleOverflow.key}
+          action={soleOverflow}
+          onDone={() => setOpen(false)}
+        />
+      ) : null}
 
-      <div className="hidden flex-wrap items-center justify-end gap-2 md:flex">
-        {overflow.map((action) => (
+      <div className="hidden flex-wrap items-start justify-end gap-1.5 md:flex">
+        {menuItems.map((action) => (
           <ActionControl
             key={action.key}
             action={action}
@@ -82,7 +93,7 @@ export function ActionMenu({ actions, label }: ActionMenuProps) {
           <Button
             type="button"
             variant="outline"
-            size="sm"
+            size="icon-sm"
             aria-expanded={open}
             aria-haspopup="menu"
             aria-controls={menuId}
@@ -96,9 +107,9 @@ export function ActionMenu({ actions, label }: ActionMenuProps) {
             <div
               id={menuId}
               role="menu"
-              className="motion-rise absolute right-0 z-30 mt-2 min-w-44 rounded-2xl border border-border bg-card p-1.5 text-card-foreground shadow-xl"
+              className="motion-rise absolute right-0 z-30 mt-1.5 min-w-40 rounded-xl border border-border bg-card p-1 text-card-foreground shadow-xl"
             >
-              {overflow.map((action) => (
+              {menuItems.map((action) => (
                 <MenuItem
                   key={action.key}
                   action={action}
@@ -168,7 +179,7 @@ function MenuItem({
   action: ActionMenuItem;
   onDone: () => void;
 }) {
-  const className = `flex w-full items-center rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-colors ${
+  const className = `flex w-full items-center rounded-lg px-2.5 py-2 text-left text-sm font-medium transition-colors ${
     action.variant === "destructive"
       ? "text-destructive hover:bg-destructive/10"
       : "text-foreground hover:bg-muted/70"
