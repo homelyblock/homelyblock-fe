@@ -296,6 +296,7 @@ export const messages = {
     chartMonths: "मागील सहा महिने",
     chartCollected: "जमा",
     chartOpened: "नवीन तक्रारी",
+    chartEmpty: "या कालावधीत अजून काही नोंदलेले नाही.",
     visitors: "पाहुणे",
     viewVisitors: "पाहुणे पाहा",
     pendingApprovals: "मंजुरीची वाट",

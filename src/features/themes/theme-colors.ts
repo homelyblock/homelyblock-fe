@@ -63,32 +63,50 @@ export const THEME_CSS_VAR_MAP: Record<ThemeColorKey, string> = {
 };
 
 export const EVERGREEN_IVORY_COLORS: ThemeColors = {
-  primary: "#244c3a",
-  primaryHover: "#1b3c2c",
-  primaryLight: "#dce8de",
+  primary: "#243b2f",
+  primaryHover: "#1a2c23",
+  primaryLight: "#e4ede4",
   primaryForeground: "#ffffff",
-  accentStrong: "#37634e",
-  background: "#f7f6f0",
+  accentStrong: "#3d7656",
+  background: "#f8f6f0",
   surface: "#ffffff",
-  surfaceMuted: "#f0f1ec",
-  tableHeader: "#f0f1ec",
-  text: "#303b35",
-  textSecondary: "#5c675e",
-  border: "#e5e7e1",
-  sidebar: "#ffffff",
-  sidebarForeground: "#303b35",
-  sidebarAccent: "#dce8de",
-  sidebarAccentForeground: "#244c3a",
-  topNav: "#ffffff",
-  topNavText: "#303b35",
+  surfaceMuted: "#f3f0e8",
+  tableHeader: "#f3f0e8",
+  text: "#252b27",
+  textSecondary: "#556057",
+  border: "#e6e1d6",
+  sidebar: "#f4f1e8",
+  sidebarForeground: "#252b27",
+  sidebarAccent: "#e4ede4",
+  sidebarAccentForeground: "#243b2f",
+  topNav: "#fbf9f4",
+  topNavText: "#252b27",
   inputBackground: "#ffffff",
-  inputBorder: "#e5e7e1",
-  focusRing: "#244c3a",
+  inputBorder: "#e6e1d6",
+  focusRing: "#243b2f",
   success: "#1f6b3a",
   warning: "#8a5a12",
   danger: "#9f2d2d",
   info: "#3d5563",
 };
+
+/** Previous stock Evergreen values. Live themes that still use them adopt the refined palette. */
+const PREVIOUS_STOCK_PRIMARY = "#244c3a";
+const PREVIOUS_STOCK_BACKGROUND = "#f7f6f0";
+
+export function refineStockPalette(colors: ThemeColors): ThemeColors {
+  try {
+    if (
+      normalizeHex(colors.primary) === PREVIOUS_STOCK_PRIMARY &&
+      normalizeHex(colors.background) === PREVIOUS_STOCK_BACKGROUND
+    ) {
+      return EVERGREEN_IVORY_COLORS;
+    }
+  } catch {
+    return colors;
+  }
+  return colors;
+}
 
 export const THEME_COLOR_GROUPS: Array<{
   id: string;
@@ -334,8 +352,8 @@ export function colorsToDarkCssDeclarations(colors: ThemeColors): string {
   const text = normalizeHex(colors.background);
   const textSecondary = normalizeHex(colors.primaryLight);
   return [
-    `--theme-bg:#121916;`,
-    `--theme-surface:#1c2621;`,
+    `--theme-bg:#101613;`,
+    `--theme-surface:#1a2420;`,
     `--theme-surface-raised:#24302a;`,
     `--theme-surface-muted:#24302a;`,
     `--theme-table-header:#24302a;`,
@@ -348,7 +366,7 @@ export function colorsToDarkCssDeclarations(colors: ThemeColors): string {
     `--theme-accent-strong:${primaryLight};`,
     `--theme-text:${text};`,
     `--theme-text-secondary:${textSecondary};`,
-    `--theme-border:#3f4f47;`,
+    `--theme-border:#3a4a42;`,
     `--theme-sidebar:#24302a;`,
     `--theme-sidebar-foreground:${text};`,
     `--theme-sidebar-accent:${primaryHover};`,
@@ -356,7 +374,7 @@ export function colorsToDarkCssDeclarations(colors: ThemeColors): string {
     `--theme-top-nav:#24302a;`,
     `--theme-top-nav-text:${text};`,
     `--theme-input-background:#24302a;`,
-    `--theme-input-border:#3f4f47;`,
+    `--theme-input-border:#3a4a42;`,
     `--theme-focus-ring:${primaryLight};`,
     `--theme-success:${normalizeHex(colors.success)};`,
     `--theme-warning:${normalizeHex(colors.warning)};`,

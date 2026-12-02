@@ -34,10 +34,12 @@ export function PlatformOverview() {
             <Stat label={t("shell.platformMemberships")} value={stats?.memberships} />
           </dl>
           <div className="grid min-w-0 gap-4 md:grid-cols-2">
-            <div className="surface-card min-w-0 px-4 py-3">
+            <div className="chart-card">
               <MonthColumns
                 caption={t("shell.platformActivity")}
                 seriesLabel={t("shell.platformActivity")}
+                emptyLabel={t("dashboard.chartEmpty")}
+                tone="accent"
                 locale={intl}
                 points={monthly.map((point) => ({
                   month: point.month,
@@ -45,10 +47,11 @@ export function PlatformOverview() {
                 }))}
               />
             </div>
-            <div className="surface-card min-w-0 px-4 py-3">
+            <div className="chart-card">
               <MonthColumns
                 caption={t("shell.platformNewSocieties")}
                 seriesLabel={t("shell.platformNewSocieties")}
+                emptyLabel={t("dashboard.chartEmpty")}
                 locale={intl}
                 points={monthly.map((point) => ({
                   month: point.month,
@@ -66,8 +69,8 @@ export function PlatformOverview() {
 function Stat({ label, value }: { label: string; value: number | undefined }) {
   return (
     <div className="metric-tile min-w-0">
-      <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
-      <dd className="mt-1 text-xl font-semibold tracking-tight text-foreground tabular-nums sm:text-2xl">
+      <dt className="type-caption text-muted-foreground">{label}</dt>
+      <dd className="type-metric mt-1 text-foreground">
         {value === undefined ? "…" : value}
       </dd>
     </div>

@@ -153,16 +153,16 @@ function ComplaintsOverviewInner({
                   key={String(label)}
                   className="metric-tile"
                 >
-                  <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  <p className="type-caption text-muted-foreground">
                     {label}
                   </p>
-                  <p className="mt-1 text-xl font-semibold tracking-tight text-foreground">
+                  <p className="type-metric mt-1 text-foreground">
                     {value}
                   </p>
                 </div>
               ))}
               <div className="metric-tile sm:col-span-2">
-                <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                <p className="type-caption text-muted-foreground">
                   By category
                 </p>
                 <p className="mt-1 text-sm text-foreground">

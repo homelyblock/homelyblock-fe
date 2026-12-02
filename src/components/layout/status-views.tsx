@@ -46,6 +46,11 @@ export function EmptyState({
 }) {
   return (
     <div className="surface-card px-5 py-9 text-center sm:px-6 sm:py-10">
+      <span aria-hidden className="icon-tile mx-auto mb-3">
+        <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.7">
+          <path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1Z" strokeLinejoin="round" />
+        </svg>
+      </span>
       <p className="text-base font-semibold tracking-tight text-foreground">{title}</p>
       {description ? (
         <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted-foreground">

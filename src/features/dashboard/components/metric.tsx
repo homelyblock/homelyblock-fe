@@ -10,11 +10,9 @@ type MetricProps = {
 export function Metric({ label, value, hint }: MetricProps) {
   return (
     <div className="metric-tile">
-      <p className="text-xs font-medium text-muted-foreground">{label}</p>
-      <p className="mt-1 text-xl font-semibold tracking-tight text-foreground tabular-nums sm:text-2xl">
-        {value}
-      </p>
-      {hint ? <p className="mt-1 text-xs text-muted-foreground">{hint}</p> : null}
+      <p className="type-caption text-muted-foreground">{label}</p>
+      <p className="type-metric mt-1 text-foreground">{value}</p>
+      {hint ? <p className="type-caption mt-1 font-normal text-muted-foreground">{hint}</p> : null}
     </div>
   );
 }
@@ -35,15 +33,15 @@ export function LinkMetric({ label, value, hint, href, emphasize }: LinkMetricPr
           : undefined
       }
     >
-      <p className="text-xs font-medium text-muted-foreground">{label}</p>
+      <p className="type-caption text-muted-foreground">{label}</p>
       <p
-        className={`mt-1 text-xl font-semibold tracking-tight tabular-nums sm:text-2xl ${
+        className={`type-metric mt-1 ${
           emphasize ? "text-[var(--theme-attention)]" : "text-foreground"
         }`}
       >
         {value}
       </p>
-      {hint ? <p className="mt-1 text-xs text-muted-foreground">{hint}</p> : null}
+      {hint ? <p className="type-caption mt-1 font-normal text-muted-foreground">{hint}</p> : null}
     </Link>
   );
 }
@@ -52,13 +50,14 @@ type SectionProps = {
   title: string;
   action?: { href: string; label: string };
   children: ReactNode;
+  className?: string;
 };
 
-export function DashboardSection({ title, action, children }: SectionProps) {
+export function DashboardSection({ title, action, children, className }: SectionProps) {
   return (
-    <section className="min-w-0 space-y-3">
+    <section className={`min-w-0 space-y-3 ${className ?? ""}`}>
       <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h2 className="min-w-0 text-base font-semibold tracking-tight text-foreground">{title}</h2>
+        <h2 className="type-section min-w-0 text-foreground">{title}</h2>
         {action ? (
           <Link
             href={action.href}

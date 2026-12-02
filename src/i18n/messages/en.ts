@@ -296,6 +296,7 @@ export const messages = {
     chartMonths: "Last six months",
     chartCollected: "Collected",
     chartOpened: "Complaints opened",
+    chartEmpty: "Nothing recorded in this range yet.",
     visitors: "Visitors",
     viewVisitors: "View visitors",
     pendingApprovals: "Awaiting approval",

@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
-import { Geist, Geist_Mono, Noto_Sans_Devanagari } from "next/font/google";
+import { Inter, Noto_Sans_Devanagari, Plus_Jakarta_Sans } from "next/font/google";
 import { AppProviders } from "@/components/providers";
 import { APPEARANCE_THEME_BOOT_SCRIPT } from "@/components/theme/appearance-theme";
 import { PlatformThemeSync } from "@/components/theme/platform-theme-sync";
@@ -14,20 +14,26 @@ import {
 import { isLocale, type Locale } from "@/i18n/types";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const jakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
   subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  display: "swap",
+  preload: false,
 });
 
 const notoDevanagari = Noto_Sans_Devanagari({
   variable: "--font-devanagari",
   subsets: ["devanagari"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600"],
+  display: "swap",
 });
 
 const siteUrl = getSiteUrl();
@@ -78,7 +84,7 @@ export async function generateViewport(): Promise<Viewport> {
         color: activeTheme.colors.primary,
       },
       // Dark browser chrome uses the deep canvas; brand primary stays light-mode.
-      { media: "(prefers-color-scheme: dark)", color: "#121916" },
+      { media: "(prefers-color-scheme: dark)", color: "#101613" },
     ],
     colorScheme: "light dark",
   };
@@ -93,7 +99,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang={locale}
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} ${notoDevanagari.variable} h-full antialiased`}
+      className={`${jakarta.variable} ${inter.variable} ${notoDevanagari.variable} h-full antialiased`}
     >
       <head>
         <style

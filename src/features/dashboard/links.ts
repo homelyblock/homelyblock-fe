@@ -128,5 +128,12 @@ export const GUARD_ACTION_LINKS: Record<string, QuickActionLink> = {
 };
 
 export function formatMoney(value: string): string {
-  return `₹${value}`;
+  const amount = Number(value);
+  if (!Number.isFinite(amount)) return value;
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(amount);
 }

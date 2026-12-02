@@ -130,17 +130,23 @@ export function SocietyBottomTabs({
                     ? `${accessible} · ${t("nav.pending", { count })}`
                     : accessible
                 }
-                className={`relative flex h-full flex-col items-center justify-center gap-px px-0.5 text-xs font-medium leading-tight ${
+                className={`relative flex h-full flex-col items-center justify-center gap-0.5 px-0.5 text-xs font-medium leading-tight ${
                   selected
                     ? "text-primary"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                <span className="relative">
+                <span
+                  className={`relative flex size-8 items-center justify-center rounded-full ${
+                    selected
+                      ? "bg-[color-mix(in_srgb,var(--theme-primary)_16%,transparent)]"
+                      : ""
+                  }`}
+                >
                   <Icon
                     aria-hidden
                     className="size-5"
-                    strokeWidth={selected ? 2.2 : 1.8}
+                    strokeWidth={selected ? 2.25 : 1.75}
                   />
                   {count > 0 ? (
                     <span className="attention-chip absolute -top-1.5 -right-2.5 min-h-5 min-w-5 px-1 text-[11px] leading-none">
@@ -164,18 +170,24 @@ export function SocietyBottomTabs({
                 ? `${t("shell.more")} · ${t("nav.pending", { count: moreCount })}`
                 : t("shell.more")
             }
-            className={`relative flex h-full w-full flex-col items-center justify-center gap-px px-0.5 text-xs font-medium leading-tight ${
+            className={`relative flex h-full w-full flex-col items-center justify-center gap-0.5 px-0.5 text-xs font-medium leading-tight ${
               moreActive
                 ? "text-primary"
                 : "text-muted-foreground hover:text-foreground"
             }`}
             onClick={() => requestSocietyNavOpen()}
           >
-            <span className="relative">
+            <span
+              className={`relative flex size-8 items-center justify-center rounded-full ${
+                moreActive
+                  ? "bg-[color-mix(in_srgb,var(--theme-primary)_16%,transparent)]"
+                  : ""
+              }`}
+            >
               <Ellipsis
                 aria-hidden
                 className="size-5"
-                strokeWidth={moreActive ? 2.2 : 1.8}
+                strokeWidth={moreActive ? 2.25 : 1.75}
               />
               {moreCount > 0 ? (
                 <span className="attention-chip absolute -top-1.5 -right-2.5 min-h-5 min-w-5 px-1 text-[11px] leading-none">

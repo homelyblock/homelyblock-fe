@@ -37,6 +37,7 @@ import { SOCIETY_NAV_OPEN_EVENT } from "@/features/shell/society-nav-events";
 import { useAttentionCounts } from "@/features/shell/use-attention-counts";
 import { fetchSocieties } from "@/features/societies/api";
 import { useI18n } from "@/i18n/provider";
+import { userInitials } from "@/lib/user-initials";
 import { ApiError } from "@/services/api-client";
 
 const SIDEBAR_EVENT = "hb-sidebar-collapsed-change";
@@ -197,10 +198,10 @@ export function SocietySidebar({
               type="button"
               title={t("shell.expand")}
               aria-label={t("shell.expand")}
-              className="flex h-10 w-full items-center justify-center rounded-lg text-sm font-semibold hover:bg-sidebar-accent"
+              className="flex h-10 w-full items-center justify-center rounded-lg hover:bg-sidebar-accent"
               onClick={toggleCollapsed}
             >
-              HB
+              <SocietyMark />
             </button>
           ) : (
             <SocietySwitcher societyId={societyId} societyName={societyName} />
@@ -221,7 +222,12 @@ export function SocietySidebar({
           </button>
           {collapsed ? null : (
             <>
-              <p className="truncate px-2 pt-2 text-xs text-muted-foreground">{userLabel}</p>
+              <div className="flex min-w-0 items-center gap-2 px-2 pt-2">
+                <span aria-hidden className="icon-well size-8 text-[11px] font-semibold">
+                  {userInitials(userLabel, userLabel.includes("@") ? userLabel : null)}
+                </span>
+                <p className="min-w-0 truncate text-xs text-muted-foreground">{userLabel}</p>
+              </div>
               <div className="mt-2">
                 <SignOutButton appearance="sidebar" returnTo={signOutReturnTo} />
               </div>
@@ -230,6 +236,19 @@ export function SocietySidebar({
         </div>
       </aside>
     </>
+  );
+}
+
+function SocietyMark() {
+  return (
+    <span
+      aria-hidden
+      className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-forest text-forest-foreground"
+    >
+      <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8">
+        <path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1Z" strokeLinejoin="round" />
+      </svg>
+    </span>
   );
 }
 
@@ -269,7 +288,9 @@ function SocietySwitcher({
 
   if (query.isError) {
     return (
-      <div className="min-w-0 space-y-1 px-1">
+      <div className="flex min-w-0 items-start gap-2 px-1">
+        <SocietyMark />
+        <div className="min-w-0 space-y-1">
         <p className="text-xs font-medium text-muted-foreground">
           {t("shell.yourSocieties")}
         </p>
@@ -280,50 +301,57 @@ function SocietySwitcher({
         >
           {t("shell.allSocieties")}
         </Link>
+        </div>
       </div>
     );
   }
 
   if (items.length < 2) {
     return (
-      <div className="min-w-0 px-1">
-        <p className="text-xs font-medium text-muted-foreground">
-          {t("shell.yourSocieties")}
-        </p>
-        <p className="truncate text-sm font-semibold">{societyName}</p>
+      <div className="flex min-w-0 items-center gap-2 px-1">
+        <SocietyMark />
+        <div className="min-w-0">
+          <p className="text-xs font-medium text-muted-foreground">
+            {t("shell.yourSocieties")}
+          </p>
+          <p className="truncate text-sm font-semibold">{societyName}</p>
+        </div>
       </div>
     );
   }
 
   return (
-    <label className="block min-w-0">
-      <span className="px-1 text-xs font-medium text-muted-foreground">
-        {t("shell.yourSocieties")}
-      </span>
-      <select
-        className="mt-1 h-11 w-full truncate rounded-xl border border-sidebar-border bg-[var(--theme-input-background)] px-2.5 text-sm font-medium text-foreground shadow-sm"
-        value={societyId}
-        aria-label={t("shell.switchSociety")}
-        onChange={(event) => {
-          router.push(`/societies/${event.target.value}`);
-        }}
-      >
-        {known ? null : <option value={societyId}>{societyName}</option>}
-        {items.map((item) => (
-          <option key={item.id} value={item.id}>
-            {item.name}
-          </option>
-        ))}
-      </select>
-      {query.data && query.data.total > items.length ? (
-        <Link
-          href="/societies"
-          className="mt-1 inline-flex min-h-11 items-center px-1 text-sm font-medium text-primary hover:underline md:min-h-0"
+    <div className="flex min-w-0 items-start gap-2 px-1">
+      <SocietyMark />
+      <label className="block min-w-0 flex-1">
+        <span className="text-xs font-medium text-muted-foreground">
+          {t("shell.yourSocieties")}
+        </span>
+        <select
+          className="mt-1 h-11 w-full truncate rounded-xl border border-sidebar-border bg-[var(--theme-input-background)] px-2.5 text-sm font-medium text-foreground shadow-sm"
+          value={societyId}
+          aria-label={t("shell.switchSociety")}
+          onChange={(event) => {
+            router.push(`/societies/${event.target.value}`);
+          }}
         >
-          {t("shell.allSocieties")}
-        </Link>
-      ) : null}
-    </label>
+          {known ? null : <option value={societyId}>{societyName}</option>}
+          {items.map((item) => (
+            <option key={item.id} value={item.id}>
+              {item.name}
+            </option>
+          ))}
+        </select>
+        {query.data && query.data.total > items.length ? (
+          <Link
+            href="/societies"
+            className="mt-1 inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline md:min-h-0"
+          >
+            {t("shell.allSocieties")}
+          </Link>
+        ) : null}
+      </label>
+    </div>
   );
 }
 
@@ -357,7 +385,7 @@ function NavLinks({
         return (
           <div key={group}>
             {labelKey && !collapsed ? (
-              <p className="mb-1 flex items-center gap-2 px-3 text-[11px] font-semibold tracking-[0.14em] text-[var(--sidebar-heading)] uppercase">
+              <p className="mb-1 flex items-center gap-2 px-3 text-xs font-medium text-muted-foreground">
                 <span aria-hidden className="h-3 w-0.5 rounded-full bg-[var(--sidebar-heading)]" />
                 {t(labelKey)}
               </p>

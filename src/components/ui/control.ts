@@ -44,9 +44,9 @@ export const chromeButtonClassName =
 export const searchIconButtonClassName =
   "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-input bg-[var(--theme-input-background)] text-foreground shadow-sm hover:border-ring/40 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25 disabled:cursor-not-allowed disabled:opacity-60";
 
-export const fieldLabelClassName = "block text-sm font-medium text-foreground";
+export const fieldLabelClassName = "type-label block text-foreground";
 
-export const fieldHintClassName = "text-sm leading-5 text-muted-foreground";
+export const fieldHintClassName = "type-caption text-muted-foreground";
 
 export const fieldErrorClassName =
   "text-sm text-[color:var(--theme-danger)]";

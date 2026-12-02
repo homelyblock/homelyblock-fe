@@ -296,6 +296,7 @@ export const messages = {
     chartMonths: "पिछले छह महीने",
     chartCollected: "प्राप्त",
     chartOpened: "नई शिकायतें",
+    chartEmpty: "इस अवधि में अभी कुछ दर्ज नहीं है।",
     visitors: "आगंतुक",
     viewVisitors: "आगंतुक देखें",
     pendingApprovals: "स्वीकृति बाकी",

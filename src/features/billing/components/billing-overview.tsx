@@ -280,16 +280,16 @@ function BillingOverviewInner({ societyId, canManage }: BillingOverviewProps) {
                   key={label}
                   className="metric-tile"
                 >
-                  <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  <p className="type-caption text-muted-foreground">
                     {label}
                   </p>
-                  <p className="mt-1 text-xl font-semibold tracking-tight text-foreground">
+                  <p className="type-metric mt-1 text-foreground">
                     {formatMoney(value)}
                   </p>
                 </div>
               ))}
               <div className="metric-tile sm:col-span-2">
-                <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                <p className="type-caption text-muted-foreground">
                   Invoice counts
                 </p>
                 <p className="mt-1 text-sm text-foreground">
@@ -303,13 +303,13 @@ function BillingOverviewInner({ societyId, canManage }: BillingOverviewProps) {
         </section>
       ) : (
         <div className="metric-tile">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          <p className="type-caption text-muted-foreground">
             Outstanding dues
             {(billsQuery.data?.total ?? 0) > (billsQuery.data?.items.length ?? 0)
               ? " on this page"
               : ""}
           </p>
-          <p className="mt-1 text-xl font-semibold tracking-tight text-foreground">
+          <p className="type-metric mt-1 text-foreground">
             {billsQuery.isLoading
               ? "…"
               : formatMoney(outstandingTotal || "0.00")}

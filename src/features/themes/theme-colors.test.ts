@@ -48,15 +48,15 @@ describe("theme-colors", () => {
 
   it("builds css declarations for light tokens and aliases", () => {
     const css = colorsToCssDeclarations(EVERGREEN_IVORY_COLORS);
-    assert.match(css, /--theme-primary:#244c3a/);
-    assert.match(css, /--theme-bg:#f7f6f0/);
-    assert.match(css, /--theme-forest:#244c3a/);
+    assert.match(css, /--theme-primary:#243b2f/);
+    assert.match(css, /--theme-bg:#f8f6f0/);
+    assert.match(css, /--theme-forest:#243b2f/);
   });
 
   it("builds dark adaptations from brand colors", () => {
     const css = colorsToDarkCssDeclarations(EVERGREEN_IVORY_COLORS);
-    assert.match(css, /--theme-bg:#121916/);
-    assert.match(css, /--theme-primary:#dce8de/);
+    assert.match(css, /--theme-bg:#101613/);
+    assert.match(css, /--theme-primary:#e4ede4/);
   });
 });
 

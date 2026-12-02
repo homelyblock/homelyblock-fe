@@ -84,7 +84,7 @@ export function AdminDashboardPanel({ societyId }: AdminDashboardProps) {
 
   return (
     <div className="page-shell">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="dashboard-hero">
         <div className="min-w-0">
           <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
             {t("dashboard.adminSubtitle", { period })}

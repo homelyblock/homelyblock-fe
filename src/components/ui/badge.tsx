@@ -5,15 +5,18 @@ import { useI18n } from "@/i18n/provider";
 import { formatStatus, statusTone, type StatusTone } from "./status-tone";
 
 const tones: Record<StatusTone, string> = {
-  neutral: "bg-muted text-foreground",
+  neutral: "bg-muted text-foreground before:bg-muted-foreground",
   success:
-    "bg-[color-mix(in_srgb,var(--theme-success)_12%,var(--theme-surface))] text-foreground",
+    "bg-[color-mix(in_srgb,var(--theme-success)_14%,var(--theme-surface))] text-foreground before:bg-[var(--theme-success)]",
   warning:
-    "bg-[color-mix(in_srgb,var(--theme-warning)_14%,var(--theme-surface))] text-foreground",
+    "bg-[color-mix(in_srgb,var(--theme-warning)_16%,var(--theme-surface))] text-foreground before:bg-[var(--theme-warning)]",
   danger:
-    "bg-[color-mix(in_srgb,var(--theme-danger)_12%,var(--theme-surface))] text-foreground",
-  info: "bg-[color-mix(in_srgb,var(--theme-info)_12%,var(--theme-surface))] text-foreground",
+    "bg-[color-mix(in_srgb,var(--theme-danger)_14%,var(--theme-surface))] text-foreground before:bg-[var(--theme-danger)]",
+  info: "bg-[color-mix(in_srgb,var(--theme-info)_14%,var(--theme-surface))] text-foreground before:bg-[var(--theme-info)]",
 };
+
+const badgeClass =
+  "inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold tracking-wide before:size-1.5 before:shrink-0 before:rounded-full before:content-['']";
 
 type StatusBadgeProps = {
   value: string;
@@ -28,7 +31,7 @@ export function StatusBadge({ value, tone }: StatusBadgeProps) {
   const translated = t(key);
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold tracking-wide ${tones[resolved]}`}
+      className={`${badgeClass} ${tones[resolved]}`}
     >
       {translated === key ? formatStatus(value) : translated}
     </span>
@@ -43,7 +46,7 @@ type BadgeProps = {
 export function Badge({ children, tone = "neutral" }: BadgeProps) {
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold tracking-wide ${tones[tone]}`}
+      className={`${badgeClass} ${tones[tone]}`}
     >
       {children}
     </span>

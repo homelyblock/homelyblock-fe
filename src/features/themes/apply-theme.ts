@@ -3,6 +3,7 @@ import {
   ACTIVE_THEME_STORAGE_KEY,
   colorsToCssDeclarations,
   colorsToDarkCssDeclarations,
+  refineStockPalette,
   type ThemeColors,
 } from "./theme-colors";
 
@@ -16,7 +17,8 @@ export type CachedActiveTheme = {
 const STYLE_ID = "hb-platform-theme";
 
 export function buildThemeStyleCss(colors: ThemeColors): string {
-  return `:root{${colorsToCssDeclarations(colors)}}.dark{${colorsToDarkCssDeclarations(colors)}}`;
+  const palette = refineStockPalette(colors);
+  return `:root{${colorsToCssDeclarations(palette)}}.dark{${colorsToDarkCssDeclarations(palette)}}`;
 }
 
 export function applyThemeColorsToDocument(colors: ThemeColors) {

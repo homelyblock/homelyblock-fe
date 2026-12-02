@@ -87,14 +87,14 @@ export function AdminCharts({ data }: { data: AdminDashboard }) {
   const categories = data.complaints.byCategory.filter((item) => item.count > 0);
 
   return (
-    <div className="grid min-w-0 gap-6 md:grid-cols-2">
-      <DashboardSection title={t("dashboard.chartHomes")}>
+    <div className="grid min-w-0 gap-4 md:grid-cols-2">
+      <DashboardSection className="chart-card" title={t("dashboard.chartHomes")}>
         <MeterList caption={t("dashboard.chartHomes")} items={homes} />
       </DashboardSection>
-      <DashboardSection title={t("dashboard.chartMoney")}>
+      <DashboardSection className="chart-card" title={t("dashboard.chartMoney")}>
         <MeterList caption={t("dashboard.chartMoney")} items={money} />
       </DashboardSection>
-      <DashboardSection title={t("dashboard.chartComplaints")}>
+      <DashboardSection className="chart-card" title={t("dashboard.chartComplaints")}>
         <MeterList caption={t("dashboard.chartComplaints")} items={complaints} />
         {categories.length > 0 ? (
           <MeterList
@@ -108,11 +108,12 @@ export function AdminCharts({ data }: { data: AdminDashboard }) {
           />
         ) : null}
       </DashboardSection>
-      <DashboardSection title={t("dashboard.chartMonths")}>
+      <DashboardSection className="chart-card" title={t("dashboard.chartMonths")}>
         <div className="grid min-w-0 gap-4">
           <MonthColumns
             caption={t("dashboard.chartCollected")}
             seriesLabel={t("dashboard.chartCollected")}
+            emptyLabel={t("dashboard.chartEmpty")}
             locale={intl}
             points={data.trends.map((point) => ({
               month: point.month,
@@ -123,6 +124,8 @@ export function AdminCharts({ data }: { data: AdminDashboard }) {
           <MonthColumns
             caption={t("dashboard.chartOpened")}
             seriesLabel={t("dashboard.chartOpened")}
+            emptyLabel={t("dashboard.chartEmpty")}
+            tone="accent"
             locale={intl}
             points={data.trends.map((point) => ({
               month: point.month,

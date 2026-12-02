@@ -16,7 +16,7 @@ export function Logo({ href = "/", tone = "default" }: LogoProps) {
     >
       <span
         aria-hidden
-        className={`flex size-8 shrink-0 items-center justify-center rounded-md ${
+        className={`flex size-8 shrink-0 items-center justify-center rounded-xl ${
           inverse ? "bg-forest-foreground text-forest" : "bg-forest text-forest-foreground"
         }`}
       >

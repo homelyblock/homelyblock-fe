@@ -111,7 +111,7 @@ export function ResidentDashboardPanel({ societyId }: ResidentDashboardProps) {
 
   return (
     <div className="page-shell">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="dashboard-hero">
         <div>
           <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
             {unitLabel}
