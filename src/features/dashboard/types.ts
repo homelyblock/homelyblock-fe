@@ -150,6 +150,12 @@ export type AdminDashboard = {
   };
   quickActions: string[];
   recentActivity: DashboardActivityItem[];
+  trends: Array<{
+    month: string;
+    complaints: number;
+    visitors: number;
+    collected: string;
+  }>;
 };
 
 export type SocietyDashboard = ResidentDashboard | AdminDashboard;

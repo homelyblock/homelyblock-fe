@@ -14,6 +14,7 @@ import { useI18n } from "@/i18n/provider";
 import { fetchAdminDashboard } from "../api";
 import { ADMIN_ACTION_LINKS, formatMoney } from "../links";
 import { ActivityList } from "./activity-list";
+import { AdminCharts } from "./admin-charts";
 import { DashboardSection, Metric, RecordLink } from "./metric";
 import { MobileCollapsible } from "./mobile-collapsible";
 import { QuickActions } from "./quick-actions";
@@ -97,6 +98,8 @@ export function AdminDashboardPanel({ societyId }: AdminDashboardProps) {
       </div>
 
       <AttentionPanel societyId={societyId} />
+
+      <AdminCharts data={data} />
 
       <QuickActions
         societyId={societyId}

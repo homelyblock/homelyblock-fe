@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { buttonVariants } from "@/components/ui/button";
 import { ApiError } from "@/services/api-client";
 import { redirectForLoadFailure, rethrowIfNavigation } from "@/features/shell/navigation";
+import { PlatformOverview } from "@/features/societies/components/platform-overview";
 import { SocietyList } from "@/features/societies/components/society-list";
 import { fetchMe } from "@/features/societies/api";
 import { homePathForAccount } from "@/features/auth/account-routing";
@@ -76,6 +77,7 @@ export default async function SocietiesPage() {
           ) : null
         }
       />
+      {isPlatformOwner ? <PlatformOverview /> : null}
       <SocietyList isPlatformOwner={isPlatformOwner} />
     </div>
   );
