@@ -238,7 +238,7 @@ export function BillDetailView({
     return (
       <p
         role="alert"
-        className="rounded-lg border border-destructive/25 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+        className="inline-alert"
       >
         {billQuery.error instanceof ApiError
           ? billQuery.error.message
@@ -261,7 +261,7 @@ export function BillDetailView({
     Number(bill.outstandingAmount) > 0;
 
   return (
-    <div className="module-stack">
+    <div className="page-shell">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-xl font-semibold tracking-tight text-foreground">
@@ -305,7 +305,7 @@ export function BillDetailView({
 
       <article
         ref={printRef}
-        className="surface-card space-y-4 p-5 print:border-0"
+        className="surface-card space-y-4 px-4 py-4 sm:px-5 sm:py-5 print:border-0"
       >
         <div className="grid gap-3 sm:grid-cols-2">
           <p className="text-sm text-foreground">
@@ -449,7 +449,7 @@ export function BillDetailView({
             if (form.dataset.locked === "1") return;
             onRecordPayment(new FormData(form), form);
           }}
-          className="surface-card space-y-4 p-4 print:hidden"
+          className="surface-card space-y-4 px-4 py-4 sm:px-5 sm:py-5 print:hidden"
         >
           <h3 className="text-base font-semibold text-foreground">
             {t("detail.recordPayment")}
@@ -514,7 +514,7 @@ export function BillDetailView({
         {paymentsQuery.isError ? (
           <p
             role="alert"
-            className="rounded-lg border border-destructive/25 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+            className="inline-alert"
           >
             {paymentsQuery.error instanceof ApiError
               ? paymentsQuery.error.message
@@ -524,9 +524,7 @@ export function BillDetailView({
         {!paymentsQuery.isLoading &&
         !paymentsQuery.isError &&
         (paymentsQuery.data?.length ?? 0) === 0 ? (
-          <p className="rounded-lg border border-dashed border-input bg-card px-4 py-6 text-sm text-muted-foreground">
-            {t("detail.noPayments")}
-          </p>
+          <p className="empty-hint">{t("detail.noPayments")}</p>
         ) : null}
         <ul className="module-list">
           {(paymentsQuery.data ?? []).map((payment) => (

@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { PageHeader } from "@/components/layout/page-header";
 import { homePathForAccount } from "@/features/auth/account-routing";
 import { SignOutButton } from "@/features/auth/components/sign-out-button";
 import { loadCurrentSession } from "@/features/shell/access";
@@ -20,20 +21,14 @@ export default async function OnboardingPendingPage() {
   );
 
   return (
-    <div className="mx-auto w-full max-w-xl space-y-6 px-4 py-8 sm:px-6">
-      <div className="space-y-2">
-        <h1 className="text-3xl font-semibold tracking-tight text-foreground">
-          Waiting for access
-        </h1>
-        <p className="text-sm leading-6 text-muted-foreground">
-          Signing in does not open a society. A society administrator has to
-          activate your membership first. This page does not show other
-          residents or society directories.
-        </p>
-      </div>
+    <div className="page-shell mx-auto w-full max-w-xl px-4 py-8 sm:px-6">
+      <PageHeader
+        title="Waiting for access"
+        description="Signing in does not open a society. A society administrator has to activate your membership first. This page does not show other residents or society directories."
+      />
 
       {waiting.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-input bg-card px-4 py-6 text-sm text-muted-foreground">
+        <p className="empty-hint">
           You do not have a society membership yet. Registering as a resident
           does not attach you to a society. Ask a society administrator to
           invite the account you used to sign in.
@@ -51,7 +46,7 @@ export default async function OnboardingPendingPage() {
             return (
               <li
                 key={membership.id}
-                className="list-row space-y-2 px-3.5 py-3 sm:px-4"
+                className="list-row space-y-2 px-3 py-2.5 sm:px-3.5"
               >
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="text-sm font-medium text-foreground">

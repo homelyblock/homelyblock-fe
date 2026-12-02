@@ -95,7 +95,7 @@ export function SocietyBottomTabs({
   return (
     <nav
       aria-label={t("shell.appTabs")}
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] text-card-foreground shadow-[0_-4px_16px_color-mix(in_srgb,var(--theme-text)_5%,transparent)] backdrop-blur-md md:hidden"
+      className="app-chrome fixed inset-x-0 bottom-0 z-40 border-t border-border pb-[env(safe-area-inset-bottom)] text-[var(--theme-top-nav-text)] shadow-[0_-6px_20px_color-mix(in_srgb,var(--theme-text)_6%,transparent)] md:hidden"
     >
       <ul className="grid h-[3.5rem] grid-cols-5">
         {tabs.map((key) => {

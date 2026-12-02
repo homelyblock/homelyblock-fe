@@ -30,11 +30,19 @@ export const secondaryActionClassName =
 
 /** Compact chip-style quick actions; still meet the phone touch floor. */
 export const quickActionClassName =
-  "inline-flex min-h-11 items-center justify-center rounded-xl border border-border bg-card px-3 py-2.5 text-sm font-medium text-foreground shadow-sm hover:border-primary/30 hover:bg-accent md:min-h-0 md:rounded-lg md:py-2 md:shadow-none";
+  "inline-flex min-h-11 items-center justify-center rounded-xl border border-border bg-[var(--theme-surface)] px-3 py-2.5 text-sm font-medium text-foreground shadow-sm hover:border-primary/30 hover:bg-accent md:min-h-0 md:rounded-lg md:py-2 md:shadow-none";
 
 /** Two-column quick-action grid on phones; wraps on desktop. */
 export const quickActionGridClassName =
-  "grid grid-cols-2 gap-2 md:flex md:flex-wrap";
+  "grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-4";
+
+/** Secondary outline control aligned with surface tokens. */
+export const chromeButtonClassName =
+  "inline-flex size-11 shrink-0 items-center justify-center rounded-xl border border-border bg-[var(--theme-surface)] text-foreground shadow-sm hover:bg-muted/60";
+
+/** Search submit / clear icon button next to filter controls. */
+export const searchIconButtonClassName =
+  "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-input bg-[var(--theme-input-background)] text-foreground shadow-sm hover:border-ring/40 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25 disabled:cursor-not-allowed disabled:opacity-60";
 
 export const fieldLabelClassName = "block text-sm font-medium text-foreground";
 

@@ -7,6 +7,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { secondaryActionClassName } from "@/components/ui/control";
+import { EntityIdentity } from "@/components/ui/entity-identity";
 import { AuthStatus } from "@/features/auth/components/auth-status";
 import { getBrowserAccessToken } from "@/features/auth/browser-session";
 import { useI18n } from "@/i18n/provider";
@@ -65,7 +66,7 @@ export function ServiceDetailView({
     return (
       <p
         role="alert"
-        className="rounded-lg border border-destructive/25 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+        className="inline-alert"
       >
         {query.error instanceof ApiError
           ? query.error.message
@@ -86,75 +87,70 @@ export function ServiceDetailView({
     ? whatsappHref(provider.whatsappNumber)
     : null;
 
+  const manageActions = canManage ? (
+    <div className="detail-toolbar">
+      <Link
+        href={`/societies/${societyId}/services/${serviceId}/edit`}
+        className={secondaryActionClassName}
+      >
+        Edit
+      </Link>
+      {provider.isActive ? (
+        <Button
+          type="button"
+          variant="secondary"
+          disabled={pending}
+          onClick={() => setConfirmDeactivate(true)}
+        >
+          Deactivate
+        </Button>
+      ) : (
+        <Button
+          type="button"
+          disabled={pending}
+          onClick={() => {
+            guard(async () => {
+              try {
+                const token = await getBrowserAccessToken();
+                if (!token) {
+                  throw new ApiError("Sign in required", 401, "UNAUTHORIZED");
+                }
+                await activateService(token, serviceId);
+                setStatus("success");
+                setMessage("Provider activated.");
+                await refresh();
+              } catch (error) {
+                setStatus("error");
+                setMessage(
+                  error instanceof ApiError
+                    ? error.message
+                    : "Unable to activate provider.",
+                );
+              }
+            });
+          }}
+        >
+          Activate
+        </Button>
+      )}
+    </div>
+  ) : null;
+
   return (
-    <div className="module-stack">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-semibold tracking-tight text-foreground">
-            {provider.name}
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {provider.category.replaceAll("_", " ")}
-            {!provider.isActive ? " · Inactive" : ""}
-          </p>
-        </div>
-        {canManage ? (
-          <div className="detail-toolbar">
-            <Link
-              href={`/societies/${societyId}/services/${serviceId}/edit`}
-              className={secondaryActionClassName}
-            >
-              Edit
-            </Link>
-            {provider.isActive ? (
-              <Button
-                type="button"
-                variant="secondary"
-                disabled={pending}
-                onClick={() => setConfirmDeactivate(true)}
-              >
-                Deactivate
-              </Button>
-            ) : (
-              <Button
-                type="button"
-                disabled={pending}
-                onClick={() => {
-                  guard(async () => {
-                    try {
-                      const token = await getBrowserAccessToken();
-                      if (!token) {
-                        throw new ApiError(
-                          "Sign in required",
-                          401,
-                          "UNAUTHORIZED",
-                        );
-                      }
-                      await activateService(token, serviceId);
-                      setStatus("success");
-                      setMessage("Provider activated.");
-                      await refresh();
-                    } catch (error) {
-                      setStatus("error");
-                      setMessage(
-                        error instanceof ApiError
-                          ? error.message
-                          : "Unable to activate provider.",
-                      );
-                    }
-                  });
-                }}
-              >
-                Activate
-              </Button>
-            )}
-          </div>
-        ) : null}
-      </div>
+    <div className="page-shell">
+      <article className="surface-card space-y-4 px-4 py-4 sm:px-5 sm:py-5 text-sm text-foreground">
+        <EntityIdentity
+          title={provider.name}
+          subtitle={
+            <span className="capitalize">
+              {provider.category.replaceAll("_", " ")}
+              {!provider.isActive ? " · Inactive" : ""}
+            </span>
+          }
+          showAvatar={false}
+          trailing={manageActions}
+        />
 
-      <AuthStatus status={status} message={message} />
-
-      <article className="surface-card space-y-3 p-4 text-sm text-foreground">
         {provider.description ? (
           <p className="whitespace-pre-wrap">{provider.description}</p>
         ) : null}
@@ -193,6 +189,9 @@ export function ServiceDetailView({
           </p>
         ) : null}
       </article>
+
+      <AuthStatus status={status} message={message} />
+
       <ConfirmDialog
         open={confirmDeactivate}
         title="Deactivate this provider?"

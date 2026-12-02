@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { Alert } from "@/components/ui/alert";
 import { StatusBadge } from "@/components/ui/badge";
+import { EntityIdentity } from "@/components/ui/entity-identity";
 import { LoadingSkeleton } from "@/components/layout/status-views";
 import { getBrowserAccessToken } from "@/features/auth/browser-session";
 import { ApiError } from "@/services/api-client";
@@ -34,7 +35,7 @@ export function AdminDashboardPanel({ societyId }: AdminDashboardProps) {
 
   if (query.isLoading) {
     return (
-      <div className="space-y-6 sm:space-y-8">
+      <div className="page-shell">
         <AttentionPanel societyId={societyId} />
         <LoadingSkeleton label={t("dashboard.loadingAdmin")} variant="list" />
       </div>
@@ -43,7 +44,7 @@ export function AdminDashboardPanel({ societyId }: AdminDashboardProps) {
 
   if (query.isError) {
     return (
-      <div className="space-y-6 sm:space-y-8">
+      <div className="page-shell">
         <AttentionPanel societyId={societyId} />
         <Alert>
           <p>
@@ -81,7 +82,7 @@ export function AdminDashboardPanel({ societyId }: AdminDashboardProps) {
       : null;
 
   return (
-    <div className="space-y-6 sm:space-y-8">
+    <div className="page-shell">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
@@ -147,10 +148,10 @@ export function AdminDashboardPanel({ societyId }: AdminDashboardProps) {
               {data.visitors.recent.slice(0, 5).map((visitor) => (
                 <li key={visitor.id}>
                   <RecordLink href={`/societies/${societyId}/visitors/${visitor.id}`}>
-                    <span className="flex flex-wrap items-center justify-between gap-2">
-                      <span>{visitor.visitorName}</span>
-                      <StatusBadge value={visitor.status} />
-                    </span>
+                    <EntityIdentity
+                      title={visitor.visitorName}
+                      trailing={<StatusBadge value={visitor.status} />}
+                    />
                   </RecordLink>
                 </li>
               ))}
@@ -289,12 +290,12 @@ function AttentionPanel({ societyId }: { societyId: string }) {
           {t("dashboard.nothingWaiting")}
         </p>
       ) : (
-        <ul className="module-list sm:grid-cols-2">
+        <ul className="module-list sm:grid sm:grid-cols-2">
           {items.map((item) => (
             <li key={item.key}>
               <Link
                 href={item.href}
-                className="list-row flex min-h-12 items-center justify-between gap-3 px-3.5 py-3 text-sm transition-colors hover:bg-muted/50 sm:px-4"
+                className="metric-tile flex items-center justify-between gap-3 py-2.5 text-sm transition-colors hover:bg-muted/50"
               >
                 <span className="font-medium text-foreground">{item.label}</span>
                 <span className="attention-chip">

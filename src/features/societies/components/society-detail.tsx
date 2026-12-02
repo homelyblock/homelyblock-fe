@@ -40,7 +40,7 @@ export function SocietyDetailView({
         ? query.error.message
         : "Unable to load this society.";
     return (
-      <p role="alert" className="rounded-lg border border-destructive/25 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+      <p role="alert" className="inline-alert">
         {message}
       </p>
     );

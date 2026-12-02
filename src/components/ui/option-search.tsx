@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Search } from "lucide-react";
-import { controlClassName } from "@/components/ui/control";
+import { controlClassName, searchIconButtonClassName } from "@/components/ui/control";
 import { useI18n } from "@/i18n/provider";
 
 type OptionSearchProps = {
@@ -91,7 +91,7 @@ export function OptionSearch({
           disabled={draft.trim().length === 0 && value.length === 0}
           aria-label={t("directory.search")}
           title={t("directory.search")}
-          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-input bg-[var(--theme-input-background)] text-foreground shadow-sm hover:border-ring/40 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25 disabled:cursor-not-allowed disabled:opacity-60"
+          className={searchIconButtonClassName}
         >
           <Search aria-hidden className="size-4" strokeWidth={2} />
         </button>

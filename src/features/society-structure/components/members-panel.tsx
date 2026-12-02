@@ -21,6 +21,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
   controlClassName,
   filterControlClassName,
+  searchIconButtonClassName,
 } from "@/components/ui/control";
 import { formatStatus } from "@/components/ui/status-tone";
 import { AuthStatus } from "@/features/auth/components/auth-status";
@@ -451,7 +452,7 @@ function MembersPanelInner({ societyId, canManage }: MembersPanelProps) {
               type="submit"
               aria-label={t("directory.search")}
               title={t("directory.search")}
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-input bg-[var(--theme-input-background)] text-foreground shadow-sm hover:border-ring/40 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25"
+              className={searchIconButtonClassName}
             >
               <Search aria-hidden className="size-4" strokeWidth={2} />
             </button>

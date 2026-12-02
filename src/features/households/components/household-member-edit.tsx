@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { getBrowserAccessToken } from "@/features/auth/browser-session";
 import { ApiError } from "@/services/api-client";
+import { PageHeader } from "@/components/layout/page-header";
 import { fetchOwnHousehold } from "../api";
 import { HouseholdMemberForm } from "./household-member-form";
 
@@ -36,7 +37,7 @@ export function HouseholdMemberEdit({
     return (
       <p
         role="alert"
-        className="rounded-lg border border-destructive/25 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+        className="inline-alert"
       >
         {query.error instanceof ApiError
           ? query.error.message
@@ -48,22 +49,22 @@ export function HouseholdMemberEdit({
   const member = query.data?.items.find((item) => item.id === memberId);
   if (!member) {
     return (
-      <p className="rounded-lg border border-dashed border-input bg-card px-4 py-6 text-sm text-muted-foreground">
-        Household member not found.
-      </p>
+      <div className="page-shell">
+        <PageHeader
+          title="Edit household member"
+          description="Update details or deactivate this household member."
+        />
+        <p className="empty-hint">Household member not found.</p>
+      </div>
     );
   }
 
   return (
-    <div className="space-y-4">
-      <div>
-        <h2 className="text-xl font-semibold tracking-tight text-foreground">
-          Edit household member
-        </h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Update details or deactivate this household member.
-        </p>
-      </div>
+    <div className="page-shell">
+      <PageHeader
+        title="Edit household member"
+        description="Update details or deactivate this household member."
+      />
       <HouseholdMemberForm
         key={member.id}
         societyId={societyId}

@@ -17,7 +17,7 @@ export function BackLink({ href, labelKey }: BackLinkProps) {
   return (
     <Link
       href={href}
-      className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-sm font-medium text-foreground hover:bg-muted"
+      className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-border bg-[var(--theme-surface)] px-3 text-sm font-medium text-foreground shadow-sm hover:bg-muted/60"
     >
       <ArrowLeft aria-hidden className="size-4" />
       {t("common.backTo", { label })}

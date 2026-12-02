@@ -56,16 +56,16 @@ export function AuthFormShell({
           <div className="mb-8 lg:hidden">
             <Logo href="/" />
           </div>
-          <div className="surface-card p-6 sm:p-8">
+          <div className="form-section">
             <div className="space-y-2">
               <h1 className="text-2xl font-semibold tracking-tight text-foreground">{t(keys.title)}</h1>
               <p className="text-sm leading-6 text-muted-foreground">{t(keys.description)}</p>
             </div>
-            <div className="mt-8 space-y-6">{children}</div>
+            <div className="space-y-6">{children}</div>
             {footer ? (
-              <div className="mt-8 text-sm text-muted-foreground">{footer}</div>
+              <div className="text-sm text-muted-foreground">{footer}</div>
             ) : (
-              <p className="mt-8 text-sm text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 <Link href="/" className="font-medium text-foreground underline-offset-4 hover:underline">
                   {t("auth.backHome")}
                 </Link>

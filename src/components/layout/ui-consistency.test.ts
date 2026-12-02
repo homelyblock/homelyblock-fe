@@ -69,4 +69,22 @@ describe("mobile UI foundation", () => {
     assert.match(header, /md:flex-row/);
     assert.match(header, /w-full/);
   });
+
+  it("defines shared premium surface and chrome tokens", () => {
+    const css = read("app/globals.css");
+    assert.match(css, /\.page-shell/);
+    assert.match(css, /\.form-section/);
+    assert.match(css, /\.icon-tile/);
+    assert.match(css, /\.nav-item/);
+    assert.match(css, /\.empty-hint/);
+    assert.match(css, /\.inline-alert/);
+    assert.match(css, /\.app-chrome/);
+    assert.match(css, /--theme-space-4/);
+  });
+
+  it("wires mobile society nav trigger into the top bar", () => {
+    const topBar = read("components/layout/top-bar.tsx");
+    assert.match(topBar, /SocietyNavTrigger/);
+    assert.match(topBar, /app-chrome/);
+  });
 });

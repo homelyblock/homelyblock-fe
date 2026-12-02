@@ -288,7 +288,7 @@ function SocietySwitcher({
         {t("shell.yourSocieties")}
       </span>
       <select
-        className="mt-1 h-11 w-full truncate rounded-lg border border-sidebar-border bg-card px-2 text-sm font-medium text-foreground"
+        className="mt-1 h-11 w-full truncate rounded-xl border border-sidebar-border bg-[var(--theme-input-background)] px-2.5 text-sm font-medium text-foreground shadow-sm"
         value={societyId}
         aria-label={t("shell.switchSociety")}
         onChange={(event) => {
@@ -367,10 +367,11 @@ function NavLinks({
                       aria-current={isActive ? "page" : undefined}
                       aria-label={count > 0 ? `${label}, ${t("nav.pending", { count })}` : label}
                       onClick={onNavigate}
+                      data-active={isActive ? "true" : "false"}
                       className={
                         isActive
-                          ? "relative flex min-h-11 items-center gap-2.5 rounded-lg bg-sidebar-accent px-3 text-sm font-semibold text-sidebar-accent-foreground shadow-[inset_2px_0_0_var(--theme-nav-indicator)] md:min-h-10"
-                          : "relative flex min-h-11 items-center gap-2.5 rounded-lg px-3 text-sm font-medium text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground md:min-h-10"
+                          ? "nav-item relative text-sm shadow-[inset_2px_0_0_var(--theme-nav-indicator)] md:min-h-10"
+                          : "nav-item relative text-sm font-medium hover:bg-sidebar-accent hover:text-sidebar-accent-foreground md:min-h-10"
                       }
                     >
                       <Icon aria-hidden className="size-4 shrink-0" />

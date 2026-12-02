@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { PageHeader } from "@/components/layout/page-header";
 import { Alert } from "@/components/ui/alert";
 import { ApiError } from "@/services/api-client";
 import { OnboardingForm } from "@/features/auth/components/onboarding-form";
@@ -39,17 +40,15 @@ export default async function OnboardingPage({
   }
 
   return (
-    <div className="mx-auto w-full max-w-xl space-y-6 px-4 py-8 sm:px-6">
-      <div className="space-y-2">
-        <h1 className="text-3xl font-semibold tracking-tight text-foreground">
-          Finish account setup
-        </h1>
-        <p className="text-sm leading-6 text-muted-foreground">
-          Account setup uses the role and society details saved when you registered. Those details cannot be changed from this page.
-        </p>
-      </div>
+    <div className="page-shell mx-auto w-full max-w-xl px-4 py-8 sm:px-6">
+      <PageHeader
+        title="Finish account setup"
+        description="Account setup uses the role and society details saved when you registered. Those details cannot be changed from this page."
+      />
       {setupError ? <Alert>{setupError}</Alert> : null}
-      <OnboardingForm />
+      <div className="surface-card p-4 sm:p-6">
+        <OnboardingForm />
+      </div>
     </div>
   );
 }

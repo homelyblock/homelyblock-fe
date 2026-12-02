@@ -5,7 +5,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { formatStatus } from "@/components/ui/status-tone";
+import { StatusBadge } from "@/components/ui/badge";
+import { EntityIdentity } from "@/components/ui/entity-identity";
 import { AuthStatus } from "@/features/auth/components/auth-status";
 import { getBrowserAccessToken } from "@/features/auth/browser-session";
 import { useI18n } from "@/i18n/provider";
@@ -106,7 +107,7 @@ export function VisitorDetailView({
     return (
       <p
         role="alert"
-        className="rounded-lg border border-destructive/25 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+        className="inline-alert"
       >
         {query.error instanceof ApiError
           ? query.error.message
@@ -134,17 +135,19 @@ export function VisitorDetailView({
     (canManage || visitor.createdByUserId === currentUserId);
 
   return (
-    <div className="module-stack">
-      <div className="surface-card space-y-4 px-6 py-6">
-        <div>
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            {formatStatus(visitor.entryType)} · {formatStatus(visitor.status)}
-          </p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground">
-            {visitor.visitorName}
-          </h1>
-          <p className="mt-2 text-sm text-muted-foreground">{visitor.purpose}</p>
-        </div>
+    <div className="page-shell">
+      <div className="surface-card space-y-4 px-4 py-4 sm:px-5 sm:py-5">
+        <EntityIdentity
+          title={visitor.visitorName}
+          subtitle={visitor.purpose}
+          meta={
+            <>
+              <StatusBadge value={visitor.entryType} />
+              <StatusBadge value={visitor.status} />
+            </>
+          }
+          showAvatar
+        />
 
         <dl className="grid gap-4 sm:grid-cols-2">
           <div>

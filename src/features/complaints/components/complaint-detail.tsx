@@ -95,7 +95,7 @@ export function ComplaintDetailView({
     return (
       <p
         role="alert"
-        className="rounded-lg border border-destructive/25 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+        className="inline-alert"
       >
         {query.error instanceof ApiError
           ? query.error.message
@@ -118,26 +118,23 @@ export function ComplaintDetailView({
   const isOwner = complaint.createdByUserId === currentUserId;
 
   return (
-    <div className="module-stack">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-semibold tracking-tight text-foreground">
-            {complaint.title}
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {formatStatus(complaint.category)} · {complaint.buildingCode}-{complaint.unitNumber}{" "}
-            · {formatDateTime(complaint.createdAt)}
-          </p>
+    <div className="page-shell">
+      <article className="surface-card space-y-4 px-4 py-4 sm:px-5 sm:py-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <h2 className="text-xl font-semibold tracking-tight text-foreground">
+              {complaint.title}
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {formatStatus(complaint.category)} · {complaint.buildingCode}-
+              {complaint.unitNumber} · {formatDateTime(complaint.createdAt)}
+            </p>
+          </div>
+          <div className="flex gap-2">
+            <StatusBadge value={complaint.priority} />
+            <StatusBadge value={complaint.status} />
+          </div>
         </div>
-        <div className="flex gap-2">
-          <StatusBadge value={complaint.priority} />
-          <StatusBadge value={complaint.status} />
-        </div>
-      </div>
-
-      <AuthStatus status={status} message={message} />
-
-      <article className="surface-card space-y-3 p-4">
         <p className="text-sm whitespace-pre-wrap text-foreground">
           {complaint.description}
         </p>
@@ -153,6 +150,8 @@ export function ComplaintDetailView({
           </p>
         ) : null}
       </article>
+
+      <AuthStatus status={status} message={message} />
 
       {canManage ? (
         <div className="detail-toolbar">
@@ -219,7 +218,7 @@ export function ComplaintDetailView({
 
       {canManage ? (
         <form
-          className="surface-card space-y-3 p-4"
+          className="surface-card space-y-4 px-4 py-4 sm:px-5 sm:py-5"
           noValidate onSubmit={preservedSubmit((formData) => {
             const notes = String(formData.get("resolutionNotes") ?? "").trim();
             if (notes.length < 3) {
@@ -247,7 +246,7 @@ export function ComplaintDetailView({
 
       {isOwner && complaint.status === "RESOLVED" ? (
         <form
-          className="surface-card space-y-3 p-4"
+          className="surface-card space-y-4 px-4 py-4 sm:px-5 sm:py-5"
           noValidate
           onSubmit={preservedSubmit((formData) => {
             const note = String(formData.get("reopenNote") ?? "").trim();
@@ -318,7 +317,7 @@ export function ComplaintDetailView({
           ))}
         </ul>
         <form
-          className="surface-card space-y-3 p-4"
+          className="surface-card space-y-4 px-4 py-4 sm:px-5 sm:py-5"
           noValidate onSubmit={preservedSubmit((formData, form) => {
             const body = String(formData.get("body") ?? "").trim();
             if (!body) {
@@ -343,7 +342,7 @@ export function ComplaintDetailView({
       <section className="space-y-3">
         <h3 className="text-base font-semibold text-foreground">{t("detail.attachments")}</h3>
         {(complaint.attachments?.length ?? 0) === 0 ? (
-          <p className="text-sm text-muted-foreground">{t("detail.noImages")}</p>
+          <p className="empty-hint">{t("detail.noImages")}</p>
         ) : (
           <ul className="space-y-2 text-sm text-foreground">
             {complaint.attachments?.map((attachment) => (

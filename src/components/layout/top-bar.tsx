@@ -8,6 +8,7 @@ import { AccountMenu } from "./account-menu";
 import { AppLogo } from "./app-logo";
 import { Breadcrumbs } from "./breadcrumbs";
 import { SocietyContextLabel } from "./society-context-label";
+import { SocietyNavTrigger } from "./society-nav-trigger";
 
 type TopBarProps = {
   email?: string | null;
@@ -27,21 +28,19 @@ export function TopBar({
   const societyApp = isSocietyAppPath(pathname);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-[var(--theme-top-nav)] pt-[env(safe-area-inset-top)] text-[var(--theme-top-nav-text)]">
+    <header className="app-chrome sticky top-0 z-30 border-b border-border pt-[env(safe-area-inset-top)] text-[var(--theme-top-nav-text)]">
       <div className="flex h-14 items-center gap-2 px-3 sm:gap-3 sm:px-6">
         <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+          {societyApp ? <SocietyNavTrigger /> : null}
           <div className="min-w-0">
             <AppLogo />
           </div>
-          {/* Phone / PWA app chrome: society name beside the mark. */}
           {societyApp ? <SocietyContextLabel /> : null}
         </div>
-        {/* Website chrome: breadcrumbs on desktop. */}
         <div className="hidden min-w-0 flex-1 md:block">
           <Breadcrumbs />
         </div>
         <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
-          {/* Website tools stay in the bar on desktop; phone / PWA keep them in the account menu. */}
           <div className="hidden items-center gap-1.5 md:flex">
             <ThemeSwitcher />
             <LanguageSwitcher className="max-w-28" />

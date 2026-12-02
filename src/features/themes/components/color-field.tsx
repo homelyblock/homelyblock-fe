@@ -1,6 +1,7 @@
 "use client";
 
 import { useId } from "react";
+import { controlClassName, fieldErrorClassName, fieldLabelClassName } from "@/components/ui/control";
 import { isValidHex } from "../theme-colors";
 
 type ColorFieldProps = {
@@ -24,7 +25,7 @@ export function ColorField({
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between gap-2">
-        <label htmlFor={id} className="text-sm font-medium text-foreground">
+        <label htmlFor={id} className={fieldLabelClassName}>
           {label}
         </label>
         {value.toLowerCase() !== defaultValue.toLowerCase() ? (
@@ -43,11 +44,11 @@ export function ColorField({
           aria-label={`${label} color picker`}
           value={pickerValue}
           onChange={(event) => onChange(event.target.value)}
-          className="size-11 shrink-0 cursor-pointer rounded-lg border border-border bg-transparent p-1"
+          className="size-11 shrink-0 cursor-pointer rounded-xl border border-border bg-transparent p-1"
         />
         <div
           aria-hidden
-          className="size-11 shrink-0 rounded-lg border border-border"
+          className="size-11 shrink-0 rounded-xl border border-border shadow-sm"
           style={{ backgroundColor: isValidHex(value) ? value : "transparent" }}
         />
         <input
@@ -57,12 +58,12 @@ export function ColorField({
           spellCheck={false}
           autoComplete="off"
           onChange={(event) => onChange(event.target.value)}
-          className="h-11 min-w-0 flex-1 rounded-lg border border-input bg-[var(--theme-input-background)] px-3 font-mono text-sm text-foreground"
+          className={`${controlClassName} min-w-0 flex-1 font-mono`}
           aria-invalid={Boolean(error)}
         />
       </div>
       {error ? (
-        <p role="alert" className="text-xs text-destructive">
+        <p role="alert" className={fieldErrorClassName}>
           {error}
         </p>
       ) : null}

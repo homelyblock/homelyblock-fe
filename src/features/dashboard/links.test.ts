@@ -31,9 +31,11 @@ describe("dashboard links", () => {
     );
   });
 
-  it("exposes role-specific quick actions", () => {
+  it("exposes role-specific quick actions with icons", () => {
     assert.ok(RESIDENT_ACTION_LINKS.submit_complaint);
+    assert.ok(RESIDENT_ACTION_LINKS.submit_complaint.icon);
     assert.ok(ADMIN_ACTION_LINKS.generate_bills);
+    assert.ok(ADMIN_ACTION_LINKS.generate_bills.icon);
     assert.equal(formatMoney("12.50"), "₹12.50");
   });
 });

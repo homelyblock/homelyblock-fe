@@ -14,10 +14,7 @@ export function LoadingSkeleton({
     return (
       <div className="animate-pulse space-y-3" role="status" aria-label={label}>
         {Array.from({ length: 4 }).map((_, index) => (
-          <div
-            key={index}
-            className="h-16 rounded-xl border border-border bg-muted"
-          />
+          <div key={index} className="h-14 rounded-xl bg-muted/80" />
         ))}
         <span className="sr-only">{label}</span>
       </div>
@@ -29,13 +26,10 @@ export function LoadingSkeleton({
       <div className="h-7 w-48 rounded-md bg-muted" />
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {Array.from({ length: 4 }).map((_, index) => (
-          <div
-            key={index}
-            className="h-20 rounded-lg border border-border bg-muted"
-          />
+          <div key={index} className="h-20 rounded-xl bg-muted/80" />
         ))}
       </div>
-      <div className="h-28 rounded-lg border border-border bg-muted" />
+      <div className="h-28 rounded-xl bg-muted/80" />
       <span className="sr-only">{label}</span>
     </div>
   );
@@ -75,7 +69,7 @@ export function QueryError({
   return (
     <div
       role="alert"
-      className="rounded-lg border border-destructive/25 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+      className="inline-alert"
     >
       <p>{message}</p>
       {onRetry ? (

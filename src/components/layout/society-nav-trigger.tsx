@@ -7,6 +7,7 @@ import {
   requestSocietyNavOpen,
 } from "@/features/shell/society-nav-events";
 import { useI18n } from "@/i18n/provider";
+import { chromeButtonClassName } from "@/components/ui/control";
 
 export function SocietyNavTrigger() {
   const pathname = usePathname();
@@ -17,7 +18,7 @@ export function SocietyNavTrigger() {
   return (
     <button
       type="button"
-      className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-border bg-muted text-foreground hover:bg-accent md:hidden"
+      className={`${chromeButtonClassName} md:hidden`}
       aria-controls="society-nav-drawer"
       aria-haspopup="dialog"
       aria-label={t("shell.openNav")}

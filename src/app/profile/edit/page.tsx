@@ -24,7 +24,7 @@ export default async function EditProfilePage() {
   return (
     <div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
       <BackLink href="/profile" labelKey="nav.profile" />
-        <div className="module-stack mt-6">
+        <div className="page-shell mt-6">
           <PageHeader
             title="Edit profile"
             description="Update your display name and phone. Email and roles stay protected."

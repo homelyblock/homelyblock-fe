@@ -22,7 +22,7 @@ export function SocietyContextLabel() {
 
   return (
     <p
-      className="min-w-0 max-w-[10rem] truncate text-sm font-medium text-foreground sm:max-w-[14rem] md:hidden"
+      className="min-w-0 max-w-[9.5rem] truncate text-sm font-semibold tracking-tight text-[var(--theme-top-nav-text)] sm:max-w-[14rem] md:hidden"
       title={context.name}
     >
       {context.name}

@@ -73,7 +73,7 @@ export function ProfileForm({ profile }: ProfileFormProps) {
     <form
       noValidate
       onSubmit={preservedSubmit(onSubmit)}
-      className="surface-card space-y-4 px-4 py-4 sm:px-5 sm:py-5"
+      className="form-section"
     >
       <Field
         id="displayName"

@@ -3,6 +3,7 @@
 import { SocietyDetailView } from "@/features/societies/components/society-detail";
 import { useI18n } from "@/i18n/provider";
 import { AdminDashboardPanel } from "./admin-dashboard";
+import { MobileCollapsible } from "./mobile-collapsible";
 import { ResidentDashboardPanel } from "./resident-dashboard";
 
 type SocietyDashboardProps = {
@@ -20,16 +21,11 @@ export function SocietyDashboard({
 
   if (mode === "admin") {
     return (
-      <div className="space-y-10">
+      <div className="page-shell">
         <AdminDashboardPanel societyId={societyId} />
-        <details className="rounded-xl border border-border bg-card px-4 py-3">
-          <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold text-foreground [&::-webkit-details-marker]:hidden">
-            {t("dashboard.societyProfileSettings")}
-          </summary>
-          <div className="mt-4">
-            <SocietyDetailView societyId={societyId} canEdit={canEditProfile} />
-          </div>
-        </details>
+        <MobileCollapsible summary={t("dashboard.societyProfileSettings")}>
+          <SocietyDetailView societyId={societyId} canEdit={canEditProfile} />
+        </MobileCollapsible>
       </div>
     );
   }

@@ -18,7 +18,7 @@ type ProfileViewProps = {
 export function ProfileView({ profile }: ProfileViewProps) {
   const { t } = useI18n();
   return (
-    <div className="module-stack">
+    <div className="page-shell">
       <PageHeader
         title={t("work.profileTitle")}
         description={t("work.profileHelp")}

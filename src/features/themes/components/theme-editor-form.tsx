@@ -20,6 +20,11 @@ import {
   type ThemeColors,
 } from "../theme-colors";
 import { themeFormSchema, type ThemeFormValues } from "../schemas";
+import {
+  controlClassName,
+  fieldLabelClassName,
+  textareaClassName,
+} from "@/components/ui/control";
 import { ColorField } from "./color-field";
 import { ThemePreview } from "./theme-preview";
 
@@ -123,15 +128,15 @@ export function ThemeEditorForm({
       className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,22rem)]"
       onSubmit={form.handleSubmit(onSubmit)}
     >
-      <div className="space-y-6">
-        <div className="surface-card space-y-4 px-4 py-4 sm:px-5 sm:py-5">
+      <div className="page-shell">
+        <div className="form-section">
           <div className="space-y-1.5">
-            <label htmlFor="theme-name" className="text-sm font-medium">
+            <label htmlFor="theme-name" className={fieldLabelClassName}>
               Theme name
             </label>
             <input
               id="theme-name"
-              className="h-11 w-full rounded-lg border border-input bg-[var(--theme-input-background)] px-3 text-sm"
+              className={controlClassName}
               {...form.register("name")}
             />
             {form.formState.errors.name ? (
@@ -141,13 +146,14 @@ export function ThemeEditorForm({
             ) : null}
           </div>
           <div className="space-y-1.5">
-            <label htmlFor="theme-description" className="text-sm font-medium">
-              Description <span className="font-normal text-muted-foreground">(optional)</span>
+            <label htmlFor="theme-description" className={fieldLabelClassName}>
+              Description{" "}
+              <span className="font-normal text-muted-foreground">(optional)</span>
             </label>
             <textarea
               id="theme-description"
               rows={2}
-              className="w-full rounded-lg border border-input bg-[var(--theme-input-background)] px-3 py-2 text-sm"
+              className={textareaClassName}
               {...form.register("description")}
             />
           </div>

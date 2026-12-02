@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Search } from "lucide-react";
-import { controlClassName } from "@/components/ui/control";
+import { controlClassName, searchIconButtonClassName } from "@/components/ui/control";
+import { EntityIdentity } from "@/components/ui/entity-identity";
 import { Spinner } from "@/components/ui/spinner";
 import { useI18n } from "@/i18n/provider";
 import { getBrowserAccessToken } from "@/features/auth/browser-session";
@@ -77,26 +78,25 @@ export function UserSearchSelector({
       </label>
 
       {selected ? (
-        <div className="list-row flex items-start justify-between gap-3 border-none px-3.5 py-2.5 sm:px-4">
-          <div>
-            <p className="text-sm font-medium text-foreground">
-              {selected.displayName}
-            </p>
-            <p className="text-xs text-muted-foreground">
-              {selected.email ?? "No email on profile"}
-            </p>
-          </div>
-          <button
-            type="button"
-            className="inline-flex min-h-11 items-center text-sm font-medium text-foreground underline-offset-4 hover:underline md:min-h-0"
-            onClick={() => {
-              onSelect(null);
-              setQuery("");
-              setSubmitted("");
-            }}
-          >
-            {t("search.change")}
-          </button>
+        <div className="list-row px-3 py-2.5 sm:px-3.5">
+          <EntityIdentity
+            title={selected.displayName}
+            subtitle={selected.email ?? "No email on profile"}
+            email={selected.email}
+            trailing={
+              <button
+                type="button"
+                className="inline-flex min-h-11 items-center text-sm font-medium text-foreground underline-offset-4 hover:underline md:min-h-0"
+                onClick={() => {
+                  onSelect(null);
+                  setQuery("");
+                  setSubmitted("");
+                }}
+              >
+                {t("search.change")}
+              </button>
+            }
+          />
         </div>
       ) : (
         <>
@@ -125,7 +125,7 @@ export function UserSearchSelector({
               disabled={!canSubmit || search.isFetching}
               aria-label={t("search.action")}
               title={t("search.action")}
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-input bg-[var(--theme-input-background)] text-foreground shadow-sm hover:border-ring/40 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25 disabled:cursor-not-allowed disabled:opacity-60"
+              className={searchIconButtonClassName}
             >
               <Search aria-hidden className="size-4" strokeWidth={2} />
             </button>
@@ -161,15 +161,14 @@ export function UserSearchSelector({
                 <li key={user.id}>
                   <button
                     type="button"
-                    className="list-row flex min-h-11 w-full flex-col items-start px-3.5 py-2.5 text-left transition-colors hover:bg-muted/50 sm:px-4"
+                    className="list-row w-full px-3 py-2.5 text-left transition-colors hover:bg-muted/50 sm:px-3.5"
                     onClick={() => onSelect(user)}
                   >
-                    <span className="text-sm font-medium text-foreground">
-                      {user.displayName}
-                    </span>
-                    <span className="text-xs text-muted-foreground">
-                      {user.email ?? "No email on profile"}
-                    </span>
+                    <EntityIdentity
+                      title={user.displayName}
+                      subtitle={user.email ?? "No email on profile"}
+                      email={user.email}
+                    />
                   </button>
                 </li>
               ))}

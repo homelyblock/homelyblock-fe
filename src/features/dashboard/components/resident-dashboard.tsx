@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Alert } from "@/components/ui/alert";
 import { StatusBadge } from "@/components/ui/badge";
+import { EntityIdentity } from "@/components/ui/entity-identity";
 import { LoadingSkeleton } from "@/components/layout/status-views";
 import { getBrowserAccessToken } from "@/features/auth/browser-session";
 import { fetchServices } from "@/features/services/api";
@@ -109,7 +110,7 @@ export function ResidentDashboardPanel({ societyId }: ResidentDashboardProps) {
       : null;
 
   return (
-    <div className="space-y-5 sm:space-y-8">
+    <div className="page-shell">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
@@ -146,6 +147,7 @@ export function ResidentDashboardPanel({ societyId }: ResidentDashboardProps) {
         )}
       </section>
 
+      <div className="module-stack">
       <QuickActions
         societyId={societyId}
         actions={data.quickActions}
@@ -159,7 +161,7 @@ export function ResidentDashboardPanel({ societyId }: ResidentDashboardProps) {
         {data.maintenance.openBills.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t("dashboard.noOpenBills")}</p>
         ) : (
-          <ul className="space-y-2">
+          <ul className="module-list">
             {data.maintenance.openBills.map((bill) => (
               <li key={bill.id}>
                 <RecordLink href={`/societies/${societyId}/billing/bills/${bill.id}`}>
@@ -179,9 +181,12 @@ export function ResidentDashboardPanel({ societyId }: ResidentDashboardProps) {
             <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
               {t("dashboard.recentPayments")}
             </p>
-            <ul className="space-y-1 text-sm text-foreground">
+            <ul className="module-list text-sm text-foreground">
               {data.maintenance.recentPayments.map((payment) => (
-                <li key={payment.id}>
+                <li
+                  key={payment.id}
+                  className="list-row px-3 py-2.5 text-foreground sm:px-3.5"
+                >
                   {formatMoney(payment.amount)} · {payment.method.replaceAll("_", " ")} ·{" "}
                   {formatDate(payment.paidAt)}
                 </li>
@@ -199,7 +204,7 @@ export function ResidentDashboardPanel({ societyId }: ResidentDashboardProps) {
           {data.notices.recent.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t("dashboard.noNotices")}</p>
           ) : (
-            <ul className="space-y-2">
+            <ul className="module-list">
               {data.notices.recent.map((notice) => (
                 <li key={notice.id}>
                   <RecordLink href={`/societies/${societyId}/notices/${notice.id}`}>
@@ -219,7 +224,7 @@ export function ResidentDashboardPanel({ societyId }: ResidentDashboardProps) {
           {data.complaints.recent.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t("dashboard.noComplaints")}</p>
           ) : (
-            <ul className="space-y-2">
+            <ul className="module-list">
               {data.complaints.recent.map((complaint) => (
                 <li key={complaint.id}>
                   <RecordLink href={`/societies/${societyId}/complaints/${complaint.id}`}>
@@ -241,14 +246,14 @@ export function ResidentDashboardPanel({ societyId }: ResidentDashboardProps) {
           {data.visitors.recentExpected.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t("dashboard.noVisitors")}</p>
           ) : (
-            <ul className="space-y-2">
+            <ul className="module-list">
               {data.visitors.recentExpected.map((visitor) => (
                 <li key={visitor.id}>
                   <RecordLink href={`/societies/${societyId}/visitors/${visitor.id}`}>
-                    <span className="flex flex-wrap items-center justify-between gap-2">
-                      <span>{visitor.visitorName}</span>
-                      <StatusBadge value={visitor.status} />
-                    </span>
+                    <EntityIdentity
+                      title={visitor.visitorName}
+                      trailing={<StatusBadge value={visitor.status} />}
+                    />
                   </RecordLink>
                 </li>
               ))}
@@ -267,7 +272,7 @@ export function ResidentDashboardPanel({ societyId }: ResidentDashboardProps) {
           ) : servicesQuery.data.items.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t("dashboard.noServices")}</p>
           ) : (
-            <ul className="space-y-2">
+            <ul className="module-list">
               {servicesQuery.data.items.map((service) => (
                 <li key={service.id}>
                   <RecordLink href={`/societies/${societyId}/services/${service.id}`}>
@@ -291,6 +296,7 @@ export function ResidentDashboardPanel({ societyId }: ResidentDashboardProps) {
           />
         </DashboardSection>
       </MobileCollapsible>
+      </div>
     </div>
   );
 }

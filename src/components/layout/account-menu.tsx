@@ -8,7 +8,7 @@ import { SignOutButton } from "@/features/auth/components/sign-out-button";
 import { usePwaOptional } from "@/features/pwa/pwa-provider";
 import { LanguageSwitcher } from "@/i18n/language-switcher";
 import { useI18n } from "@/i18n/provider";
-import { userInitials } from "@/lib/user-initials";
+import { PersonAvatar } from "@/components/ui/entity-identity";
 
 type AccountMenuProps = {
   label: string;
@@ -29,7 +29,6 @@ export function AccountMenu({
   const rootRef = useRef<HTMLDivElement>(null);
   const [openPath, setOpenPath] = useState<string | null>(null);
   const open = openPath === pathname;
-  const initials = userInitials(label === email ? null : label, email);
 
   useEffect(() => {
     if (!open) return;
@@ -53,24 +52,22 @@ export function AccountMenu({
     <div ref={rootRef} className="relative">
       <button
         type="button"
-        className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-border bg-muted text-xs font-semibold tracking-wide text-foreground hover:bg-accent"
+        className="inline-flex shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label={label}
         title={label}
         onClick={() => setOpenPath(open ? null : pathname)}
       >
-        <span aria-hidden className="leading-none">
-          {initials}
-        </span>
+        <PersonAvatar name={label} email={email} size="md" />
       </button>
       {open ? (
         <div
           role="menu"
-          className="motion-rise absolute right-0 z-40 mt-2 w-64 rounded-2xl border border-border bg-card p-2 text-card-foreground shadow-xl"
+          className="surface-raised motion-rise absolute right-0 z-40 mt-2 w-64 p-2"
         >
           <div className="border-b border-border px-2 pb-2">
-            <p className="truncate text-sm font-medium text-foreground">{label}</p>
+            <p className="truncate text-sm font-semibold text-foreground">{label}</p>
             {email ? (
               <p className="truncate text-xs text-muted-foreground">{email}</p>
             ) : null}
@@ -78,7 +75,7 @@ export function AccountMenu({
           <Link
             href="/societies"
             role="menuitem"
-            className="mt-1 block rounded-md px-2 py-2 text-sm hover:bg-muted"
+            className="mt-1 block rounded-xl px-2.5 py-2.5 text-sm font-medium hover:bg-muted/70"
             onClick={() => setOpenPath(null)}
           >
             {t("nav.societies")}
@@ -87,7 +84,7 @@ export function AccountMenu({
             <Link
               href="/themes"
               role="menuitem"
-              className="block rounded-md px-2 py-2 text-sm hover:bg-muted"
+              className="block rounded-xl px-2.5 py-2.5 text-sm font-medium hover:bg-muted/70"
               onClick={() => setOpenPath(null)}
             >
               {t("nav.themes")}
@@ -96,7 +93,7 @@ export function AccountMenu({
           <Link
             href="/profile"
             role="menuitem"
-            className="block rounded-md px-2 py-2 text-sm hover:bg-muted"
+            className="block rounded-xl px-2.5 py-2.5 text-sm font-medium hover:bg-muted/70"
             onClick={() => setOpenPath(null)}
           >
             {t("nav.profile")}
@@ -109,7 +106,7 @@ export function AccountMenu({
             <button
               type="button"
               role="menuitem"
-              className="block w-full rounded-md px-2 py-2 text-left text-sm hover:bg-muted"
+              className="block w-full rounded-xl px-2.5 py-2.5 text-left text-sm font-medium hover:bg-muted/70"
               onClick={() => {
                 setOpenPath(null);
                 void pwa.install();
