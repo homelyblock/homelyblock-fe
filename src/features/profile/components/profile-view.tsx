@@ -16,7 +16,7 @@ type ProfileViewProps = {
 };
 
 export function ProfileView({ profile }: ProfileViewProps) {
-  const { t } = useI18n();
+  const { t, intl } = useI18n();
   return (
     <div className="page-shell">
       <PageHeader
@@ -54,7 +54,7 @@ export function ProfileView({ profile }: ProfileViewProps) {
             <div>
               <dt className="text-muted-foreground">{t("work.memberSince")}</dt>
               <dd className="mt-0.5 text-foreground">
-                {formatDate(profile.createdAt)}
+                {formatDate(profile.createdAt, intl)}
               </dd>
             </div>
           </dl>

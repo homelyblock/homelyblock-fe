@@ -12,7 +12,8 @@ import {
   Receipt,
   Users,
 } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { useViewportHidden } from "@/components/layout/use-viewport-hidden";
 import { SOCIETY_TABS_CLASS } from "@/components/layout/bottom-chrome";
 import { countForNav } from "@/features/shell/attention";
 import { societyNavAttentionHref } from "@/features/shell/attention-links";
@@ -78,6 +79,8 @@ export function SocietyBottomTabs({
 }: SocietyBottomTabsProps) {
   const pathname = usePathname();
   const { t } = useI18n();
+  const tabsRef = useRef<HTMLElement>(null);
+  useViewportHidden(tabsRef, "desktop");
   const active = societyNavKey(pathname, societyId);
   const navOptions = { includeHousehold, canAccessCommunityModules, canGate };
   const tabs = mobilePrimaryTabs(canManage, navOptions);
@@ -98,6 +101,7 @@ export function SocietyBottomTabs({
 
   return (
     <nav
+      ref={tabsRef}
       aria-label={t("shell.appTabs")}
       className="app-chrome fixed inset-x-0 bottom-0 z-40 border-t border-border pb-[env(safe-area-inset-bottom)] text-[var(--theme-top-nav-text)] shadow-[0_-6px_20px_color-mix(in_srgb,var(--theme-text)_6%,transparent)] md:hidden"
     >

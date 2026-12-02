@@ -43,7 +43,7 @@ export function VisitorDetailView({
   residentUnitId = null,
 }: VisitorDetailProps) {
   const gateOps = canGate || canManage;
-  const { t } = useI18n();
+  const { t, intl } = useI18n();
   const queryClient = useQueryClient();
   const { pending, guard } = useSubmitGuard();
   const [status, setStatus] = useState<"idle" | "error" | "success">("idle");
@@ -180,7 +180,7 @@ export function VisitorDetailView({
               {t("detail.expected")}
             </dt>
             <dd className="mt-1 text-sm text-foreground">
-              {formatDateTime(visitor.expectedAt)}
+              {formatDateTime(visitor.expectedAt, intl)}
             </dd>
           </div>
           <div>
@@ -196,7 +196,7 @@ export function VisitorDetailView({
               {t("detail.checkedInAt")}
             </dt>
             <dd className="mt-1 text-sm text-foreground">
-              {formatDateTime(visitor.checkedInAt)}
+              {formatDateTime(visitor.checkedInAt, intl)}
             </dd>
           </div>
           <div>
@@ -204,7 +204,7 @@ export function VisitorDetailView({
               {t("detail.checkedOutAt")}
             </dt>
             <dd className="mt-1 text-sm text-foreground">
-              {formatDateTime(visitor.checkedOutAt)}
+              {formatDateTime(visitor.checkedOutAt, intl)}
             </dd>
           </div>
         </dl>

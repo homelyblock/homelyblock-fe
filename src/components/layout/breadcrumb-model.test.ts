@@ -8,16 +8,16 @@ describe("breadcrumbItems", () => {
     const noticeId = "22222222-2222-2222-2222-222222222222";
     assert.deepEqual(
       breadcrumbItems(`/societies/${societyId}/notices/${noticeId}`).map(
-        (item) => item.label,
+        (item) => item.labelKey,
       ),
-      ["Societies", "Society", "Notices", "Details"],
+      ["nav.societies", "common.society", "nav.notices", "common.details"],
     );
   });
 
   it("labels profile edit", () => {
     assert.deepEqual(
-      breadcrumbItems("/profile/edit").map((item) => item.label),
-      ["Profile", "Edit"],
+      breadcrumbItems("/profile/edit").map((item) => item.labelKey),
+      ["nav.profile", "common.edit"],
     );
   });
 });

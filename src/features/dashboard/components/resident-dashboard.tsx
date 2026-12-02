@@ -30,7 +30,7 @@ async function requireToken() {
 }
 
 export function ResidentDashboardPanel({ societyId }: ResidentDashboardProps) {
-  const { t } = useI18n();
+  const { t, intl } = useI18n();
   const query = useQuery({
     queryKey: ["dashboard", "resident", societyId],
     queryFn: async () => fetchResidentDashboard(await requireToken(), societyId),
@@ -167,7 +167,7 @@ export function ResidentDashboardPanel({ societyId }: ResidentDashboardProps) {
                 <RecordLink href={`/societies/${societyId}/billing/bills/${bill.id}`}>
                   <span className="flex flex-wrap items-center justify-between gap-2">
                     <span>
-                      {bill.invoiceNumber} · {formatMoney(bill.outstandingAmount)} {t("dashboard.due")} {formatDate(bill.dueDate)}
+                      {bill.invoiceNumber} · {formatMoney(bill.outstandingAmount)} {t("dashboard.due")} {formatDate(bill.dueDate, intl)}
                     </span>
                     <StatusBadge value={bill.status} />
                   </span>
@@ -188,7 +188,7 @@ export function ResidentDashboardPanel({ societyId }: ResidentDashboardProps) {
                   className="list-row px-3 py-2.5 text-foreground sm:px-3.5"
                 >
                   {formatMoney(payment.amount)} · {payment.method.replaceAll("_", " ")} ·{" "}
-                  {formatDate(payment.paidAt)}
+                  {formatDate(payment.paidAt, intl)}
                 </li>
               ))}
             </ul>

@@ -1,6 +1,8 @@
 "use client";
 
+import { useRef } from "react";
 import { usePathname } from "next/navigation";
+import { useViewportHidden } from "@/components/layout/use-viewport-hidden";
 import { ThemeSwitcher } from "@/components/theme/theme-switcher";
 import { isSocietyAppPath } from "@/features/shell/society-nav-events";
 import { LanguageSwitcher } from "@/i18n/language-switcher";
@@ -24,6 +26,8 @@ export function TopBar({
   isPlatformOwner = false,
 }: TopBarProps) {
   const pathname = usePathname();
+  const crumbsRef = useRef<HTMLDivElement>(null);
+  useViewportHidden(crumbsRef, "mobile");
   const label = displayName || email || "Account";
   const societyApp = isSocietyAppPath(pathname);
 
@@ -37,7 +41,7 @@ export function TopBar({
           </div>
           {societyApp ? <SocietyContextLabel /> : null}
         </div>
-        <div className="hidden min-w-0 flex-1 md:block">
+        <div ref={crumbsRef} className="hidden min-w-0 flex-1 md:block">
           <Breadcrumbs />
         </div>
         <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">

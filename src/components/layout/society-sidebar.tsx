@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useViewportHidden } from "@/components/layout/use-viewport-hidden";
 import {
   Building2,
   DoorOpen,
@@ -107,6 +108,8 @@ export function SocietySidebar({
   const [openPath, setOpenPath] = useState<string | null>(null);
   const open = openPath === pathname;
   const collapsed = useSyncExternalStore(subscribeSidebar, sidebarCollapsed, () => false);
+  const desktopNavRef = useRef<HTMLElement>(null);
+  useViewportHidden(desktopNavRef, "mobile");
 
   useEffect(() => {
     publishSocietyContext({ id: societyId, name: societyName });
@@ -183,6 +186,7 @@ export function SocietySidebar({
         </div>
       ) : null}
       <aside
+        ref={desktopNavRef}
         className={`sticky top-14 hidden h-[calc(100vh-3.5rem)] shrink-0 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground md:flex ${
           collapsed ? "md:w-[4.5rem]" : "md:w-60"
         }`}

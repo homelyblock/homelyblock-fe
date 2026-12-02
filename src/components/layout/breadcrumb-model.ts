@@ -1,24 +1,24 @@
-const LABELS: Record<string, string> = {
-  societies: "Societies",
-  themes: "Themes",
-  new: "New",
-  edit: "Edit",
-  profile: "Profile",
-  buildings: "Buildings",
-  units: "Flats",
-  members: "Memberships",
-  household: "My household",
-  residents: "Resident directory",
-  notices: "Notices",
-  visitors: "Visitors",
-  billing: "Maintenance bills",
-  bills: "Bills",
-  complaints: "Complaints",
-  services: "Service directory",
-  config: "Configuration",
-  generate: "Generate",
-  expected: "Expected visitor",
-  "walk-in": "Walk-in",
+const LABEL_KEYS: Record<string, string> = {
+  societies: "nav.societies",
+  themes: "nav.themes",
+  new: "common.new",
+  edit: "common.edit",
+  profile: "nav.profile",
+  buildings: "nav.buildings",
+  units: "nav.units",
+  members: "nav.members",
+  household: "nav.household",
+  residents: "nav.residents",
+  notices: "nav.notices",
+  visitors: "nav.visitors",
+  billing: "nav.billing",
+  bills: "crumb.bills",
+  complaints: "nav.complaints",
+  services: "nav.services",
+  config: "crumb.config",
+  generate: "crumb.generate",
+  expected: "crumb.expected",
+  "walk-in": "crumb.walkIn",
 };
 
 const UUID =
@@ -26,7 +26,7 @@ const UUID =
 
 export type BreadcrumbItem = {
   href: string;
-  label: string;
+  labelKey: string;
 };
 
 function isUuid(value: string): boolean {
@@ -42,18 +42,18 @@ export function breadcrumbItems(pathname: string): BreadcrumbItem[] {
     href += `/${part}`;
     if (isUuid(part)) {
       const previous = parts[index - 1];
-      const label =
+      const labelKey =
         previous === "societies"
-          ? "Society"
+          ? "common.society"
           : previous === "themes"
-            ? "Theme"
+            ? "crumb.theme"
             : previous === "bills"
-              ? "Bill"
-              : "Details";
-      items.push({ href, label });
+              ? "common.bill"
+              : "common.details";
+      items.push({ href, labelKey });
       return;
     }
-    items.push({ href, label: LABELS[part] ?? part });
+    items.push({ href, labelKey: LABEL_KEYS[part] ?? part });
   });
 
   return items;

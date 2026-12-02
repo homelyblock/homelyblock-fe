@@ -56,11 +56,14 @@ type SectionProps = {
 
 export function DashboardSection({ title, action, children }: SectionProps) {
   return (
-    <section className="space-y-3">
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <h2 className="text-base font-semibold tracking-tight text-foreground">{title}</h2>
+    <section className="min-w-0 space-y-3">
+      <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <h2 className="min-w-0 text-base font-semibold tracking-tight text-foreground">{title}</h2>
         {action ? (
-          <Link href={action.href} className="text-sm font-medium text-primary hover:underline">
+          <Link
+            href={action.href}
+            className="shrink-0 whitespace-nowrap text-sm font-medium text-primary hover:underline"
+          >
             {action.label}
           </Link>
         ) : null}

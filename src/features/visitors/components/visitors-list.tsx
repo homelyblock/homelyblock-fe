@@ -59,7 +59,7 @@ function VisitorsListInner({
   canManage,
   canGate = canManage,
 }: VisitorsListProps) {
-  const { t } = useI18n();
+  const { t, intl } = useI18n();
   const { status, setStatus } = useListStatusParam(STATUSES);
   const [page, setPage] = useState(1);
   const gateOps = canGate || canManage;
@@ -222,7 +222,7 @@ function VisitorsListInner({
                   showAvatar
                 />
                 <p className="mt-2 text-xs text-muted-foreground sm:ml-14">
-                  {t("detail.expected")}: {formatDateTime(visitor.expectedAt)}
+                  {t("detail.expected")}: {formatDateTime(visitor.expectedAt, intl)}
                 </p>
               </Link>
             </li>

@@ -41,7 +41,7 @@ export function ComplaintDetailView({
   canManage,
   currentUserId,
 }: ComplaintDetailViewProps) {
-  const { t } = useI18n();
+  const { t, intl } = useI18n();
   const queryClient = useQueryClient();
   const { pending, guard } = useSubmitGuard();
   const [status, setStatus] = useState<"idle" | "error" | "success">("idle");
@@ -127,7 +127,7 @@ export function ComplaintDetailView({
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
               {formatStatus(complaint.category)} · {complaint.buildingCode}-
-              {complaint.unitNumber} · {formatDateTime(complaint.createdAt)}
+              {complaint.unitNumber} · {formatDateTime(complaint.createdAt, intl)}
             </p>
           </div>
           <div className="flex gap-2">
@@ -293,7 +293,7 @@ export function ComplaintDetailView({
               {entry.note ? ` · ${entry.note}` : ""}
               <span className="mt-1 block text-xs text-muted-foreground">
                 {entry.changedByDisplayName ?? "User"} ·{" "}
-                {formatDateTime(entry.createdAt)}
+                {formatDateTime(entry.createdAt, intl)}
               </span>
             </li>
           ))}
@@ -311,7 +311,7 @@ export function ComplaintDetailView({
               {comment.body}
               <span className="mt-1 block text-xs text-muted-foreground">
                 {comment.authorDisplayName ?? "User"} ·{" "}
-                {formatDateTime(comment.createdAt)}
+                {formatDateTime(comment.createdAt, intl)}
               </span>
             </li>
           ))}

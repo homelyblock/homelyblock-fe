@@ -77,15 +77,13 @@ export function isSecurityGuardInSociety(
 
 /**
  * Where to send someone who opened an admin directory directly.
- * Active residents/guards return to their society overview. Everyone else
- * who cannot administer the society goes to the forbidden page.
+ * Anyone who cannot administer the society sees the forbidden page.
  */
 export function directoryAccessRedirect(
   me: MeResponse,
   societyId: string,
 ): string | null {
   if (canManageSociety(me, societyId)) return null;
-  if (canAccessSocietyWorkspace(me, societyId)) return `/societies/${societyId}`;
   return "/forbidden";
 }
 
@@ -98,6 +96,5 @@ export function communityModuleAccessRedirect(
   societyId: string,
 ): string | null {
   if (canAccessCommunityModules(me, societyId)) return null;
-  if (canAccessSocietyWorkspace(me, societyId)) return `/societies/${societyId}`;
   return "/forbidden";
 }

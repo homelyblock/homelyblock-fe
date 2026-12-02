@@ -284,7 +284,9 @@ function AttentionPanel({ societyId }: { societyId: string }) {
         {t("dashboard.attention")}
       </h2>
       {query.isLoading ? (
-        <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
+        <p className="text-sm font-medium text-foreground" role="status">
+          {t("common.loading")}
+        </p>
       ) : items.length === 0 ? (
         <p className="surface-card px-4 py-3 text-sm text-muted-foreground">
           {t("dashboard.nothingWaiting")}

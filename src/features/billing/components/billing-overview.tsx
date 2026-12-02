@@ -70,7 +70,7 @@ export function BillingOverview(props: BillingOverviewProps) {
 }
 
 function BillingOverviewInner({ societyId, canManage }: BillingOverviewProps) {
-  const { t } = useI18n();
+  const { t, intl } = useI18n();
   const now = useMemo(() => new Date(), []);
   const [periodYear, setPeriodYear] = useState(now.getFullYear());
   const [periodMonth, setPeriodMonth] = useState(now.getMonth() + 1);
@@ -386,7 +386,7 @@ function BillingOverviewInner({ societyId, canManage }: BillingOverviewProps) {
                     {omitPeriod
                       ? `${formatPeriod(bill.periodYear, bill.periodMonth)} · `
                       : ""}
-                    Due {formatDate(bill.dueDate)} · Total{" "}
+                    Due {formatDate(bill.dueDate, intl)} · Total{" "}
                     {formatMoney(bill.totalAmount)}
                   </p>
                 </div>

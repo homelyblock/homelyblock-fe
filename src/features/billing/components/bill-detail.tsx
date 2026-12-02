@@ -42,7 +42,7 @@ export function BillDetailView({
   billId,
   canManage,
 }: BillDetailViewProps) {
-  const { t } = useI18n();
+  const { t, intl } = useI18n();
   const queryClient = useQueryClient();
   const printRef = useRef<HTMLElement>(null);
   const paymentIdempotencyKeyRef = useRef<string | null>(null);
@@ -310,11 +310,11 @@ export function BillDetailView({
         <div className="grid gap-3 sm:grid-cols-2">
           <p className="text-sm text-foreground">
             <span className="font-medium text-foreground">{t("detail.invoiceDate")}:</span>{" "}
-            {formatDate(bill.invoiceDate)}
+            {formatDate(bill.invoiceDate, intl)}
           </p>
           <p className="text-sm text-foreground">
             <span className="font-medium text-foreground">{t("detail.dueDate")}:</span>{" "}
-            {formatDate(bill.dueDate)}
+            {formatDate(bill.dueDate, intl)}
           </p>
           <p className="text-sm text-foreground">
             <span className="font-medium text-foreground">{t("detail.period")}:</span>{" "}
@@ -538,7 +538,7 @@ export function BillDetailView({
                   {payment.status}
                 </p>
                 <p className="mt-0.5 text-xs text-muted-foreground">
-                  {formatDateTime(payment.paidAt)}
+                  {formatDateTime(payment.paidAt, intl)}
                   {payment.referenceNumber
                     ? ` · Ref ${payment.referenceNumber}`
                     : ""}
@@ -576,7 +576,7 @@ export function BillDetailView({
             ? t("detail.reverseBody", {
                 amount: formatMoney(reverseTarget.amount),
                 method: t(`status.${reverseTarget.method}`),
-                when: formatDateTime(reverseTarget.paidAt),
+                when: formatDateTime(reverseTarget.paidAt, intl),
                 reference: reverseTarget.referenceNumber
                   ? t("detail.referenceClause", { value: reverseTarget.referenceNumber })
                   : "",

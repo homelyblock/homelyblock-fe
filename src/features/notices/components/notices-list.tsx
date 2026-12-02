@@ -43,7 +43,7 @@ export function NoticesList(props: NoticesListProps) {
 }
 
 function NoticesListInner({ societyId, canManage }: NoticesListProps) {
-  const { t } = useI18n();
+  const { t, intl } = useI18n();
   const { status, setStatus } = useListStatusParam(STATUSES);
   const [page, setPage] = useState(1);
 
@@ -159,10 +159,10 @@ function NoticesListInner({ societyId, canManage }: NoticesListProps) {
           {notices.map((notice) => {
             const dateLabel =
               notice.status === "PUBLISHED" && notice.publishedAt
-                ? formatDateTime(notice.publishedAt)
+                ? formatDateTime(notice.publishedAt, intl)
                 : notice.status === "DRAFT"
                   ? t("status.DRAFT")
-                  : formatDateTime(notice.updatedAt ?? notice.publishedAt);
+                  : formatDateTime(notice.updatedAt ?? notice.publishedAt, intl);
             return (
               <li key={notice.id}>
                 <Link

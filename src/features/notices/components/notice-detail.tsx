@@ -11,6 +11,7 @@ import { secondaryActionClassName } from "@/components/ui/control";
 import { formatStatus } from "@/components/ui/status-tone";
 import { AuthStatus } from "@/features/auth/components/auth-status";
 import { getBrowserAccessToken } from "@/features/auth/browser-session";
+import { useI18n } from "@/i18n/provider";
 import { formatDateTime } from "@/lib/format-date";
 import { ApiError } from "@/services/api-client";
 import { WrongSocietyNotice, wrongSocietyHref } from "@/features/shell/wrong-society";
@@ -34,6 +35,7 @@ export function NoticeDetailView({
   noticeId,
   canManage,
 }: NoticeDetailProps) {
+  const { intl } = useI18n();
   const router = useRouter();
   const queryClient = useQueryClient();
   const { pending, guard } = useSubmitGuard();
@@ -158,7 +160,7 @@ export function NoticeDetailView({
               Published
             </dt>
             <dd className="mt-1 text-sm text-foreground">
-              {formatDateTime(notice.publishedAt)}
+              {formatDateTime(notice.publishedAt, intl)}
             </dd>
           </div>
           <div>

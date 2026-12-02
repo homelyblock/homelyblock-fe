@@ -58,7 +58,7 @@ function ComplaintsOverviewInner({
   societyId,
   canManage,
 }: ComplaintsOverviewProps) {
-  const { t } = useI18n();
+  const { t, intl } = useI18n();
   const { status, setStatus } = useListStatusParam(COMPLAINT_STATUSES);
   const [category, setCategory] = useState<ComplaintCategory | "">("");
   const [priority, setPriority] = useState<ComplaintPriority | "">("");
@@ -118,7 +118,7 @@ function ComplaintsOverviewInner({
               href={`/societies/${societyId}/complaints/new`}
               className={primaryActionClassName}
             >
-              Submit complaint
+              {t("complaints.title")}
             </Link>
           ) : undefined
         }
@@ -260,11 +260,17 @@ function ComplaintsOverviewInner({
         !listQuery.isError &&
         (listQuery.data?.items.length ?? 0) === 0 ? (
           <EmptyState
-            title="No complaints match these filters"
+            title={
+              status || category || priority
+                ? t("work.noComplaintsFiltered")
+                : t("dashboard.noComplaints")
+            }
             description={
-              canManage
-                ? "Adjust filters to find open work."
-                : "Submit a complaint if something needs attention."
+              status || category || priority
+                ? t("work.noComplaintsFilteredHint")
+                : canManage
+                  ? undefined
+                  : t("work.noComplaintsResidentHint")
             }
             action={
               !canManage ? (
@@ -272,7 +278,7 @@ function ComplaintsOverviewInner({
                   href={`/societies/${societyId}/complaints/new`}
                   className={primaryActionClassName}
                 >
-                  Submit complaint
+                  {t("complaints.title")}
                 </Link>
               ) : undefined
             }
@@ -300,7 +306,7 @@ function ComplaintsOverviewInner({
                     {complaint.unitNumber ?? ""}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {formatDateTime(complaint.createdAt)}
+                    {formatDateTime(complaint.createdAt, intl)}
                   </p>
                 </div>
               </Link>

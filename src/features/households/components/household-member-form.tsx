@@ -10,6 +10,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { AuthStatus } from "@/features/auth/components/auth-status";
 import { Field } from "@/features/auth/components/field";
 import { getBrowserAccessToken } from "@/features/auth/browser-session";
+import { useI18n } from "@/i18n/provider";
 import { ApiError } from "@/services/api-client";
 import {
   createOwnHouseholdMember,
@@ -23,6 +24,18 @@ import {
   type HouseholdRelationship,
 } from "../types";
 
+export function HouseholdCreateIntro() {
+  const { t } = useI18n();
+  return (
+    <div>
+      <h2 className="text-xl font-semibold tracking-tight text-foreground">
+        {t("work.addHouseholdTitle")}
+      </h2>
+      <p className="mt-1 text-sm text-muted-foreground">{t("work.addHouseholdBody")}</p>
+    </div>
+  );
+}
+
 type HouseholdMemberFormProps = {
   societyId: string;
   member?: HouseholdMember;
@@ -32,6 +45,7 @@ export function HouseholdMemberForm({
   societyId,
   member,
 }: HouseholdMemberFormProps) {
+  const { t } = useI18n();
   const router = useRouter();
   const [confirmDeactivate, setConfirmDeactivate] = useState(false);
   const { pending, guard } = useSubmitGuard();
@@ -165,7 +179,7 @@ export function HouseholdMemberForm({
             htmlFor="relationship"
             className="block text-sm font-medium text-foreground"
           >
-            Relationship
+            {t("work.relationship")}
           </label>
           <select
             id="relationship"
@@ -179,7 +193,7 @@ export function HouseholdMemberForm({
           >
             {HOUSEHOLD_RELATIONSHIPS.map((value) => (
               <option key={value} value={value}>
-                {value.replaceAll("_", " ")}
+                {t(`status.${value}`)}
               </option>
             ))}
           </select>

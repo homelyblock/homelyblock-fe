@@ -35,14 +35,16 @@ export function HouseholdList({ societyId }: HouseholdListProps) {
     <div className="module-stack">
       <PageHeader
         title={t("work.myHousehold")}
-        description="Family and other occupants for your unit. Household members do not get login accounts."
+        description={t("work.householdIntro")}
         actions={
-          <Link
-            href={`/societies/${societyId}/household/new`}
-            className={primaryActionClassName}
-          >
-            Add member
-          </Link>
+          query.data?.primaryUnitId ? (
+            <Link
+              href={`/societies/${societyId}/household/new`}
+              className={primaryActionClassName}
+            >
+              {t("work.addMember")}
+            </Link>
+          ) : null
         }
       />
 
@@ -63,18 +65,22 @@ export function HouseholdList({ societyId }: HouseholdListProps) {
       {!query.isLoading &&
       !query.isError &&
       (query.data?.items.length ?? 0) === 0 ? (
-        <EmptyState
-          title="No household members yet"
-          description="Add family members who share your unit."
-          action={
-            <Link
-              href={`/societies/${societyId}/household/new`}
-              className={primaryActionClassName}
-            >
-              Add member
-            </Link>
-          }
-        />
+        query.data?.primaryUnitId ? (
+          <EmptyState
+            title={t("work.noHouseholdYet")}
+            description={t("work.noHouseholdHint")}
+            action={
+              <Link
+                href={`/societies/${societyId}/household/new`}
+                className={primaryActionClassName}
+              >
+                {t("work.addMember")}
+              </Link>
+            }
+          />
+        ) : (
+          <EmptyState title={t("dashboard.noPrimaryUnit")} />
+        )
       ) : null}
 
       {(query.data?.items.length ?? 0) > 0 ? (
@@ -86,9 +92,9 @@ export function HouseholdList({ societyId }: HouseholdListProps) {
                   title={member.name}
                   subtitle={
                     <>
-                      {member.relationship.replaceAll("_", " ")}
+                      {t(`status.${member.relationship}`)}
                       {member.phone ? ` · ${formatIndianPhone(member.phone)}` : ""}
-                      {!member.isActive ? " · Inactive" : ""}
+                      {!member.isActive ? ` · ${t("status.INACTIVE")}` : ""}
                     </>
                   }
                   showAvatar
@@ -98,7 +104,7 @@ export function HouseholdList({ societyId }: HouseholdListProps) {
                         href={`/societies/${societyId}/household/${member.id}/edit`}
                         className="inline-flex h-9 items-center px-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
                       >
-                        Edit
+                        {t("common.edit")}
                       </Link>
                     ) : null
                   }

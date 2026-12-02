@@ -16,6 +16,8 @@ export type DashboardActivityItem = {
   id: string;
   type: string;
   title: string;
+  subject?: string;
+  status?: string;
   occurredAt: string;
   hrefHint?: string;
 };

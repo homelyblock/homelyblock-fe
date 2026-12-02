@@ -1,13 +1,28 @@
-const DATE_TIME = new Intl.DateTimeFormat("en-IN", {
-  dateStyle: "medium",
-  timeStyle: "short",
-  timeZone: "Asia/Kolkata",
-});
+const DATE_TIME = new Map<string, Intl.DateTimeFormat>();
+const DATE_ONLY = new Map<string, Intl.DateTimeFormat>();
 
-const DATE_ONLY = new Intl.DateTimeFormat("en-IN", {
-  dateStyle: "medium",
-  timeZone: "Asia/Kolkata",
-});
+function dateTimeFormatter(locale: string): Intl.DateTimeFormat {
+  const existing = DATE_TIME.get(locale);
+  if (existing) return existing;
+  const formatter = new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "Asia/Kolkata",
+  });
+  DATE_TIME.set(locale, formatter);
+  return formatter;
+}
+
+function dateOnlyFormatter(locale: string): Intl.DateTimeFormat {
+  const existing = DATE_ONLY.get(locale);
+  if (existing) return existing;
+  const formatter = new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
+    timeZone: "Asia/Kolkata",
+  });
+  DATE_ONLY.set(locale, formatter);
+  return formatter;
+}
 
 function parseDate(value: string): Date | null {
   const date = new Date(value);
@@ -15,16 +30,22 @@ function parseDate(value: string): Date | null {
 }
 
 /** Society timestamps are shown in India time so server and browser render the same text. */
-export function formatDateTime(value: string | null | undefined): string {
+export function formatDateTime(
+  value: string | null | undefined,
+  locale = "en-IN",
+): string {
   if (!value) return "—";
   const date = parseDate(value);
-  return date ? DATE_TIME.format(date) : "—";
+  return date ? dateTimeFormatter(locale).format(date) : "—";
 }
 
-export function formatDate(value: string | null | undefined): string {
+export function formatDate(
+  value: string | null | undefined,
+  locale = "en-IN",
+): string {
   if (!value) return "—";
   const date = parseDate(value);
-  return date ? DATE_ONLY.format(date) : "—";
+  return date ? dateOnlyFormatter(locale).format(date) : "—";
 }
 
 /** Value for a datetime-local input, shown as India time. */

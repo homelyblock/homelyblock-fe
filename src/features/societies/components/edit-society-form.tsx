@@ -9,6 +9,7 @@ import { controlClassName } from "@/components/ui/control";
 import { Field } from "@/features/auth/components/field";
 import { AuthStatus } from "@/features/auth/components/auth-status";
 import { getBrowserAccessToken } from "@/features/auth/browser-session";
+import { useI18n } from "@/i18n/provider";
 import { ApiError } from "@/services/api-client";
 import { updateSociety } from "../api";
 import type { SocietyDetail, SocietyStatus } from "../types";
@@ -18,6 +19,7 @@ type EditSocietyFormProps = {
 };
 
 export function EditSocietyForm({ society }: EditSocietyFormProps) {
+  const { t } = useI18n();
   const queryClient = useQueryClient();
   const { pending, guard } = useSubmitGuard();
   const [status, setStatus] = useState<"idle" | "error" | "success">("idle");
@@ -27,7 +29,7 @@ export function EditSocietyForm({ society }: EditSocietyFormProps) {
     const name = String(formData.get("name") ?? "").trim();
     if (name.length < 2) {
       setStatus("error");
-      setMessage("Name must be at least 2 characters.");
+      setMessage(t("societyForm.nameTooShort"));
       return;
     }
 
@@ -35,7 +37,7 @@ export function EditSocietyForm({ society }: EditSocietyFormProps) {
       try {
         const token = await getBrowserAccessToken();
         if (!token) {
-          throw new ApiError("Sign in required", 401, "UNAUTHORIZED");
+          throw new ApiError(t("common.signInRequired"), 401, "UNAUTHORIZED");
         }
 
         await updateSociety(token, society.id, {
@@ -49,7 +51,7 @@ export function EditSocietyForm({ society }: EditSocietyFormProps) {
         });
 
         setStatus("success");
-        setMessage("Society updated.");
+        setMessage(t("societyForm.updated"));
         await queryClient.invalidateQueries({
           queryKey: ["society", society.id],
         });
@@ -59,7 +61,7 @@ export function EditSocietyForm({ society }: EditSocietyFormProps) {
         setMessage(
           error instanceof ApiError
             ? error.message
-            : "Unable to update the society.",
+            : t("societyForm.updateFailed"),
         );
       }
     });
@@ -71,50 +73,52 @@ export function EditSocietyForm({ society }: EditSocietyFormProps) {
 
   return (
     <form noValidate onSubmit={preservedSubmit(onSubmit)} className="space-y-4">
-      <h2 className="text-xl font-semibold tracking-tight text-foreground">Edit society</h2>
+      <h2 className="text-xl font-semibold tracking-tight text-foreground">
+        {t("work.editSociety")}
+      </h2>
       <AuthStatus status={status} message={message} />
       <Field
         id="edit-name"
         name="name"
-        label="Society name"
+        label={t("societyForm.name")}
         defaultValue={society.name}
         required
       />
       <Field
         id="edit-addressLine1"
         name="addressLine1"
-        label="Address line 1"
+        label={t("societyForm.address1")}
         defaultValue={society.addressLine1 ?? ""}
       />
       <Field
         id="edit-addressLine2"
         name="addressLine2"
-        label="Address line 2"
+        label={t("societyForm.address2")}
         defaultValue={society.addressLine2 ?? ""}
       />
       <div className="grid gap-4 sm:grid-cols-3">
         <Field
           id="edit-city"
           name="city"
-          label="City"
+          label={t("societyForm.city")}
           defaultValue={society.city ?? ""}
         />
         <Field
           id="edit-state"
           name="state"
-          label="State"
+          label={t("societyForm.state")}
           defaultValue={society.state ?? ""}
         />
         <Field
           id="edit-postalCode"
           name="postalCode"
-          label="Postal code"
+          label={t("societyForm.postalCode")}
           defaultValue={society.postalCode ?? ""}
         />
       </div>
       <div className="space-y-1.5">
         <label htmlFor="edit-status" className="block text-sm font-medium text-foreground">
-          Status
+          {t("societyForm.status")}
         </label>
         <select
           id="edit-status"
@@ -122,12 +126,12 @@ export function EditSocietyForm({ society }: EditSocietyFormProps) {
           defaultValue={society.status}
           className={controlClassName}
         >
-          <option value="ACTIVE">ACTIVE</option>
-          <option value="ARCHIVED">ARCHIVED</option>
+          <option value="ACTIVE">{t("status.ACTIVE")}</option>
+          <option value="ARCHIVED">{t("status.ARCHIVED")}</option>
         </select>
       </div>
       <Button type="submit" disabled={pending}>
-        {pending ? "Saving…" : "Save changes"}
+        {pending ? t("societyForm.saving") : t("societyForm.save")}
       </Button>
     </form>
   );

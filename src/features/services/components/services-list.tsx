@@ -41,6 +41,7 @@ export function ServicesList({ societyId, canManage }: ServicesListProps) {
   const [page, setPage] = useState(1);
   const debouncedQuery = useDebouncedValue(query.trim(), 300);
   const search = debouncedQuery.length > 0 ? debouncedQuery : undefined;
+  const filtersActive = Boolean(category || search || (canManage && showInactive));
 
   const listQuery = useQuery({
     queryKey: [
@@ -78,7 +79,7 @@ export function ServicesList({ societyId, canManage }: ServicesListProps) {
               href={`/societies/${societyId}/services/new`}
               className={primaryActionClassName}
             >
-              Add provider
+              {t("work.addProvider")}
             </Link>
           ) : undefined
         }
@@ -144,11 +145,15 @@ export function ServicesList({ societyId, canManage }: ServicesListProps) {
       ) : null}
       {!listQuery.isLoading && !listQuery.isError && items.length === 0 ? (
         <EmptyState
-          title="No service providers match these filters"
+          title={
+            filtersActive ? t("work.noServicesFiltered") : t("work.noServicesYet")
+          }
           description={
-            canManage
-              ? "Try another search or add a provider for this society."
-              : "Try another search or category."
+            filtersActive
+              ? t("work.noServicesFilteredHint")
+              : canManage
+                ? t("work.noServicesYetHint")
+                : undefined
           }
           action={
             canManage ? (
@@ -156,7 +161,7 @@ export function ServicesList({ societyId, canManage }: ServicesListProps) {
                 href={`/societies/${societyId}/services/new`}
                 className={primaryActionClassName}
               >
-                Add provider
+                {t("work.addProvider")}
               </Link>
             ) : undefined
           }

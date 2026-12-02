@@ -9,6 +9,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { EmptyState, LoadingSkeleton } from "@/components/layout/status-views";
 import { ApiError } from "@/services/api-client";
 import { getBrowserAccessToken } from "@/features/auth/browser-session";
+import { useI18n } from "@/i18n/provider";
 import { formatDateTime } from "@/lib/format-date";
 import { publishActiveTheme } from "../apply-theme";
 import {
@@ -23,6 +24,7 @@ import { ThemePreviewDialog } from "./theme-preview-dialog";
 import { ThemeSwatches } from "./theme-swatches";
 
 export function ThemeList() {
+  const { intl } = useI18n();
   const router = useRouter();
   const queryClient = useQueryClient();
   const [applyTarget, setApplyTarget] = useState<PlatformTheme | null>(null);
@@ -162,7 +164,7 @@ export function ThemeList() {
                   <div className="flex flex-wrap items-center gap-2 pt-0.5">
                     <ThemeSwatches colors={theme.colors} />
                     <p className="text-xs text-muted-foreground">
-                      Updated {formatDateTime(theme.updatedAt)}
+                      Updated {formatDateTime(theme.updatedAt, intl)}
                     </p>
                   </div>
                 </div>

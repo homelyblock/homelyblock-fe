@@ -50,7 +50,7 @@ function VisitorRows({
   emptyHint: string;
   emphasizeCheckout?: boolean;
 }) {
-  const { t } = useI18n();
+  const { t, intl } = useI18n();
   if (visitors.length === 0) {
     return (
       <EmptyState title={emptyTitle} description={emptyHint} />
@@ -87,7 +87,7 @@ function VisitorRows({
               showAvatar
             />
             <p className="mt-1 text-xs text-muted-foreground sm:ml-14">
-              {t("detail.expected")}: {formatDateTime(visitor.expectedAt)}
+              {t("detail.expected")}: {formatDateTime(visitor.expectedAt, intl)}
             </p>
           </RecordLink>
         </li>

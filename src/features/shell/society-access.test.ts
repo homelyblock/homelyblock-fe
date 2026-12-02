@@ -64,7 +64,7 @@ describe("directoryAccessRedirect", () => {
     assert.equal(destination, null);
   });
 
-  it("sends an active resident back to the society overview", () => {
+  it("sends an active resident to the forbidden page", () => {
     const destination = directoryAccessRedirect(
       account({
         platformRole: null,
@@ -79,14 +79,11 @@ describe("directoryAccessRedirect", () => {
       }),
       societyId,
     );
-    assert.equal(destination, `/societies/${societyId}`);
+    assert.equal(destination, "/forbidden");
   });
 
-  it("sends an active security guard back to the society overview", () => {
-    assert.equal(
-      directoryAccessRedirect(guard, societyId),
-      `/societies/${societyId}`,
-    );
+  it("sends an active security guard to the forbidden page", () => {
+    assert.equal(directoryAccessRedirect(guard, societyId), "/forbidden");
   });
 
   it("rejects invited, suspended, and other-society memberships", () => {
@@ -135,7 +132,7 @@ describe("security guard capabilities", () => {
     assert.equal(canAccessCommunityModules(guard, societyId), false);
     assert.equal(
       communityModuleAccessRedirect(guard, societyId),
-      `/societies/${societyId}`,
+      "/forbidden",
     );
   });
 
