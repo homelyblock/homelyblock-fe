@@ -44,7 +44,7 @@ export function WalkInVisitorForm({ societyId }: WalkInVisitorFormProps) {
     queryFn: async () => {
       const token = await getBrowserAccessToken();
       if (!token) {
-        throw new ApiError("Sign in required", 401, "UNAUTHORIZED");
+        throw new ApiError(t("common.signInRequired"), 401, "UNAUTHORIZED");
       }
       return fetchUnits(token, societyId, {
         limit: 100,
@@ -71,9 +71,9 @@ export function WalkInVisitorForm({ societyId }: WalkInVisitorFormProps) {
       ? indiaDateTimeLocalToIso(localExpected)
       : "";
     if (localExpected && !expectedAtIso) {
-      setFieldErrors({ expectedAt: ["Enter a valid date and time."] });
+      setFieldErrors({ expectedAt: [t("validation.validDate")] });
       setStatus("error");
-      setMessage("Enter a valid date and time.");
+      setMessage(t("validation.validDate"));
       return;
     }
 
@@ -95,7 +95,7 @@ export function WalkInVisitorForm({ societyId }: WalkInVisitorFormProps) {
       }
       setFieldErrors(next);
       setStatus("error");
-      setMessage("Check the highlighted fields.");
+      setMessage(t("common.checkFields"));
       return;
     }
 
@@ -104,7 +104,7 @@ export function WalkInVisitorForm({ societyId }: WalkInVisitorFormProps) {
       try {
         const token = await getBrowserAccessToken();
         if (!token) {
-          throw new ApiError("Sign in required", 401, "UNAUTHORIZED");
+          throw new ApiError(t("common.signInRequired"), 401, "UNAUTHORIZED");
         }
         const created = await createWalkInVisitor(token, societyId, {
           unitId: parsed.data.unitId,
@@ -122,7 +122,7 @@ export function WalkInVisitorForm({ societyId }: WalkInVisitorFormProps) {
         resetCreateFields();
         form.reset();
         setStatus("success");
-        setMessage("Walk-in registered as pending resident approval.");
+        setMessage(t("feedback.walkInRegistered"));
         router.push(`/societies/${societyId}/visitors/${created.id}`);
         router.refresh();
       } catch (error) {
@@ -130,7 +130,7 @@ export function WalkInVisitorForm({ societyId }: WalkInVisitorFormProps) {
         setMessage(
           error instanceof ApiError
             ? error.message
-            : "Unable to register walk-in.",
+            : t("work.walkInFailed"),
         );
       }
     });
@@ -139,7 +139,7 @@ export function WalkInVisitorForm({ societyId }: WalkInVisitorFormProps) {
   return (
     <div className="space-y-4 sm:space-y-5">
       <PageHeader
-        title="Register walk-in visitor"
+        title={t("work.walkInTitle")}
         description={t("work.walkInHelp")}
       />
       <AuthStatus status={status} message={message} />
@@ -184,7 +184,7 @@ export function WalkInVisitorForm({ societyId }: WalkInVisitorFormProps) {
             <p className="text-sm text-destructive" role="alert">
               {unitsQuery.error instanceof ApiError
                 ? unitsQuery.error.message
-                : "Unable to load units."}
+                : t("directory.unitsFailed")}
             </p>
           ) : null}
           {fieldErrors.unitId?.length ? (
@@ -238,7 +238,7 @@ export function WalkInVisitorForm({ societyId }: WalkInVisitorFormProps) {
             htmlFor="walkin-notes"
             className="block text-sm font-medium text-foreground"
           >
-            Notes (optional)
+            {t("work.notesOptional")}
           </label>
           <textarea
             id="walkin-notes"
@@ -250,7 +250,7 @@ export function WalkInVisitorForm({ societyId }: WalkInVisitorFormProps) {
           />
         </div>
         <Button type="submit" disabled={pending || unitsQuery.isError}>
-          {pending ? "Saving…" : "Register walk-in"}
+          {pending ? t("common.saving") : t("work.registerWalkIn")}
         </Button>
       </form>
     </div>

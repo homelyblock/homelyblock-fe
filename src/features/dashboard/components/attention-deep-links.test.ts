@@ -7,6 +7,7 @@ import { describe, it } from "node:test";
 const root = dirname(fileURLToPath(import.meta.url));
 const admin = readFileSync(join(root, "admin-dashboard.tsx"), "utf8");
 const resident = readFileSync(join(root, "resident-dashboard.tsx"), "utf8");
+const guard = readFileSync(join(root, "guard-dashboard.tsx"), "utf8");
 const visitors = readFileSync(
   join(root, "../../visitors/components/visitors-list.tsx"),
   "utf8",
@@ -51,6 +52,14 @@ describe("attention deep-link wiring", () => {
   it("applies nav attention filters when badge counts are positive", () => {
     assert.match(sidebar, /societyNavAttentionHref/);
     assert.match(tabs, /societyNavAttentionHref/);
+    assert.match(sidebar, /canGate/);
+    assert.match(tabs, /canGate/);
+  });
+
+  it("keeps guard overview on visitor list deep links without community modules", () => {
+    assert.match(guard, /visitors\?status=APPROVED/);
+    assert.match(guard, /visitors\?status=CHECKED_IN/);
+    assert.doesNotMatch(guard, /dashboardAttentionHref/);
   });
 
   it("omits billing period for OVERDUE lists so deep-links span all periods", () => {

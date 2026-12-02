@@ -46,6 +46,7 @@ const INFO = new Set([
   "ACKNOWLEDGED",
   "SOCIETY_ADMIN",
   "RESIDENT_USER",
+  "SECURITY_GUARD",
   "PLATFORM_OWNER",
 ]);
 

@@ -1,9 +1,12 @@
 import type { LucideIcon } from "lucide-react";
 import {
   Building2,
+  ClipboardList,
+  DoorOpen,
   FilePlus2,
   House,
   IdCard,
+  LogIn,
   Megaphone,
   MessageSquareWarning,
   Receipt,
@@ -97,6 +100,29 @@ export const ADMIN_ACTION_LINKS: Record<string, QuickActionLink> = {
   view_visitors: {
     href: (id) => `/societies/${id}/visitors`,
     label: "View visitors",
+    icon: IdCard,
+  },
+};
+
+export const GUARD_ACTION_LINKS: Record<string, QuickActionLink> = {
+  register_walk_in: {
+    href: (id) => `/societies/${id}/visitors/walk-in`,
+    label: "Register walk-in",
+    icon: LogIn,
+  },
+  view_approved: {
+    href: (id) => `/societies/${id}/visitors?status=APPROVED`,
+    label: "Awaiting arrival",
+    icon: ClipboardList,
+  },
+  view_checked_in: {
+    href: (id) => `/societies/${id}/visitors?status=CHECKED_IN`,
+    label: "Currently inside",
+    icon: DoorOpen,
+  },
+  view_visitors: {
+    href: (id) => `/societies/${id}/visitors`,
+    label: "All visitors",
     icon: IdCard,
   },
 };

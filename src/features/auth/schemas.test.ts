@@ -40,6 +40,15 @@ describe("auth form validation", () => {
 
     const owner = onboardingSchema.safeParse({ accountType: "PLATFORM_OWNER" });
     assert.equal(owner.success, false);
+
+    const guard = signUpSchema.safeParse({
+      fullName: "Gate Staff",
+      email: "guard@example.com",
+      password: "long-enough",
+      confirmPassword: "long-enough",
+      accountType: "SECURITY_GUARD",
+    });
+    assert.equal(guard.success, false);
   });
 
   it("requires society details only for a society administrator", () => {

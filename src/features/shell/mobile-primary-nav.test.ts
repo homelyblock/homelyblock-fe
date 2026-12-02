@@ -34,13 +34,28 @@ describe("mobile primary nav", () => {
     ]);
   });
 
-  it("keeps a reserved security audience config without selecting it yet", () => {
+  it("selects the security audience for gate-only operators", () => {
     assert.deepEqual(mobilePrimaryTabKeysForAudience("security"), [
       "overview",
       "visitors",
     ]);
     assert.equal(resolveSocietyNavAudience(false), "resident");
     assert.equal(resolveSocietyNavAudience(true), "manager");
+    assert.equal(
+      resolveSocietyNavAudience(false, {
+        canGate: true,
+        canAccessCommunityModules: false,
+      }),
+      "security",
+    );
+    assert.equal(
+      resolveSocietyNavAudience(true, {
+        canGate: true,
+        canAccessCommunityModules: true,
+      }),
+      "manager",
+      "admins keep manager tabs even though they can gate",
+    );
   });
 
   it("puts only secondary modules behind More and avoids duplicates", () => {
@@ -48,6 +63,20 @@ describe("mobile primary nav", () => {
     assert.deepEqual(residentMore, ["household", "visitors", "services"]);
     assert.equal(isMobilePrimaryTab("complaints", false), true);
     assert.equal(isMobilePrimaryTab("visitors", false), false);
+
+    const guardOptions = {
+      includeHousehold: false,
+      canAccessCommunityModules: false,
+      canGate: true,
+    };
+    const guardVisible = mobilePrimaryTabs(false, guardOptions);
+    assert.deepEqual(guardVisible, ["overview", "visitors"]);
+    assert.equal(
+      resolveSocietyNavAudience(false, guardOptions),
+      "security",
+    );
+    assert.deepEqual(mobileMoreNav(false, guardOptions).map((item) => item.key), []);
+    assert.equal(assertMobileNavPartition(false, guardOptions), true);
     assert.equal(assertMobileNavPartition(false), true);
 
     const adminMore = mobileMoreNav(true).map((item) => item.key);

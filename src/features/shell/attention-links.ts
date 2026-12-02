@@ -14,12 +14,21 @@ export type AttentionLinkSource = "nav" | "dashboard";
  * Existing list `status` values already accepted by module UIs / APIs.
  * Returns null when no single supported filter matches the attention meaning.
  */
+export type AttentionLinkOptions = {
+  canManage: boolean;
+  source: AttentionLinkSource;
+  /** Gate-only operators (security guards). Admins also gate but keep PENDING. */
+  canGate?: boolean;
+};
+
 export function attentionStatusFilter(
   key: AttentionModuleKey,
-  options: { canManage: boolean; source: AttentionLinkSource },
+  options: AttentionLinkOptions,
 ): string | null {
   switch (key) {
     case "visitors":
+      // Guard attention counts APPROVED + CHECKED_IN — no single list status.
+      if (options.canGate && !options.canManage) return null;
       // Admin + resident attention both count PENDING visitors.
       return "PENDING";
     case "members":
@@ -64,11 +73,12 @@ export function societyModulePath(
 export function dashboardAttentionHref(
   societyId: string,
   key: AttentionModuleKey,
-  options: { canManage: boolean },
+  options: { canManage: boolean; canGate?: boolean },
 ): string {
   const base = societyModulePath(societyId, key);
   const status = attentionStatusFilter(key, {
     canManage: options.canManage,
+    canGate: options.canGate,
     source: "dashboard",
   });
   return withStatusQuery(base, status);
@@ -85,12 +95,14 @@ export function societyNavAttentionHref(
     canManage: boolean;
     attentionCount: number;
     baseHref: string;
+    canGate?: boolean;
   },
 ): string {
   if (options.attentionCount <= 0) return options.baseHref;
   if (!isAttentionModuleKey(key)) return options.baseHref;
   const status = attentionStatusFilter(key, {
     canManage: options.canManage,
+    canGate: options.canGate,
     source: "nav",
   });
   return withStatusQuery(options.baseHref, status);

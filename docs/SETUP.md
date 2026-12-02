@@ -49,6 +49,8 @@ cp .env.example .env.local
 
 Set `NEXT_PUBLIC_API_URL=http://localhost:4000`, `NEXT_PUBLIC_SITE_URL=http://localhost:3000`, and the Supabase URL plus one public key (`NEXT_PUBLIC_SUPABASE_ANON_KEY` or `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`). Never put a database URL, a service-role key, or a secret key in a `NEXT_PUBLIC_` variable.
 
+Optional: `NEXT_PUBLIC_SECURITY_GUARD_INVITATIONS_ENABLED=true` shows the Security Guard invite option. Keep it unset or `false` unless the API `SECURITY_GUARD_INVITATIONS_ENABLED` is also `true`.
+
 In the Supabase dashboard, set the site URL and add these redirect URLs:
 
 - `http://localhost:3000/auth/callback`
@@ -65,8 +67,12 @@ npm --prefix homelyblock-fe run dev
 
 - Application: http://localhost:3000
 - API liveness: http://localhost:4000/api/v1/health
-- API readiness: http://localhost:4000/api/v1/health/ready
+- API readiness: http://localhost:4000/api/v1/health/ready (not `/api/v1/ready`)
 - Swagger: http://localhost:4000/api/docs in development. In production, set `SWAGGER_ENABLED=true` on the API and redeploy. The docs are then at `https://<api-host>/api/docs`. Set it back to `false` when you are finished. The page lists routes. It does not bypass sign-in.
+
+## Isolated staging
+
+For a dedicated staging stack (separate Vercel project, Render service, and Supabase project), follow the workspace docs `docs/STAGING_DEPLOYMENT.md`, `docs/STAGING_ENVIRONMENT.md`, and `docs/STAGING_TEST_ACCOUNTS.md`. Do not reuse the production or shared development Supabase project as staging.
 
 ## First platform owner
 

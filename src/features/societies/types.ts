@@ -1,5 +1,11 @@
 export type SocietyStatus = "ACTIVE" | "ARCHIVED";
-export type MembershipRole = "SOCIETY_ADMIN" | "RESIDENT_USER";
+/** Roles that may appear on a society membership row (including future-gated roles). */
+export type MembershipRole =
+  | "SOCIETY_ADMIN"
+  | "RESIDENT_USER"
+  | "SECURITY_GUARD";
+/** Roles the membership invite/update APIs accept today (fail-closed for guards). */
+export type AssignableMembershipRole = "SOCIETY_ADMIN" | "RESIDENT_USER";
 
 export type SocietyListItem = {
   id: string;

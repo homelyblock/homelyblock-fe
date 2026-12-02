@@ -26,6 +26,7 @@ import {
 import { formatStatus } from "@/components/ui/status-tone";
 import { AuthStatus } from "@/features/auth/components/auth-status";
 import { getBrowserAccessToken } from "@/features/auth/browser-session";
+import { securityGuardInvitationsEnabled } from "@/config/security-guard-invitations";
 import { useI18n } from "@/i18n/provider";
 import { UserSearchSelector } from "@/features/societies/components/user-search-selector";
 import type { UserSearchItem } from "@/features/societies/types";
@@ -37,8 +38,12 @@ import {
   fetchUnits,
   updateMembership,
 } from "../api";
-import { createMembershipSchema, updateMembershipSchema } from "../schemas";
-import type { Membership } from "../types";
+import {
+  createMembershipSchema,
+  updateGuardMembershipSchema,
+  updateMembershipSchema,
+} from "../schemas";
+import type { AdminInvitableMembershipRole, Membership } from "../types";
 
 const MEMBER_STATUSES: Membership["status"][] = [
   "INVITED",
@@ -74,9 +79,9 @@ function MembersPanelInner({ societyId, canManage }: MembersPanelProps) {
   const [editing, setEditing] = useState<Membership | null>(null);
   const [suspendTarget, setSuspendTarget] = useState<Membership | null>(null);
   const [suspendUpdate, setSuspendUpdate] = useState<{
-    role: "SOCIETY_ADMIN" | "RESIDENT_USER";
+    role?: "SOCIETY_ADMIN" | "RESIDENT_USER";
     status: "SUSPENDED";
-    primaryUnitId: string | null;
+    primaryUnitId?: string | null;
   } | null>(null);
   const [suspendError, setSuspendError] = useState<string | undefined>();
   const suspendLock = useRef(false);
@@ -84,6 +89,9 @@ function MembersPanelInner({ societyId, canManage }: MembersPanelProps) {
   const [search, setSearch] = useState("");
   const [submittedSearch, setSubmittedSearch] = useState("");
   const [unitSearch, setUnitSearch] = useState("");
+  const [inviteRole, setInviteRole] =
+    useState<AdminInvitableMembershipRole>("RESIDENT_USER");
+  const guardInvitesEnabled = securityGuardInvitationsEnabled();
   const { status: listStatus, setStatus: setListStatus } =
     useListStatusParam(MEMBER_STATUSES);
 
@@ -141,11 +149,19 @@ function MembersPanelInner({ societyId, canManage }: MembersPanelProps) {
   });
 
   function onCreate(formData: FormData, form: HTMLFormElement) {
+    const role = (formData.get("role") as string) || inviteRole;
+    // UX gate only — server rejects guard invite/activate/reissue when disabled.
+    if (role === "SECURITY_GUARD" && !guardInvitesEnabled) {
+      setStatus("error");
+      setMessage(t("directory.securityGuardInvitesDisabled"));
+      return;
+    }
     const parsed = createMembershipSchema.safeParse({
       userId: selectedUser?.id ?? "",
-      role: formData.get("role"),
+      role,
       status: "INVITED",
-      primaryUnitId: formData.get("primaryUnitId") || "",
+      primaryUnitId:
+        role === "SECURITY_GUARD" ? "" : formData.get("primaryUnitId") || "",
     });
 
     if (!parsed.success) {
@@ -170,17 +186,19 @@ function MembersPanelInner({ societyId, canManage }: MembersPanelProps) {
           throw new ApiError("Sign in required", 401, "UNAUTHORIZED");
         }
 
+        const isGuard = parsed.data.role === "SECURITY_GUARD";
         await createMembership(token, societyId, {
           userId: parsed.data.userId,
           role: parsed.data.role,
           status: parsed.data.status,
-          ...(parsed.data.primaryUnitId
+          ...(!isGuard && parsed.data.primaryUnitId
             ? { primaryUnitId: parsed.data.primaryUnitId }
             : {}),
         });
         setStatus("success");
         setMessage(t("feedback.invitationCreated"));
         setSelectedUser(null);
+        setInviteRole("RESIDENT_USER");
         form.reset();
         await queryClient.invalidateQueries({
           queryKey: ["members", societyId],
@@ -198,6 +216,61 @@ function MembersPanelInner({ societyId, canManage }: MembersPanelProps) {
 
   function onUpdate(formData: FormData) {
     if (!editing) {
+      return;
+    }
+
+    const editingGuard = editing.role === "SECURITY_GUARD";
+    if (editingGuard) {
+      const parsed = updateGuardMembershipSchema.safeParse({
+        status: formData.get("status"),
+      });
+      if (!parsed.success) {
+        const flattened = parsed.error.flatten().fieldErrors;
+        const next: Record<string, string[]> = {};
+        for (const [key, value] of Object.entries(flattened)) {
+          if (value && value.length > 0) {
+            next[key] = value;
+          }
+        }
+        setFieldErrors(next);
+        setStatus("error");
+        setMessage(t("common.checkFields"));
+        return;
+      }
+      const payload = {
+        status: parsed.data.status,
+        primaryUnitId: null as string | null,
+      };
+      if (editing.status === "ACTIVE" && payload.status === "SUSPENDED") {
+        setFieldErrors({});
+        setSuspendError(undefined);
+        setSuspendUpdate({ ...payload, status: "SUSPENDED" });
+        setSuspendTarget(editing);
+        return;
+      }
+      setFieldErrors({});
+      guard(async () => {
+        try {
+          const token = await getBrowserAccessToken();
+          if (!token) {
+            throw new ApiError("Sign in required", 401, "UNAUTHORIZED");
+          }
+          await updateMembership(token, editing.id, payload);
+          setStatus("success");
+          setMessage(t("feedback.membershipUpdated"));
+          setEditing(null);
+          await queryClient.invalidateQueries({
+            queryKey: ["members", societyId],
+          });
+        } catch (error) {
+          setStatus("error");
+          setMessage(
+            error instanceof ApiError
+              ? error.message
+              : t("directory.updateFailed"),
+          );
+        }
+      });
       return;
     }
 
@@ -653,47 +726,65 @@ function MembersPanelInner({ societyId, canManage }: MembersPanelProps) {
             <select
               id="member-role"
               name="role"
-              defaultValue="RESIDENT_USER"
+              value={inviteRole}
+              onChange={(event) =>
+                setInviteRole(
+                  event.target.value as AdminInvitableMembershipRole,
+                )
+              }
               className={controlClassName}
             >
               <option value="RESIDENT_USER">{t("members.resident")}</option>
               <option value="SOCIETY_ADMIN">{t("members.admin")}</option>
+              {guardInvitesEnabled ? (
+                <option value="SECURITY_GUARD">
+                  {t("members.securityGuard")}
+                </option>
+              ) : null}
             </select>
             <p className="text-xs text-muted-foreground">
-              {t("directory.roleHint")}
+              {guardInvitesEnabled && inviteRole === "SECURITY_GUARD"
+                ? t("directory.securityGuardHint")
+                : t("directory.roleHint")}
             </p>
           </div>
 
-          <div className="space-y-1.5">
-            <label
-              htmlFor="member-unit"
-              className="block text-sm font-medium text-foreground"
-            >
-              {t("directory.primaryUnitOptional")}
-            </label>
-            <OptionSearch
-              id="member-unit-search"
-              label={t("work.findUnit")}
-              value={unitSearch}
-              onChange={setUnitSearch}
-              total={unitsQuery.data?.total}
-              shown={units.length}
-              requireSubmit
-            />
-            <select
-              id="member-unit"
-              name="primaryUnitId"
-              defaultValue=""
-              className={controlClassName}
-            >
-              <option value="">{t("directory.none")}</option>
-              {units.map((unit) => (
-                <option key={unit.id} value={unit.id}>
-                  {unit.unitNumber}
-                </option>
-              ))}
-            </select>
-          </div>
+          {guardInvitesEnabled && inviteRole === "SECURITY_GUARD" ? (
+            <p className="text-sm text-muted-foreground">
+              {t("directory.securityGuardNoUnit")}
+            </p>
+          ) : (
+            <div className="space-y-1.5">
+              <label
+                htmlFor="member-unit"
+                className="block text-sm font-medium text-foreground"
+              >
+                {t("directory.primaryUnitOptional")}
+              </label>
+              <OptionSearch
+                id="member-unit-search"
+                label={t("work.findUnit")}
+                value={unitSearch}
+                onChange={setUnitSearch}
+                total={unitsQuery.data?.total}
+                shown={units.length}
+                requireSubmit
+              />
+              <select
+                id="member-unit"
+                name="primaryUnitId"
+                defaultValue=""
+                className={controlClassName}
+              >
+                <option value="">{t("directory.none")}</option>
+                {units.map((unit) => (
+                  <option key={unit.id} value={unit.id}>
+                    {unit.unitNumber}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
           <Button type="submit" disabled={pending}>
             {pending ? t("members.inviting") : t("members.invite")}
@@ -730,17 +821,32 @@ function MembersPanelInner({ societyId, canManage }: MembersPanelProps) {
               >
                 {t("members.role")}
               </label>
-              <select
-                id="edit-member-role"
-                name="role"
-                defaultValue={editing.role}
-                className={controlClassName}
-              >
-                <option value="RESIDENT_USER" disabled={protectsLastAdmin}>
-                  {t("members.resident")}
-                </option>
-                <option value="SOCIETY_ADMIN">{t("members.admin")}</option>
-              </select>
+              {editing.role === "SECURITY_GUARD" ? (
+                <>
+                  <input
+                    id="edit-member-role"
+                    type="text"
+                    readOnly
+                    value={t("members.securityGuard")}
+                    className={controlClassName}
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    {t("directory.securityGuardRoleLocked")}
+                  </p>
+                </>
+              ) : (
+                <select
+                  id="edit-member-role"
+                  name="role"
+                  defaultValue={editing.role}
+                  className={controlClassName}
+                >
+                  <option value="RESIDENT_USER" disabled={protectsLastAdmin}>
+                    {t("members.resident")}
+                  </option>
+                  <option value="SOCIETY_ADMIN">{t("members.admin")}</option>
+                </select>
+              )}
             </div>
             <div className="space-y-1.5">
               <label
@@ -769,36 +875,42 @@ function MembersPanelInner({ societyId, canManage }: MembersPanelProps) {
             </div>
           </div>
 
-          <div className="space-y-1.5">
-            <label
-              htmlFor="edit-member-unit"
-              className="block text-sm font-medium text-foreground"
-            >
-              {t("directory.primaryUnit")}
-            </label>
-            <OptionSearch
-              id="edit-member-unit-search"
-              label={t("work.findUnit")}
-              value={unitSearch}
-              onChange={setUnitSearch}
-              total={unitsQuery.data?.total}
-              shown={units.length}
-              requireSubmit
-            />
-            <select
-              id="edit-member-unit"
-              name="primaryUnitId"
-              defaultValue={editing.primaryUnitId ?? ""}
-              className={controlClassName}
-            >
-              <option value="">{t("directory.none")}</option>
-              {units.map((unit) => (
-                <option key={unit.id} value={unit.id}>
-                  {unit.unitNumber}
-                </option>
-              ))}
-            </select>
-          </div>
+          {editing.role === "SECURITY_GUARD" ? (
+            <p className="text-sm text-muted-foreground">
+              {t("directory.securityGuardNoUnit")}
+            </p>
+          ) : (
+            <div className="space-y-1.5">
+              <label
+                htmlFor="edit-member-unit"
+                className="block text-sm font-medium text-foreground"
+              >
+                {t("directory.primaryUnit")}
+              </label>
+              <OptionSearch
+                id="edit-member-unit-search"
+                label={t("work.findUnit")}
+                value={unitSearch}
+                onChange={setUnitSearch}
+                total={unitsQuery.data?.total}
+                shown={units.length}
+                requireSubmit
+              />
+              <select
+                id="edit-member-unit"
+                name="primaryUnitId"
+                defaultValue={editing.primaryUnitId ?? ""}
+                className={controlClassName}
+              >
+                <option value="">{t("directory.none")}</option>
+                {units.map((unit) => (
+                  <option key={unit.id} value={unit.id}>
+                    {unit.unitNumber}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
           <div className="flex flex-wrap gap-2">
             <Button type="submit" disabled={pending}>

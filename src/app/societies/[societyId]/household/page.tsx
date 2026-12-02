@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { HouseholdList } from "@/features/households/components/household-list";
 import {
-  hasActiveSocietyMembership,
+  canAccessCommunityModules,
   loadCurrentSession,
 } from "@/features/shell/access";
 
@@ -14,7 +14,7 @@ export const instant = false;
 export default async function SocietyHouseholdPage({ params }: PageProps) {
   const { societyId } = await params;
   const { me } = await loadCurrentSession();
-  if (!hasActiveSocietyMembership(me, societyId)) {
+  if (!canAccessCommunityModules(me, societyId)) {
     redirect(`/societies/${societyId}`);
   }
 

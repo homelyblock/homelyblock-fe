@@ -9,10 +9,15 @@ import type { MeResponse } from "@/features/societies/types";
 import { redirectForLoadFailure } from "./navigation";
 
 export {
+  canAccessCommunityModules,
+  canAccessSocietyWorkspace,
+  canGateSociety,
   canManageSociety,
   canViewSociety,
+  communityModuleAccessRedirect,
   directoryAccessRedirect,
   hasActiveSocietyMembership,
+  isSecurityGuardInSociety,
 } from "./society-access";
 
 export type CurrentSession = {

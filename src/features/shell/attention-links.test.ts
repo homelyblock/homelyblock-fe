@@ -22,6 +22,26 @@ describe("attentionStatusFilter", () => {
     );
   });
 
+  it("leaves guard visitor attention unfiltered (APPROVED + CHECKED_IN)", () => {
+    assert.equal(
+      attentionStatusFilter("visitors", {
+        canManage: false,
+        canGate: true,
+        source: "nav",
+      }),
+      null,
+    );
+    assert.equal(
+      attentionStatusFilter("visitors", {
+        canManage: true,
+        canGate: true,
+        source: "nav",
+      }),
+      "PENDING",
+      "admins still deep-link to PENDING even though they can gate",
+    );
+  });
+
   it("maps members to INVITED for managers only", () => {
     assert.equal(
       attentionStatusFilter("members", { canManage: true, source: "nav" }),
@@ -187,6 +207,18 @@ describe("societyNavAttentionHref", () => {
         baseHref: "/societies/soc",
       }),
       "/societies/soc",
+    );
+  });
+
+  it("does not force PENDING for guard visitor badges", () => {
+    assert.equal(
+      societyNavAttentionHref("soc", "visitors", {
+        canManage: false,
+        canGate: true,
+        attentionCount: 3,
+        baseHref: "/societies/soc/visitors",
+      }),
+      "/societies/soc/visitors",
     );
   });
 });

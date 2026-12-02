@@ -3,12 +3,13 @@
 import { SocietyDetailView } from "@/features/societies/components/society-detail";
 import { useI18n } from "@/i18n/provider";
 import { AdminDashboardPanel } from "./admin-dashboard";
+import { GuardDashboardPanel } from "./guard-dashboard";
 import { MobileCollapsible } from "./mobile-collapsible";
 import { ResidentDashboardPanel } from "./resident-dashboard";
 
 type SocietyDashboardProps = {
   societyId: string;
-  mode: "admin" | "resident" | "profile";
+  mode: "admin" | "resident" | "guard" | "profile";
   canEditProfile: boolean;
 };
 
@@ -28,6 +29,10 @@ export function SocietyDashboard({
         </MobileCollapsible>
       </div>
     );
+  }
+
+  if (mode === "guard") {
+    return <GuardDashboardPanel societyId={societyId} />;
   }
 
   if (mode === "resident") {

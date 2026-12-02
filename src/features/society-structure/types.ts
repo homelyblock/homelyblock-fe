@@ -17,13 +17,30 @@ export type Unit = {
   updatedAt: string;
 };
 
+export type MembershipRole =
+  | "SOCIETY_ADMIN"
+  | "RESIDENT_USER"
+  | "SECURITY_GUARD";
+
+/**
+ * Ordinary Admin ↔ Resident conversion on membership edit.
+ * SECURITY_GUARD is invite-only (see AdminInvitableMembershipRole).
+ */
+export type AssignableMembershipRole = "SOCIETY_ADMIN" | "RESIDENT_USER";
+
+/** Roles an authorized society admin may invite via create membership. */
+export type AdminInvitableMembershipRole =
+  | "SOCIETY_ADMIN"
+  | "RESIDENT_USER"
+  | "SECURITY_GUARD";
+
 export type Membership = {
   id: string;
   societyId: string;
   userId: string;
   displayName: string;
   email?: string | null;
-  role: "SOCIETY_ADMIN" | "RESIDENT_USER";
+  role: MembershipRole;
   status: "INVITED" | "ACTIVE" | "SUSPENDED" | "REMOVED";
   primaryUnitId: string | null;
   invitedAt?: string | null;
@@ -70,13 +87,13 @@ export type UpdateUnitInput = {
 
 export type CreateMembershipInput = {
   userId: string;
-  role: "SOCIETY_ADMIN" | "RESIDENT_USER";
+  role: AdminInvitableMembershipRole;
   status?: "INVITED" | "ACTIVE" | "SUSPENDED" | "REMOVED";
   primaryUnitId?: string;
 };
 
 export type UpdateMembershipInput = {
-  role?: "SOCIETY_ADMIN" | "RESIDENT_USER";
+  role?: AssignableMembershipRole;
   status?: "INVITED" | "ACTIVE" | "SUSPENDED" | "REMOVED";
   primaryUnitId?: string | null;
   reissue?: boolean;

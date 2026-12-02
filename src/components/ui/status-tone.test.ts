@@ -14,6 +14,7 @@ describe("status presentation", () => {
     assert.equal(statusTone("OPEN"), "warning");
     assert.equal(statusTone("OVERDUE"), "danger");
     assert.equal(statusTone("CHECKED_IN"), "info");
+    assert.equal(statusTone("SECURITY_GUARD"), "info");
     assert.equal(statusTone("CUSTOM"), "neutral");
   });
 });

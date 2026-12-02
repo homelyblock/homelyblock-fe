@@ -4,6 +4,7 @@ import {
   ADMIN_ACTION_LINKS,
   activityHref,
   formatMoney,
+  GUARD_ACTION_LINKS,
   RESIDENT_ACTION_LINKS,
 } from "./links.ts";
 
@@ -36,6 +37,17 @@ describe("dashboard links", () => {
     assert.ok(RESIDENT_ACTION_LINKS.submit_complaint.icon);
     assert.ok(ADMIN_ACTION_LINKS.generate_bills);
     assert.ok(ADMIN_ACTION_LINKS.generate_bills.icon);
+    assert.ok(GUARD_ACTION_LINKS.register_walk_in);
+    assert.ok(GUARD_ACTION_LINKS.view_approved);
+    assert.ok(GUARD_ACTION_LINKS.view_checked_in);
+    assert.match(
+      GUARD_ACTION_LINKS.view_approved.href("s1"),
+      /status=APPROVED/,
+    );
+    assert.match(
+      GUARD_ACTION_LINKS.view_checked_in.href("s1"),
+      /status=CHECKED_IN/,
+    );
     assert.equal(formatMoney("12.50"), "₹12.50");
   });
 });

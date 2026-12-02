@@ -24,15 +24,33 @@ export const createUnitSchema = z.object({
   status: z.enum(["ACTIVE", "INACTIVE"]).default("ACTIVE"),
 });
 
-export const createMembershipSchema = z.object({
-  userId: z.string().uuid("Select a registered user"),
-  role: z.enum(["SOCIETY_ADMIN", "RESIDENT_USER"]),
-  status: z.enum(["INVITED", "ACTIVE", "SUSPENDED", "REMOVED"]).default("INVITED"),
-  primaryUnitId: z.string().uuid().optional().or(z.literal("")),
-});
+export const createMembershipSchema = z
+  .object({
+    userId: z.string().uuid("Select a registered user"),
+    role: z.enum(["SOCIETY_ADMIN", "RESIDENT_USER", "SECURITY_GUARD"]),
+    status: z
+      .enum(["INVITED", "ACTIVE", "SUSPENDED", "REMOVED"])
+      .default("INVITED"),
+    primaryUnitId: z.string().uuid().optional().or(z.literal("")),
+  })
+  .superRefine((data, ctx) => {
+    if (data.role === "SECURITY_GUARD" && data.primaryUnitId) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["primaryUnitId"],
+        message: "Security guards cannot be linked to a unit",
+      });
+    }
+  });
 
+/** Ordinary Admin ↔ Resident edit. Guard role conversion is not allowed here. */
 export const updateMembershipSchema = z.object({
   role: z.enum(["SOCIETY_ADMIN", "RESIDENT_USER"]),
   status: z.enum(["INVITED", "ACTIVE", "SUSPENDED", "REMOVED"]),
   primaryUnitId: z.string().uuid().optional().or(z.literal("")),
+});
+
+/** Status-only update for existing security guard memberships. */
+export const updateGuardMembershipSchema = z.object({
+  status: z.enum(["INVITED", "ACTIVE", "SUSPENDED", "REMOVED"]),
 });

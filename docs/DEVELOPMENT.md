@@ -6,6 +6,8 @@ How to change the application without breaking the society, membership, or billi
 
 One public sign-up serves residents and society admins. Society-admin sign-up creates the society and that person’s active admin membership. Resident sign-up does not create a membership. A resident enters a society only after an administrator invites them and activates the membership. Platform owners are provisioned separately and sign in at `/admin/sign-in`.
 
+Society membership roles include `SOCIETY_ADMIN`, `RESIDENT_USER`, and `SECURITY_GUARD`. Capability helpers in `society-access.ts` separate manage, community, gate, and workspace access. The society shell can admit an active guard without showing billing, household, notices, complaints, services, or admin directories. Active guards use the mobile `security` nav audience (Overview + Visitors) and a gate-focused overview. The members panel shows Security Guard invite only when `NEXT_PUBLIC_SECURITY_GUARD_INVITATIONS_ENABLED=true` (UX mirror; the API flag is authoritative). Edit cannot convert roles to or from security guard.
+
 Society data is available only to an active membership in that society, or to a platform owner where the API allows it. Invited, suspended, removed, and expired memberships do not grant access. The last active society admin cannot be removed.
 
 Maintenance billing records amounts an administrator enters. The product does not collect card or UPI payments. There is no SMS, WhatsApp gateway, or gate hardware.

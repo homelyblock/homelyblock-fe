@@ -38,13 +38,15 @@ const TAB_ICONS: Record<MobilePrimaryTabKey, typeof LayoutDashboard> = {
   complaints: MessageSquareWarning,
   members: Users,
   units: DoorOpen,
-  visitors: IdCard, // reserved audience placeholder; not shown for resident/manager
+  visitors: IdCard,
 };
 
 type SocietyBottomTabsProps = {
   societyId: string;
   canManage: boolean;
   includeHousehold?: boolean;
+  canAccessCommunityModules?: boolean;
+  canGate?: boolean;
 };
 
 function tabLabel(
@@ -71,11 +73,13 @@ export function SocietyBottomTabs({
   societyId,
   canManage,
   includeHousehold = true,
+  canAccessCommunityModules = true,
+  canGate = false,
 }: SocietyBottomTabsProps) {
   const pathname = usePathname();
   const { t } = useI18n();
   const active = societyNavKey(pathname, societyId);
-  const navOptions = { includeHousehold };
+  const navOptions = { includeHousehold, canAccessCommunityModules, canGate };
   const tabs = mobilePrimaryTabs(canManage, navOptions);
   const moreItems = mobileMoreNav(canManage, navOptions);
   const counts = useAttentionCounts(societyId);
@@ -106,6 +110,7 @@ export function SocietyBottomTabs({
           const count = countForNav(key, counts);
           const href = societyNavAttentionHref(societyId, key, {
             canManage,
+            canGate,
             attentionCount: count,
             baseHref: item.href(societyId),
           });

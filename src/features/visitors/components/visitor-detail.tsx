@@ -22,11 +22,14 @@ import {
   fetchVisitor,
   rejectVisitor,
 } from "../api";
+import { visitorActionVisibility } from "../visitor-actions";
 
 type VisitorDetailProps = {
   societyId: string;
   visitorId: string;
   canManage: boolean;
+  /** Gate check-in/out / cancel. Defaults to canManage. */
+  canGate?: boolean;
   currentUserId: string;
   residentUnitId?: string | null;
 };
@@ -35,9 +38,11 @@ export function VisitorDetailView({
   societyId,
   visitorId,
   canManage,
+  canGate = canManage,
   currentUserId,
   residentUnitId = null,
 }: VisitorDetailProps) {
+  const gateOps = canGate || canManage;
   const { t } = useI18n();
   const queryClient = useQueryClient();
   const { pending, guard } = useSubmitGuard();
@@ -89,7 +94,7 @@ export function VisitorDetailView({
         setMessage(
           error instanceof ApiError
             ? error.message
-            : "Unable to complete that action.",
+            : t("detail.visitorActionFailed"),
         );
       }
     });
@@ -98,7 +103,7 @@ export function VisitorDetailView({
   if (query.isLoading) {
     return (
       <p className="text-sm text-muted-foreground" role="status">
-        Loading visitor…
+        {t("detail.loadingVisitor")}
       </p>
     );
   }
@@ -111,7 +116,7 @@ export function VisitorDetailView({
       >
         {query.error instanceof ApiError
           ? query.error.message
-          : "Unable to load visitor."}
+          : t("detail.visitorFailed")}
       </p>
     );
   }
@@ -126,13 +131,18 @@ export function VisitorDetailView({
     );
   }
 
-  const canDecide =
-    visitor.status === "PENDING" &&
-    residentUnitId !== null &&
-    visitor.unitId === residentUnitId;
-  const canCancel =
-    (visitor.status === "PENDING" || visitor.status === "APPROVED") &&
-    (canManage || visitor.createdByUserId === currentUserId);
+  const actions = visitorActionVisibility({
+    status: visitor.status,
+    entryType: visitor.entryType,
+    gateOps,
+    canManage,
+    residentUnitId,
+    unitId: visitor.unitId,
+    currentUserId,
+    createdByUserId: visitor.createdByUserId,
+  });
+  const canDecide = actions.approveReject;
+  const canCancel = actions.cancel;
 
   return (
     <div className="page-shell">
@@ -227,13 +237,13 @@ export function VisitorDetailView({
                       }
                       await approveVisitor(token, visitor.id);
                     },
-                    "Visitor approved.",
-                    "Approve this visitor request?",
+                    t("detail.approved"),
+                    t("detail.approveAsk"),
                     "default",
                   )
                 }
               >
-                Approve
+                {t("detail.approve")}
               </Button>
               <Button
                 type="button"
@@ -252,17 +262,17 @@ export function VisitorDetailView({
                       }
                       await rejectVisitor(token, visitor.id);
                     },
-                    "Visitor rejected.",
-                    "Reject this visitor request?",
+                    t("detail.rejected"),
+                    t("detail.rejectAsk"),
                   )
                 }
               >
-                Reject
+                {t("detail.reject")}
               </Button>
             </>
           ) : null}
 
-          {canManage && visitor.status === "APPROVED" ? (
+          {actions.checkIn ? (
             <Button
               type="button"
               disabled={pending}
@@ -273,14 +283,14 @@ export function VisitorDetailView({
                     throw new ApiError("Sign in required", 401, "UNAUTHORIZED");
                   }
                   await checkInVisitor(token, visitor.id);
-                }, "Visitor checked in.")
+                }, t("detail.checkedIn"))
               }
             >
-              Check in
+              {t("detail.checkIn")}
             </Button>
           ) : null}
 
-          {canManage && visitor.status === "CHECKED_IN" ? (
+          {actions.checkOut ? (
             <Button
               type="button"
               disabled={pending}
@@ -291,10 +301,10 @@ export function VisitorDetailView({
                     throw new ApiError("Sign in required", 401, "UNAUTHORIZED");
                   }
                   await checkOutVisitor(token, visitor.id);
-                }, "Visitor checked out.")
+                }, t("detail.checkedOut"))
               }
             >
-              Check out
+              {t("detail.checkOut")}
             </Button>
           ) : null}
 
@@ -316,20 +326,20 @@ export function VisitorDetailView({
                     }
                     await cancelVisitor(token, visitor.id);
                   },
-                  "Visitor cancelled.",
-                  "Cancel this visitor request?",
+                  t("detail.cancelled"),
+                  t("detail.cancelAsk"),
                 )
               }
             >
-              Cancel
+              {t("detail.cancelVisitor")}
             </Button>
           ) : null}
         </div>
       </div>
       <ConfirmDialog
         open={pendingConfirm !== null}
-        title={pendingConfirm?.title ?? "Confirm"}
-        confirmLabel="Confirm"
+        title={pendingConfirm?.title ?? t("common.confirm")}
+        confirmLabel={t("common.confirm")}
         tone={pendingConfirm?.tone ?? "default"}
         pending={pending}
         onCancel={() => setPendingConfirm(null)}

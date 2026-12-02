@@ -3,6 +3,10 @@ import { redirectForLoadFailure } from "@/features/shell/navigation";
 import { getSupabasePublicConfig } from "@/config/supabase-public-env";
 import { getServerAccessToken } from "@/features/auth/server-session";
 import { ComplaintsOverview } from "@/features/complaints/components/complaints-overview";
+import {
+  canManageSociety,
+  communityModuleAccessRedirect,
+} from "@/features/shell/society-access";
 import { fetchMe } from "@/features/societies/api";
 
 type PageProps = {
@@ -20,14 +24,9 @@ export default async function SocietyComplaintsPage({ params }: PageProps) {
   let canManage = false;
   try {
     const me = await fetchMe(token);
-    canManage =
-      me.platformRole === "PLATFORM_OWNER" ||
-      me.memberships.some(
-        (membership) =>
-          membership.societyId === societyId &&
-          membership.role === "SOCIETY_ADMIN" &&
-          membership.status === "ACTIVE",
-      );
+    const denied = communityModuleAccessRedirect(me, societyId);
+    if (denied) redirect(denied);
+    canManage = canManageSociety(me, societyId);
   } catch (error) {
     redirectForLoadFailure(error);
   }

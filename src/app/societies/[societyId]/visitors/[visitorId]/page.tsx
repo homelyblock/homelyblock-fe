@@ -3,6 +3,10 @@ import { redirect } from "next/navigation";
 import { redirectForLoadFailure } from "@/features/shell/navigation";
 import { getSupabasePublicConfig } from "@/config/supabase-public-env";
 import { getServerAccessToken } from "@/features/auth/server-session";
+import {
+  canGateSociety,
+  canManageSociety,
+} from "@/features/shell/society-access";
 import { fetchMe } from "@/features/societies/api";
 import { VisitorDetailView } from "@/features/visitors/components/visitor-detail";
 
@@ -19,19 +23,14 @@ export default async function VisitorDetailPage({ params }: PageProps) {
 
   const { societyId, visitorId } = await params;
   let canManage = false;
+  let canGate = false;
   let currentUserId = "";
   let residentUnitId: string | null = null;
   try {
     const me = await fetchMe(token);
     currentUserId = me.id;
-    canManage =
-      me.platformRole === "PLATFORM_OWNER" ||
-      me.memberships.some(
-        (membership) =>
-          membership.societyId === societyId &&
-          membership.role === "SOCIETY_ADMIN" &&
-          membership.status === "ACTIVE",
-      );
+    canManage = canManageSociety(me, societyId);
+    canGate = canGateSociety(me, societyId);
     residentUnitId =
       me.memberships.find(
         (membership) =>
@@ -46,13 +45,14 @@ export default async function VisitorDetailPage({ params }: PageProps) {
   return (
     <div className="space-y-6">
       <BackLink href={`/societies/${societyId}/visitors`} labelKey="nav.visitors" />
-        <VisitorDetailView
-            societyId={societyId}
-            visitorId={visitorId}
-            canManage={canManage}
-            currentUserId={currentUserId}
-            residentUnitId={residentUnitId}
-          />
+      <VisitorDetailView
+        societyId={societyId}
+        visitorId={visitorId}
+        canManage={canManage}
+        canGate={canGate}
+        currentUserId={currentUserId}
+        residentUnitId={residentUnitId}
+      />
     </div>
   );
 }

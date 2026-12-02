@@ -39,6 +39,8 @@ const STATUSES: VisitorStatus[] = [
 type VisitorsListProps = {
   societyId: string;
   canManage: boolean;
+  /** Gate walk-in / society-wide ops. Defaults to canManage. */
+  canGate?: boolean;
 };
 
 export function VisitorsList(props: VisitorsListProps) {
@@ -52,10 +54,15 @@ export function VisitorsList(props: VisitorsListProps) {
   );
 }
 
-function VisitorsListInner({ societyId, canManage }: VisitorsListProps) {
+function VisitorsListInner({
+  societyId,
+  canManage,
+  canGate = canManage,
+}: VisitorsListProps) {
   const { t } = useI18n();
   const { status, setStatus } = useListStatusParam(STATUSES);
   const [page, setPage] = useState(1);
+  const gateOps = canGate || canManage;
 
   useEffect(() => {
     setPage(1);
@@ -79,27 +86,45 @@ function VisitorsListInner({ societyId, canManage }: VisitorsListProps) {
 
   const visitors = query.data?.items ?? [];
   const pendingTotal = status === "PENDING" ? (query.data?.total ?? 0) : 0;
-  const registerHref = canManage
+  const guardOnly = canGate && !canManage;
+  const registerHref = gateOps
     ? `/societies/${societyId}/visitors/walk-in`
     : `/societies/${societyId}/visitors/expected`;
-  const registerLabel = canManage ? "Register walk-in" : "Register visitor";
+  const registerLabel = gateOps
+    ? t("work.registerWalkIn")
+    : t("work.registerVisitor");
+  const listDescription = guardOnly
+    ? t("work.visitorsGuard")
+    : gateOps
+      ? t("work.visitorsAdmin")
+      : t("work.visitorsResident");
+  const emptyHint = status
+    ? t("work.noVisitorsFilterHint")
+    : guardOnly
+      ? t("work.noVisitorsGuardHint")
+      : gateOps
+        ? t("work.noVisitorsAdminHint")
+        : t("work.noVisitorsResidentHint");
 
   return (
     <div className="module-stack">
       <PageHeader
         title={t("work.visitorsTitle")}
-        description={
-          canManage ? t("work.visitorsAdmin") : t("work.visitorsResident")
-        }
+        description={listDescription}
         actions={
           <Link href={registerHref} className={primaryActionClassName}>
             {registerLabel}
           </Link>
         }
       />
-      {pendingTotal > 0 ? (
+      {pendingTotal > 0 && !guardOnly ? (
         <p className="text-sm font-medium text-warning">
           {t("work.awaitingApproval", { count: pendingTotal })}
+        </p>
+      ) : null}
+      {pendingTotal > 0 && guardOnly ? (
+        <p className="text-sm font-medium text-muted-foreground">
+          {t("work.awaitingResidentApproval", { count: pendingTotal })}
         </p>
       ) : null}
 
@@ -109,7 +134,7 @@ function VisitorsListInner({ societyId, canManage }: VisitorsListProps) {
             htmlFor="visitor-status-filter"
             className="block text-sm font-medium text-foreground"
           >
-            Status
+            {t("work.statusLabel")}
           </label>
           <select
             id="visitor-status-filter"
@@ -146,13 +171,7 @@ function VisitorsListInner({ societyId, canManage }: VisitorsListProps) {
       {!query.isLoading && !query.isError && visitors.length === 0 ? (
         <EmptyState
           title={status ? t("work.noVisitorsFilter") : t("work.noVisitorsEmpty")}
-          description={
-            status
-              ? t("work.noVisitorsFilterHint")
-              : canManage
-                ? t("work.noVisitorsAdminHint")
-                : t("work.noVisitorsResidentHint")
-          }
+          description={emptyHint}
           action={
             <Link href={registerHref} className={primaryActionClassName}>
               {registerLabel}
@@ -173,7 +192,7 @@ function VisitorsListInner({ societyId, canManage }: VisitorsListProps) {
                   title={visitor.visitorName}
                   subtitle={
                     <span className="capitalize">
-                      {formatStatus(visitor.entryType)} · Unit{" "}
+                      {formatStatus(visitor.entryType)} · {t("work.unit")}{" "}
                       {visitor.unitNumber ?? visitor.unitId.slice(0, 8)} ·{" "}
                       {visitor.purpose}
                     </span>
@@ -183,7 +202,19 @@ function VisitorsListInner({ societyId, canManage }: VisitorsListProps) {
                       <StatusBadge value={visitor.status} />
                       {visitor.status === "PENDING" ? (
                         <span className="attention-chip text-[11px]">
-                          Needs approval
+                          {guardOnly
+                            ? t("work.awaitingResidentChip")
+                            : t("work.needsApproval")}
+                        </span>
+                      ) : null}
+                      {visitor.status === "APPROVED" && gateOps ? (
+                        <span className="attention-chip text-[11px]">
+                          {t("dashboard.awaitingArrivalChip")}
+                        </span>
+                      ) : null}
+                      {visitor.status === "CHECKED_IN" && gateOps ? (
+                        <span className="attention-chip text-[11px]">
+                          {t("dashboard.checkOutAction")}
                         </span>
                       ) : null}
                     </>
@@ -191,7 +222,7 @@ function VisitorsListInner({ societyId, canManage }: VisitorsListProps) {
                   showAvatar
                 />
                 <p className="mt-2 text-xs text-muted-foreground sm:ml-14">
-                  Expected {formatDateTime(visitor.expectedAt)}
+                  {t("detail.expected")}: {formatDateTime(visitor.expectedAt)}
                 </p>
               </Link>
             </li>

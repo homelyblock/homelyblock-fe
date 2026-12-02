@@ -2,6 +2,10 @@ import { redirect } from "next/navigation";
 import { redirectForLoadFailure } from "@/features/shell/navigation";
 import { getSupabasePublicConfig } from "@/config/supabase-public-env";
 import { getServerAccessToken } from "@/features/auth/server-session";
+import {
+  canGateSociety,
+  canManageSociety,
+} from "@/features/shell/society-access";
 import { fetchMe } from "@/features/societies/api";
 import { VisitorsList } from "@/features/visitors/components/visitors-list";
 
@@ -18,23 +22,22 @@ export default async function SocietyVisitorsPage({ params }: PageProps) {
 
   const { societyId } = await params;
   let canManage = false;
+  let canGate = false;
   try {
     const me = await fetchMe(token);
-    canManage =
-      me.platformRole === "PLATFORM_OWNER" ||
-      me.memberships.some(
-        (membership) =>
-          membership.societyId === societyId &&
-          membership.role === "SOCIETY_ADMIN" &&
-          membership.status === "ACTIVE",
-      );
+    canManage = canManageSociety(me, societyId);
+    canGate = canGateSociety(me, societyId);
   } catch (error) {
     redirectForLoadFailure(error);
   }
 
   return (
     <div className="space-y-6">
-      <VisitorsList societyId={societyId} canManage={canManage} />
+      <VisitorsList
+        societyId={societyId}
+        canManage={canManage}
+        canGate={canGate}
+      />
     </div>
   );
 }

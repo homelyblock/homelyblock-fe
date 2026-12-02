@@ -26,6 +26,15 @@ describe("societyNavKey", () => {
     assert.ok(admin.includes("residents"));
   });
 
+  it("limits security guards to overview and visitors", () => {
+    const keys = visibleSocietyNav(false, {
+      includeHousehold: false,
+      canAccessCommunityModules: false,
+      canGate: true,
+    }).map((item) => item.key);
+    assert.deepEqual(keys, ["overview", "visitors"]);
+  });
+
   it("hides household when the caller has no active membership", () => {
     const keys = visibleSocietyNav(true, { includeHousehold: false }).map(
       (item) => item.key,

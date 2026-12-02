@@ -3,6 +3,7 @@ import { redirectForLoadFailure } from "@/features/shell/navigation";
 import { getSupabasePublicConfig } from "@/config/supabase-public-env";
 import { SocietyDashboard } from "@/features/dashboard/components/society-dashboard";
 import { getServerAccessToken } from "@/features/auth/server-session";
+import { isSecurityGuardInSociety } from "@/features/shell/access";
 import { fetchMe } from "@/features/societies/api";
 
 type SocietyDetailPageProps = {
@@ -25,7 +26,7 @@ export default async function SocietyDetailPage({
 
   const { societyId } = await params;
 
-  let mode: "admin" | "resident" | "profile" = "profile";
+  let mode: "admin" | "resident" | "guard" | "profile" = "profile";
   let canEditProfile = false;
   try {
     const me = await fetchMe(token);
@@ -36,9 +37,11 @@ export default async function SocietyDetailPage({
       (membership?.role === "SOCIETY_ADMIN" && membership.status === "ACTIVE");
     const isResident =
       membership?.role === "RESIDENT_USER" && membership.status === "ACTIVE";
+    const isGuard = isSecurityGuardInSociety(me, societyId);
 
     canEditProfile = isAdmin;
     if (isAdmin) mode = "admin";
+    else if (isGuard) mode = "guard";
     else if (isResident) mode = "resident";
   } catch (error) {
     redirectForLoadFailure(error);
@@ -47,10 +50,10 @@ export default async function SocietyDetailPage({
   return (
     <div className="space-y-6">
       <SocietyDashboard
-            societyId={societyId}
-            mode={mode}
-            canEditProfile={canEditProfile}
-          />
+        societyId={societyId}
+        mode={mode}
+        canEditProfile={canEditProfile}
+      />
     </div>
   );
 }

@@ -14,6 +14,8 @@ export const SOCIETY_NAV_ITEMS = [
     href: (id: string) => `/societies/${id}`,
     label: "Home",
     adminOnly: false,
+    communityOnly: false,
+    gateAccessible: false,
     group: "overview",
   },
   {
@@ -21,6 +23,8 @@ export const SOCIETY_NAV_ITEMS = [
     href: (id: string) => `/societies/${id}/buildings`,
     label: "Buildings",
     adminOnly: true,
+    communityOnly: false,
+    gateAccessible: false,
     group: "community",
   },
   {
@@ -28,6 +32,8 @@ export const SOCIETY_NAV_ITEMS = [
     href: (id: string) => `/societies/${id}/units`,
     label: "Flats",
     adminOnly: true,
+    communityOnly: false,
+    gateAccessible: false,
     group: "community",
   },
   {
@@ -35,6 +41,8 @@ export const SOCIETY_NAV_ITEMS = [
     href: (id: string) => `/societies/${id}/members`,
     label: "Memberships",
     adminOnly: true,
+    communityOnly: false,
+    gateAccessible: false,
     group: "community",
   },
   {
@@ -42,6 +50,8 @@ export const SOCIETY_NAV_ITEMS = [
     href: (id: string) => `/societies/${id}/household`,
     label: "My household",
     adminOnly: false,
+    communityOnly: true,
+    gateAccessible: false,
     group: "community",
   },
   {
@@ -49,6 +59,8 @@ export const SOCIETY_NAV_ITEMS = [
     href: (id: string) => `/societies/${id}/residents`,
     label: "Resident directory",
     adminOnly: true,
+    communityOnly: false,
+    gateAccessible: false,
     group: "community",
   },
   {
@@ -56,6 +68,8 @@ export const SOCIETY_NAV_ITEMS = [
     href: (id: string) => `/societies/${id}/notices`,
     label: "Notices",
     adminOnly: false,
+    communityOnly: true,
+    gateAccessible: false,
     group: "communication",
   },
   {
@@ -63,6 +77,8 @@ export const SOCIETY_NAV_ITEMS = [
     href: (id: string) => `/societies/${id}/visitors`,
     label: "Visitors",
     adminOnly: false,
+    communityOnly: false,
+    gateAccessible: true,
     group: "operations",
   },
   {
@@ -70,6 +86,8 @@ export const SOCIETY_NAV_ITEMS = [
     href: (id: string) => `/societies/${id}/billing`,
     label: "Maintenance bills",
     adminOnly: false,
+    communityOnly: true,
+    gateAccessible: false,
     group: "finance",
   },
   {
@@ -77,6 +95,8 @@ export const SOCIETY_NAV_ITEMS = [
     href: (id: string) => `/societies/${id}/complaints`,
     label: "Complaints",
     adminOnly: false,
+    communityOnly: true,
+    gateAccessible: false,
     group: "operations",
   },
   {
@@ -84,20 +104,40 @@ export const SOCIETY_NAV_ITEMS = [
     href: (id: string) => `/societies/${id}/services`,
     label: "Service directory",
     adminOnly: false,
+    communityOnly: true,
+    gateAccessible: false,
     group: "operations",
   },
 ] as const;
 
 export type SocietyNavKey = (typeof SOCIETY_NAV_ITEMS)[number]["key"];
 
+export type SocietyNavOptions = {
+  includeHousehold?: boolean;
+  /** Community modules for admin/resident. Defaults to true for backward compatibility. */
+  canAccessCommunityModules?: boolean;
+  /** Gate visitor module for admin/guard. Defaults to false unless canManage. */
+  canGate?: boolean;
+};
+
 export function visibleSocietyNav(
   canManage: boolean,
-  options?: { includeHousehold?: boolean },
+  options?: SocietyNavOptions,
 ) {
   const includeHousehold = options?.includeHousehold !== false;
+  const canAccessCommunityModules =
+    options?.canAccessCommunityModules ?? true;
+  const canGate = options?.canGate ?? canManage;
+
   return SOCIETY_NAV_ITEMS.filter((item) => {
-    if (!canManage && item.adminOnly) return false;
+    if (item.adminOnly && !canManage) return false;
     if (item.key === "household" && !includeHousehold) return false;
+    if (item.key === "visitors") {
+      return canManage || canAccessCommunityModules || canGate;
+    }
+    if (item.communityOnly && !canManage && !canAccessCommunityModules) {
+      return false;
+    }
     return true;
   });
 }

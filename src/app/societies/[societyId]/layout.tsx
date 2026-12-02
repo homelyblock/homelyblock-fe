@@ -3,9 +3,10 @@ import type { ReactNode } from "react";
 import { SocietyBottomTabs } from "@/components/layout/society-bottom-tabs";
 import { SocietySidebar } from "@/components/layout/society-sidebar";
 import {
+  canAccessCommunityModules,
+  canAccessSocietyWorkspace,
+  canGateSociety,
   canManageSociety,
-  canViewSociety,
-  hasActiveSocietyMembership,
   loadCurrentSession,
 } from "@/features/shell/access";
 import { redirectForLoadFailure } from "@/features/shell/navigation";
@@ -25,7 +26,7 @@ export default async function SocietyLayout({
   const { societyId } = await params;
   const { token, me } = await loadCurrentSession();
 
-  if (!canViewSociety(me, societyId)) {
+  if (!canAccessSocietyWorkspace(me, societyId)) {
     redirect("/forbidden");
   }
 
@@ -38,7 +39,9 @@ export default async function SocietyLayout({
   }
 
   const canManage = canManageSociety(me, societyId);
-  const includeHousehold = hasActiveSocietyMembership(me, societyId);
+  const community = canAccessCommunityModules(me, societyId);
+  const canGate = canGateSociety(me, societyId);
+  const includeHousehold = community;
 
   return (
     <>
@@ -49,6 +52,8 @@ export default async function SocietyLayout({
           societyName={societyName}
           canManage={canManage}
           includeHousehold={includeHousehold}
+          canAccessCommunityModules={community}
+          canGate={canGate}
           userLabel={me.displayName || me.email || "Account"}
           signOutReturnTo={
             me.platformRole === "PLATFORM_OWNER" ? "/admin/sign-in" : "/sign-in"
@@ -62,6 +67,8 @@ export default async function SocietyLayout({
         societyId={societyId}
         canManage={canManage}
         includeHousehold={includeHousehold}
+        canAccessCommunityModules={community}
+        canGate={canGate}
       />
     </>
   );

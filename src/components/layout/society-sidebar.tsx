@@ -79,6 +79,8 @@ type SocietySidebarProps = {
   societyName: string;
   canManage: boolean;
   includeHousehold?: boolean;
+  canAccessCommunityModules?: boolean;
+  canGate?: boolean;
   userLabel: string;
   signOutReturnTo?: "/sign-in" | "/admin/sign-in";
 };
@@ -88,13 +90,19 @@ export function SocietySidebar({
   societyName,
   canManage,
   includeHousehold = true,
+  canAccessCommunityModules = true,
+  canGate = false,
   userLabel,
   signOutReturnTo = "/sign-in",
 }: SocietySidebarProps) {
   const pathname = usePathname();
   const { t } = useI18n();
   const active = societyNavKey(pathname, societyId);
-  const items = visibleSocietyNav(canManage, { includeHousehold });
+  const items = visibleSocietyNav(canManage, {
+    includeHousehold,
+    canAccessCommunityModules,
+    canGate,
+  });
   const counts = useAttentionCounts(societyId);
   const [openPath, setOpenPath] = useState<string | null>(null);
   const open = openPath === pathname;
@@ -134,6 +142,7 @@ export function SocietySidebar({
       active={active}
       counts={counts}
       canManage={canManage}
+      canGate={canGate}
       collapsed={collapsed}
       onNavigate={() => setOpenPath(null)}
     />
@@ -320,6 +329,7 @@ function NavLinks({
   active,
   counts,
   canManage,
+  canGate,
   collapsed,
   onNavigate,
 }: {
@@ -328,6 +338,7 @@ function NavLinks({
   active: SocietyNavKey;
   counts: AttentionCounts | undefined;
   canManage: boolean;
+  canGate: boolean;
   collapsed: boolean;
   onNavigate: () => void;
 }) {
@@ -356,6 +367,7 @@ function NavLinks({
                 const label = translated === `nav.${item.key}` ? item.label : translated;
                 const href = societyNavAttentionHref(societyId, item.key, {
                   canManage,
+                  canGate,
                   attentionCount: count,
                   baseHref: item.href(societyId),
                 });

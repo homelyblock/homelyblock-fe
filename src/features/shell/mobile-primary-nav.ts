@@ -1,9 +1,10 @@
-import type { SocietyNavKey } from "./nav-items.ts";
+import type { SocietyNavKey, SocietyNavOptions } from "./nav-items.ts";
 import { visibleSocietyNav } from "./nav-items.ts";
 
 /**
  * Society shell audiences for mobile primary tabs.
- * `security` is reserved for a future Security Guard role — not selected yet.
+ * `security` is selected for active gate operators who lack community access
+ * (security guards). Admins keep the manager audience.
  */
 export const SOCIETY_NAV_AUDIENCES = [
   "resident",
@@ -13,6 +14,10 @@ export const SOCIETY_NAV_AUDIENCES = [
 
 export type SocietyNavAudience = (typeof SOCIETY_NAV_AUDIENCES)[number];
 
+type MobileNavOptions = SocietyNavOptions & {
+  audience?: SocietyNavAudience;
+};
+
 /**
  * Role-aware primary bottom-tab destinations (max 4 + More).
  * Keys must exist in SOCIETY_NAV_ITEMS; visibility still goes through
@@ -21,7 +26,6 @@ export type SocietyNavAudience = (typeof SOCIETY_NAV_AUDIENCES)[number];
 export const MOBILE_PRIMARY_TABS_BY_AUDIENCE = {
   resident: ["overview", "notices", "billing", "complaints"],
   manager: ["overview", "members", "billing", "units"],
-  /** Placeholder only — not returned by resolveSocietyNavAudience until Guard ships. */
   security: ["overview", "visitors"],
 } as const satisfies Record<SocietyNavAudience, readonly SocietyNavKey[]>;
 
@@ -38,14 +42,22 @@ export const MOBILE_PRIMARY_TAB_KEYS = [
 ] as MobilePrimaryTabKey[];
 
 /**
- * Map manage capability to a nav audience.
- * Platform owners inside a society use `canManage=true` → manager tabs.
- * Extend later for Security Guard without scattering role checks in UI.
+ * Map capabilities to a nav audience.
+ * Platform owners / admins → manager. Gate-only (security guard) → security.
+ * Everyone else with workspace access → resident.
  */
 export function resolveSocietyNavAudience(
   canManage: boolean,
-): Exclude<SocietyNavAudience, "security"> {
-  return canManage ? "manager" : "resident";
+  options?: Pick<
+    SocietyNavOptions,
+    "canGate" | "canAccessCommunityModules"
+  >,
+): SocietyNavAudience {
+  if (canManage) return "manager";
+  if (options?.canGate && options.canAccessCommunityModules === false) {
+    return "security";
+  }
+  return "resident";
 }
 
 export function mobilePrimaryTabKeysForAudience(
@@ -56,10 +68,10 @@ export function mobilePrimaryTabKeysForAudience(
 
 export function mobilePrimaryTabs(
   canManage: boolean,
-  options?: { includeHousehold?: boolean; audience?: SocietyNavAudience },
+  options?: MobileNavOptions,
 ) {
   const audience =
-    options?.audience ?? resolveSocietyNavAudience(canManage);
+    options?.audience ?? resolveSocietyNavAudience(canManage, options);
   const preferred = mobilePrimaryTabKeysForAudience(audience);
   const visible = new Set(
     visibleSocietyNav(canManage, options).map((item) => item.key),
@@ -70,7 +82,7 @@ export function mobilePrimaryTabs(
 export function isMobilePrimaryTab(
   key: SocietyNavKey,
   canManage: boolean,
-  options?: { includeHousehold?: boolean; audience?: SocietyNavAudience },
+  options?: MobileNavOptions,
 ): boolean {
   return mobilePrimaryTabs(canManage, options).includes(key);
 }
@@ -78,7 +90,7 @@ export function isMobilePrimaryTab(
 /** Nav keys that live behind the More sheet on phone. */
 export function mobileMoreNav(
   canManage: boolean,
-  options?: { includeHousehold?: boolean; audience?: SocietyNavAudience },
+  options?: MobileNavOptions,
 ) {
   const primary = new Set(mobilePrimaryTabs(canManage, options));
   return visibleSocietyNav(canManage, options).filter(
@@ -89,7 +101,7 @@ export function mobileMoreNav(
 /** True when primary and More sets are disjoint and cover visible nav. */
 export function assertMobileNavPartition(
   canManage: boolean,
-  options?: { includeHousehold?: boolean; audience?: SocietyNavAudience },
+  options?: MobileNavOptions,
 ) {
   const visible = visibleSocietyNav(canManage, options).map((item) => item.key);
   const primary = mobilePrimaryTabs(canManage, options);
