@@ -4,6 +4,7 @@ import { useSubmitGuard } from "@/lib/use-submit-guard";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
+import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { controlClassName } from "@/components/ui/control";
 import { AuthStatus } from "@/features/auth/components/auth-status";
@@ -158,14 +159,11 @@ export function GenerateBillsPanel({ societyId }: GenerateBillsPanelProps) {
   }
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h2 className="text-xl font-semibold tracking-tight text-foreground">{t("work.generateBills")}</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Preview eligible units, generate draft invoices in a transaction, then
-          publish for the billing period.
-        </p>
-      </div>
+    <div className="module-stack">
+      <PageHeader
+        title={t("work.generateBills")}
+        description="Preview eligible units, generate draft invoices in a transaction, then publish for the billing period."
+      />
 
       <AuthStatus status={status} message={message} />
 
@@ -197,7 +195,7 @@ export function GenerateBillsPanel({ societyId }: GenerateBillsPanelProps) {
       ) : null}
 
       <form
-        className="space-y-4 rounded-lg border border-border bg-card p-4"
+        className="surface-card space-y-4 px-4 py-4 sm:px-5 sm:py-5"
         onSubmit={(event) => event.preventDefault()}
       >
         <div className="space-y-1.5">
@@ -309,11 +307,11 @@ export function GenerateBillsPanel({ societyId }: GenerateBillsPanelProps) {
           <h3 className="text-base font-semibold text-foreground">
             {preview ? "Preview" : "Generated drafts"}
           </h3>
-          <ul className="space-y-2">
+          <ul className="module-list">
             {(preview ?? generated)?.items.map((bill, index) => (
               <li
                 key={bill.id || `${bill.unitId}-${index}`}
-                className="rounded-lg border border-border bg-card px-4 py-3 text-sm text-foreground"
+                className="list-row px-3.5 py-3 text-sm text-foreground sm:px-4"
               >
                 {bill.buildingCode ?? "—"}-{bill.unitNumber ?? "—"} · total{" "}
                 {formatMoney(bill.totalAmount)}

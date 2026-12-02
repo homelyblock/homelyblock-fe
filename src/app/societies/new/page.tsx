@@ -1,4 +1,5 @@
 import { BackLink } from "@/components/layout/back-link";
+import { PageHeader } from "@/components/layout/page-header";
 import { redirect } from "next/navigation";
 import { redirectForLoadFailure } from "@/features/shell/navigation";
 import { CreateSocietyForm } from "@/features/societies/components/create-society-form";
@@ -31,16 +32,13 @@ export default async function CreateSocietyPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-2xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+    <div className="mx-auto w-full max-w-2xl module-stack px-4 py-6 sm:px-6 lg:px-8">
       <BackLink href="/societies" labelKey="nav.societies" />
-      <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-        Create society
-      </h1>
-      <p className="text-sm leading-6 text-muted-foreground">
-        Assign an existing user as the first society admin. The API rejects
-        unauthorized create attempts.
-      </p>
-      <div className="rounded-lg border border-border bg-card px-6 py-6">
+      <PageHeader
+        title="Create society"
+        description="Assign an existing user as the first society admin. The API rejects unauthorized create attempts."
+      />
+      <div className="surface-card px-4 py-4 sm:px-6 sm:py-6">
         <CreateSocietyForm />
       </div>
     </div>

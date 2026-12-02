@@ -3,7 +3,7 @@
 import { useSubmitGuard } from "@/lib/use-submit-guard";
 import { useRouter } from "next/navigation";
 import { preservedSubmit } from "@/lib/form-submit";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { controlClassName } from "@/components/ui/control";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -20,6 +20,7 @@ import { householdMemberFormSchema } from "../schemas";
 import {
   HOUSEHOLD_RELATIONSHIPS,
   type HouseholdMember,
+  type HouseholdRelationship,
 } from "../types";
 
 type HouseholdMemberFormProps = {
@@ -37,8 +38,32 @@ export function HouseholdMemberForm({
   const [status, setStatus] = useState<"idle" | "error" | "success">("idle");
   const [message, setMessage] = useState<string | undefined>();
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
+  const [name, setName] = useState(member?.name ?? "");
+  const [relationship, setRelationship] = useState<HouseholdRelationship>(
+    member?.relationship ?? "OTHER",
+  );
+  const [phone, setPhone] = useState(member?.phone ?? "");
+  const [email, setEmail] = useState(member?.email ?? "");
 
-  function onSubmit(formData: FormData) {
+  useEffect(() => {
+    setName(member?.name ?? "");
+    setRelationship(member?.relationship ?? "OTHER");
+    setPhone(member?.phone ?? "");
+    setEmail(member?.email ?? "");
+    setFieldErrors({});
+    setStatus("idle");
+    setMessage(undefined);
+  }, [member?.id]);
+
+  function resetCreateFields() {
+    setName("");
+    setRelationship("OTHER");
+    setPhone("");
+    setEmail("");
+    setFieldErrors({});
+  }
+
+  function onSubmit(formData: FormData, form: HTMLFormElement) {
     const parsed = householdMemberFormSchema.safeParse({
       name: formData.get("name"),
       relationship: formData.get("relationship"),
@@ -78,6 +103,8 @@ export function HouseholdMemberForm({
             ...(parsed.data.phone ? { phone: parsed.data.phone } : {}),
             ...(parsed.data.email ? { email: parsed.data.email } : {}),
           });
+          resetCreateFields();
+          form.reset();
         }
         setStatus("success");
         setMessage(member ? "Member updated." : "Member added.");
@@ -119,88 +146,100 @@ export function HouseholdMemberForm({
 
   return (
     <>
-    <form noValidate onSubmit={preservedSubmit(onSubmit)} className="space-y-4">
-      <Field
-        id="name"
-        name="name"
-        label="Name"
-        defaultValue={member?.name ?? ""}
-        error={fieldErrors.name}
-        required
-      />
-      <div className="space-y-1.5">
-        <label
-          htmlFor="relationship"
-          className="block text-sm font-medium text-foreground"
-        >
-          Relationship
-        </label>
-        <select
-          id="relationship"
-          name="relationship"
-          defaultValue={member?.relationship ?? "OTHER"}
-          className={controlClassName}
-          aria-invalid={Boolean(fieldErrors.relationship?.length)}
-        >
-          {HOUSEHOLD_RELATIONSHIPS.map((value) => (
-            <option key={value} value={value}>
-              {value.replaceAll("_", " ")}
-            </option>
-          ))}
-        </select>
-        {fieldErrors.relationship?.length ? (
-          <p className="text-sm text-destructive">{fieldErrors.relationship[0]}</p>
-        ) : null}
-      </div>
-      <Field
-        id="phone"
-        name="phone"
-        label="Phone (optional)"
-        defaultValue={member?.phone ?? ""}
-        error={fieldErrors.phone}
-      />
-      <Field
-        id="email"
-        name="email"
-        label="Email (optional)"
-        type="email"
-        defaultValue={member?.email ?? ""}
-        error={fieldErrors.email}
-      />
-      <AuthStatus status={status} message={message} />
-      <div className="flex flex-wrap gap-2">
-        <Button type="submit" disabled={pending}>
-          {pending ? "Saving…" : member ? "Save changes" : "Add member"}
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          disabled={pending}
-          onClick={() => router.push(`/societies/${societyId}/household`)}
-        >
-          Cancel
-        </Button>
-        {member?.isActive ? (
+      <form
+        noValidate
+        onSubmit={preservedSubmit(onSubmit)}
+        className="surface-card space-y-4 px-4 py-4 sm:px-5 sm:py-5"
+      >
+        <Field
+          id="name"
+          name="name"
+          label="Name"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          error={fieldErrors.name}
+          required
+        />
+        <div className="space-y-1.5">
+          <label
+            htmlFor="relationship"
+            className="block text-sm font-medium text-foreground"
+          >
+            Relationship
+          </label>
+          <select
+            id="relationship"
+            name="relationship"
+            value={relationship}
+            onChange={(event) =>
+              setRelationship(event.target.value as HouseholdRelationship)
+            }
+            className={controlClassName}
+            aria-invalid={Boolean(fieldErrors.relationship?.length)}
+          >
+            {HOUSEHOLD_RELATIONSHIPS.map((value) => (
+              <option key={value} value={value}>
+                {value.replaceAll("_", " ")}
+              </option>
+            ))}
+          </select>
+          {fieldErrors.relationship?.length ? (
+            <p className="text-sm text-destructive">
+              {fieldErrors.relationship[0]}
+            </p>
+          ) : null}
+        </div>
+        <Field
+          id="phone"
+          name="phone"
+          label="Phone (optional)"
+          value={phone}
+          onChange={(event) => setPhone(event.target.value)}
+          error={fieldErrors.phone}
+        />
+        <Field
+          id="email"
+          name="email"
+          label="Email (optional)"
+          type="email"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          error={fieldErrors.email}
+        />
+        <AuthStatus status={status} message={message} />
+        <div className="flex flex-wrap gap-2">
+          <Button type="submit" disabled={pending}>
+            {pending ? "Saving…" : member ? "Save changes" : "Add member"}
+          </Button>
           <Button
             type="button"
             variant="outline"
             disabled={pending}
-            onClick={() => setConfirmDeactivate(true)}
+            onClick={() => router.push(`/societies/${societyId}/household`)}
           >
-            Deactivate
+            Cancel
           </Button>
-        ) : null}
-      </div>
-    </form>
-    <ConfirmDialog
-      open={confirmDeactivate}
-      title={member ? `Deactivate ${member.name}?` : "Deactivate member?"}
-      description="They will be hidden from active occupancy."
-      confirmLabel="Deactivate"
-      pending={pending}
-      onCancel={() => setConfirmDeactivate(false)}
-      onConfirm={onDeactivate}
-    />
+          {member?.isActive ? (
+            <Button
+              type="button"
+              variant="outline"
+              disabled={pending}
+              onClick={() => setConfirmDeactivate(true)}
+            >
+              Deactivate
+            </Button>
+          ) : null}
+        </div>
+      </form>
+      <ConfirmDialog
+        open={confirmDeactivate}
+        title={member ? `Deactivate ${member.name}?` : "Deactivate member?"}
+        description="They will be hidden from active occupancy."
+        confirmLabel="Deactivate"
+        pending={pending}
+        onCancel={() => setConfirmDeactivate(false)}
+        onConfirm={onDeactivate}
+      />
     </>
   );
 }

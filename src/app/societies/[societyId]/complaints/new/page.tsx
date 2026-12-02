@@ -34,7 +34,7 @@ export default async function NewComplaintPage({ params }: PageProps) {
   return (
     <div className="space-y-6">
       <BackLink href={`/societies/${societyId}/complaints`} labelKey="nav.complaints" />
-        <ComplaintForm societyId={societyId} />
+        <ComplaintForm key={`create-${societyId}`} societyId={societyId} />
     </div>
   );
 }

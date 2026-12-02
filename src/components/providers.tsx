@@ -20,6 +20,7 @@ export function AppProviders({ initialLocale = "en", children }: AppProvidersPro
         defaultOptions: {
           queries: {
             retry: 1,
+            staleTime: 30_000,
             refetchOnWindowFocus: false,
           },
         },

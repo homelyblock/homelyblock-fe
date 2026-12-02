@@ -57,7 +57,7 @@ export function SocietyDetailView({
 
   return (
     <div className="space-y-6">
-      <div className="space-y-6 rounded-lg border border-border bg-card px-6 py-6">
+      <div className="surface-card space-y-6 px-4 py-4 sm:px-6 sm:py-6">
         <div>
           <p className="text-sm text-muted-foreground">{society.status}</p>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight text-foreground">
@@ -111,7 +111,7 @@ export function SocietyDetailView({
       </div>
 
       {showEdit && "addressLine1" in society ? (
-        <div className="rounded-lg border border-border bg-card px-6 py-6">
+        <div className="surface-card px-4 py-4 sm:px-6 sm:py-6">
           <EditSocietyForm society={society} />
         </div>
       ) : null}

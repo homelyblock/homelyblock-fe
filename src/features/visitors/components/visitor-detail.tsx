@@ -134,8 +134,8 @@ export function VisitorDetailView({
     (canManage || visitor.createdByUserId === currentUserId);
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-4 rounded-lg border border-border bg-card px-6 py-6">
+    <div className="module-stack">
+      <div className="surface-card space-y-4 px-6 py-6">
         <div>
           <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
             {formatStatus(visitor.entryType)} · {formatStatus(visitor.status)}
@@ -205,7 +205,7 @@ export function VisitorDetailView({
 
       <div className="space-y-3">
         <AuthStatus status={status} message={message} />
-        <div className="flex flex-wrap gap-2">
+        <div className="detail-toolbar">
           {canDecide ? (
             <>
               <Button

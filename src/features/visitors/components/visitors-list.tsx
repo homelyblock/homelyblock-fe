@@ -2,15 +2,25 @@
 
 import Link from "next/link";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useState } from "react";
-import { EmptyState } from "@/components/layout/status-views";
+import { Suspense, useEffect, useState } from "react";
+import { PageHeader } from "@/components/layout/page-header";
+import {
+  EmptyState,
+  LoadingSkeleton,
+  QueryError,
+} from "@/components/layout/status-views";
 import { StatusBadge } from "@/components/ui/badge";
-import { filterControlClassName } from "@/components/ui/control";
+import {
+  filterControlClassName,
+  primaryActionClassName,
+} from "@/components/ui/control";
+import { EntityIdentity } from "@/components/ui/entity-identity";
 import { ListPager } from "@/components/ui/list-pager";
 import { formatStatus } from "@/components/ui/status-tone";
 import { getBrowserAccessToken } from "@/features/auth/browser-session";
 import { useI18n } from "@/i18n/provider";
 import { formatDateTime } from "@/lib/format-date";
+import { useListStatusParam } from "@/lib/use-list-status-param";
 import { ApiError } from "@/services/api-client";
 import { fetchVisitors } from "../api";
 import type { VisitorStatus } from "../types";
@@ -31,10 +41,25 @@ type VisitorsListProps = {
   canManage: boolean;
 };
 
-export function VisitorsList({ societyId, canManage }: VisitorsListProps) {
+export function VisitorsList(props: VisitorsListProps) {
   const { t } = useI18n();
-  const [status, setStatus] = useState<VisitorStatus | "">("");
+  return (
+    <Suspense
+      fallback={<LoadingSkeleton label={t("work.loading")} variant="list" />}
+    >
+      <VisitorsListInner {...props} />
+    </Suspense>
+  );
+}
+
+function VisitorsListInner({ societyId, canManage }: VisitorsListProps) {
+  const { t } = useI18n();
+  const { status, setStatus } = useListStatusParam(STATUSES);
   const [page, setPage] = useState(1);
+
+  useEffect(() => {
+    setPage(1);
+  }, [status]);
 
   const query = useQuery({
     queryKey: ["visitors", societyId, status || "all", page],
@@ -54,78 +79,69 @@ export function VisitorsList({ societyId, canManage }: VisitorsListProps) {
 
   const visitors = query.data?.items ?? [];
   const pendingTotal = status === "PENDING" ? (query.data?.total ?? 0) : 0;
+  const registerHref = canManage
+    ? `/societies/${societyId}/visitors/walk-in`
+    : `/societies/${societyId}/visitors/expected`;
+  const registerLabel = canManage ? "Register walk-in" : "Register visitor";
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-semibold tracking-tight text-foreground">{t("work.visitorsTitle")}</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {canManage ? t("work.visitorsAdmin") : t("work.visitorsResident")}
-          </p>
-          {pendingTotal > 0 ? (
-            <p className="mt-2 text-sm font-medium text-warning">
-              {t("work.awaitingApproval", { count: pendingTotal })}
-            </p>
-          ) : null}
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="space-y-1.5">
-            <label
-              htmlFor="visitor-status-filter"
-              className="block text-sm font-medium text-foreground"
-            >
-              Status
-            </label>
-            <select
-              id="visitor-status-filter"
-              value={status}
-              onChange={(event) => {
-                setStatus(event.target.value as VisitorStatus | "");
-                setPage(1);
-              }}
-              className={filterControlClassName}
-            >
-              <option value="">{t("work.all")}</option>
-              {STATUSES.map((value) => (
-                <option key={value} value={value}>
-                  {formatStatus(value)}
-                </option>
-              ))}
-            </select>
-          </div>
-          {canManage ? (
-            <Link
-              href={`/societies/${societyId}/visitors/walk-in`}
-              className="inline-flex h-9 items-center rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-[var(--theme-primary-hover)]"
-            >
-              Register walk-in
-            </Link>
-          ) : (
-            <Link
-              href={`/societies/${societyId}/visitors/expected`}
-              className="inline-flex h-9 items-center rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-[var(--theme-primary-hover)]"
-            >
-              Register visitor
-            </Link>
-          )}
+    <div className="module-stack">
+      <PageHeader
+        title={t("work.visitorsTitle")}
+        description={
+          canManage ? t("work.visitorsAdmin") : t("work.visitorsResident")
+        }
+        actions={
+          <Link href={registerHref} className={primaryActionClassName}>
+            {registerLabel}
+          </Link>
+        }
+      />
+      {pendingTotal > 0 ? (
+        <p className="text-sm font-medium text-warning">
+          {t("work.awaitingApproval", { count: pendingTotal })}
+        </p>
+      ) : null}
+
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="min-w-[10rem] flex-1 space-y-1.5 sm:max-w-xs sm:flex-none">
+          <label
+            htmlFor="visitor-status-filter"
+            className="block text-sm font-medium text-foreground"
+          >
+            Status
+          </label>
+          <select
+            id="visitor-status-filter"
+            value={status}
+            onChange={(event) => {
+              setStatus(event.target.value as VisitorStatus | "");
+            }}
+            className={`${filterControlClassName} w-full`}
+          >
+            <option value="">{t("work.all")}</option>
+            {STATUSES.map((value) => (
+              <option key={value} value={value}>
+                {formatStatus(value)}
+              </option>
+            ))}
+          </select>
         </div>
       </div>
 
       {query.isLoading ? (
-        <p className="text-sm text-muted-foreground" role="status">
-          {t("work.loading")}
-        </p>
+        <LoadingSkeleton label={t("work.loading")} variant="list" />
       ) : null}
       {query.isError ? (
-        <p
-          role="alert"
-          className="rounded-lg border border-destructive/25 bg-destructive/10 px-3 py-2 text-sm text-destructive"
-        >
-          {query.error instanceof ApiError
-            ? query.error.message
-            : t("work.loadFailed")}
-        </p>
+        <QueryError
+          message={
+            query.error instanceof ApiError
+              ? query.error.message
+              : t("work.loadFailed")
+          }
+          onRetry={() => void query.refetch()}
+          retryLabel={t("common.retry")}
+        />
       ) : null}
       {!query.isLoading && !query.isError && visitors.length === 0 ? (
         <EmptyState
@@ -138,53 +154,45 @@ export function VisitorsList({ societyId, canManage }: VisitorsListProps) {
                 : t("work.noVisitorsResidentHint")
           }
           action={
-            canManage ? (
-              <Link
-                href={`/societies/${societyId}/visitors/walk-in`}
-                className="inline-flex h-9 items-center rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-[var(--theme-primary-hover)]"
-              >
-                Register walk-in
-              </Link>
-            ) : (
-              <Link
-                href={`/societies/${societyId}/visitors/expected`}
-                className="inline-flex h-9 items-center rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-[var(--theme-primary-hover)]"
-              >
-                Register visitor
-              </Link>
-            )
+            <Link href={registerHref} className={primaryActionClassName}>
+              {registerLabel}
+            </Link>
           }
         />
       ) : null}
 
       {visitors.length > 0 ? (
-        <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+        <ul className="module-list">
           {visitors.map((visitor) => (
             <li key={visitor.id}>
               <Link
                 href={`/societies/${societyId}/visitors/${visitor.id}`}
-                className="flex items-start justify-between gap-3 px-4 py-3 hover:bg-muted/60"
+                className="list-row block px-3.5 py-3 transition-colors hover:bg-muted/50 sm:px-4"
               >
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="text-sm font-medium text-foreground">
-                      {visitor.visitorName}
-                    </p>
-                    <StatusBadge value={visitor.status} />
-                    {visitor.status === "PENDING" ? (
-                      <span className="attention-chip text-[11px]">
-                        Needs approval
-                      </span>
-                    ) : null}
-                  </div>
-                  <p className="mt-1 text-xs text-muted-foreground capitalize">
-                    {formatStatus(visitor.entryType)} · Unit{" "}
-                    {visitor.unitNumber ?? visitor.unitId.slice(0, 8)} · {visitor.purpose}
-                  </p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    Expected {formatDateTime(visitor.expectedAt)}
-                  </p>
-                </div>
+                <EntityIdentity
+                  title={visitor.visitorName}
+                  subtitle={
+                    <span className="capitalize">
+                      {formatStatus(visitor.entryType)} · Unit{" "}
+                      {visitor.unitNumber ?? visitor.unitId.slice(0, 8)} ·{" "}
+                      {visitor.purpose}
+                    </span>
+                  }
+                  meta={
+                    <>
+                      <StatusBadge value={visitor.status} />
+                      {visitor.status === "PENDING" ? (
+                        <span className="attention-chip text-[11px]">
+                          Needs approval
+                        </span>
+                      ) : null}
+                    </>
+                  }
+                  showAvatar
+                />
+                <p className="mt-2 text-xs text-muted-foreground sm:ml-14">
+                  Expected {formatDateTime(visitor.expectedAt)}
+                </p>
               </Link>
             </li>
           ))}

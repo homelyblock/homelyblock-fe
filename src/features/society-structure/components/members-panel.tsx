@@ -3,18 +3,32 @@
 import { useSubmitGuard } from "@/lib/use-submit-guard";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { preservedSubmit } from "@/lib/form-submit";
-import { useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { Search } from "lucide-react";
+import { PageHeader } from "@/components/layout/page-header";
+import {
+  EmptyState,
+  LoadingSkeleton,
+  QueryError,
+} from "@/components/layout/status-views";
 import { StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ActionMenu, type ActionMenuItem } from "@/components/ui/action-menu";
+import { EntityIdentity } from "@/components/ui/entity-identity";
 import { OptionSearch } from "@/components/ui/option-search";
 import { ListPager } from "@/components/ui/list-pager";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { controlClassName } from "@/components/ui/control";
+import {
+  controlClassName,
+  filterControlClassName,
+} from "@/components/ui/control";
+import { formatStatus } from "@/components/ui/status-tone";
 import { AuthStatus } from "@/features/auth/components/auth-status";
 import { getBrowserAccessToken } from "@/features/auth/browser-session";
 import { useI18n } from "@/i18n/provider";
 import { UserSearchSelector } from "@/features/societies/components/user-search-selector";
 import type { UserSearchItem } from "@/features/societies/types";
+import { useListStatusParam } from "@/lib/use-list-status-param";
 import { ApiError } from "@/services/api-client";
 import {
   createMembership,
@@ -25,12 +39,30 @@ import {
 import { createMembershipSchema, updateMembershipSchema } from "../schemas";
 import type { Membership } from "../types";
 
+const MEMBER_STATUSES: Membership["status"][] = [
+  "INVITED",
+  "ACTIVE",
+  "SUSPENDED",
+  "REMOVED",
+];
+
 type MembersPanelProps = {
   societyId: string;
   canManage: boolean;
 };
 
-export function MembersPanel({ societyId, canManage }: MembersPanelProps) {
+export function MembersPanel(props: MembersPanelProps) {
+  const { t } = useI18n();
+  return (
+    <Suspense
+      fallback={<LoadingSkeleton label={t("members.loading")} variant="list" />}
+    >
+      <MembersPanelInner {...props} />
+    </Suspense>
+  );
+}
+
+function MembersPanelInner({ societyId, canManage }: MembersPanelProps) {
   const { t, intl } = useI18n();
   const queryClient = useQueryClient();
   const { pending, guard } = useSubmitGuard();
@@ -51,9 +83,15 @@ export function MembersPanel({ societyId, canManage }: MembersPanelProps) {
   const [search, setSearch] = useState("");
   const [submittedSearch, setSubmittedSearch] = useState("");
   const [unitSearch, setUnitSearch] = useState("");
+  const { status: listStatus, setStatus: setListStatus } =
+    useListStatusParam(MEMBER_STATUSES);
+
+  useEffect(() => {
+    setPage(1);
+  }, [listStatus]);
 
   const membersQuery = useQuery({
-    queryKey: ["members", societyId, page, submittedSearch],
+    queryKey: ["members", societyId, page, submittedSearch, listStatus || "all"],
     enabled: canManage,
     placeholderData: (previous) => previous,
     queryFn: async () => {
@@ -65,6 +103,7 @@ export function MembersPanel({ societyId, canManage }: MembersPanelProps) {
         page,
         limit: 25,
         ...(submittedSearch ? { q: submittedSearch } : {}),
+        ...(listStatus ? { status: listStatus } : {}),
       });
     },
   });
@@ -228,22 +267,27 @@ export function MembersPanel({ societyId, canManage }: MembersPanelProps) {
 
   if (membersQuery.isLoading) {
     return (
-      <p className="text-sm text-muted-foreground" role="status">
-        {t("members.loading")}
-      </p>
+      <div className="space-y-6">
+        <PageHeader title={t("members.title")} />
+        <LoadingSkeleton label={t("members.loading")} variant="list" />
+      </div>
     );
   }
 
   if (membersQuery.isError) {
     return (
-      <p
-        role="alert"
-        className="rounded-lg border border-destructive/25 bg-destructive/10 px-3 py-2 text-sm text-destructive"
-      >
-        {membersQuery.error instanceof ApiError
-          ? membersQuery.error.message
-          : t("members.loadError")}
-      </p>
+      <div className="space-y-6">
+        <PageHeader title={t("members.title")} />
+        <QueryError
+          message={
+            membersQuery.error instanceof ApiError
+              ? membersQuery.error.message
+              : t("members.loadError")
+          }
+          onRetry={() => void membersQuery.refetch()}
+          retryLabel={t("common.retry")}
+        />
+      </div>
     );
   }
 
@@ -373,10 +417,17 @@ export function MembersPanel({ societyId, canManage }: MembersPanelProps) {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="module-stack">
       <AuthStatus status={status} message={message} />
       <div className="space-y-3">
-        <h2 className="text-xl font-semibold tracking-tight text-foreground">{t("members.title")}</h2>
+        <PageHeader
+          title={t("members.title")}
+          description={
+            canManage
+              ? "Invite residents and admins, then manage membership status from this list."
+              : undefined
+          }
+        />
         <form
           className="flex flex-wrap gap-2"
           onSubmit={(event) => {
@@ -388,122 +439,170 @@ export function MembersPanel({ societyId, canManage }: MembersPanelProps) {
           <label className="sr-only" htmlFor="member-list-search">
             {t("directory.searchMembers")}
           </label>
-          <input
-            id="member-list-search"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder={t("directory.searchMembers")}
-            className="h-10 min-w-0 flex-1 rounded-lg border border-border bg-card px-3 text-sm"
-          />
-          <Button type="submit" variant="outline">
-            {t("directory.search")}
-          </Button>
+          <div className="flex min-w-0 flex-1 gap-2">
+            <input
+              id="member-list-search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder={t("directory.searchMembers")}
+              className={`${controlClassName} min-w-0 flex-1`}
+            />
+            <button
+              type="submit"
+              aria-label={t("directory.search")}
+              title={t("directory.search")}
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-input bg-[var(--theme-input-background)] text-foreground shadow-sm hover:border-ring/40 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25"
+            >
+              <Search aria-hidden className="size-4" strokeWidth={2} />
+            </button>
+          </div>
+          <div className="space-y-1.5">
+            <label htmlFor="member-status-filter" className="sr-only">
+              {t("directory.status")}
+            </label>
+            <select
+              id="member-status-filter"
+              value={listStatus}
+              onChange={(event) => {
+                setListStatus(
+                  event.target.value as Membership["status"] | "",
+                );
+              }}
+              className={filterControlClassName}
+              aria-label={t("directory.status")}
+            >
+              <option value="">{t("work.allStatuses")}</option>
+              {MEMBER_STATUSES.map((value) => (
+                <option key={value} value={value}>
+                  {formatStatus(value)}
+                </option>
+              ))}
+            </select>
+          </div>
         </form>
         {members.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t("members.empty")}</p>
+          <EmptyState
+            title={t("members.empty")}
+            description={
+              listStatus
+                ? undefined
+                : "Invite a resident or administrator to this society."
+            }
+          />
         ) : (
-          <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
-            {members.map((member) => (
-              <li
-                key={member.id}
-                className="flex items-center justify-between gap-3 px-4 py-3"
-              >
-                <div>
-                  <p className="text-sm font-medium text-foreground">
-                    {member.displayName}
-                  </p>
-                  <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                    {member.email ? <span>{member.email}</span> : null}
-                    <StatusBadge value={member.role} />
-                    <StatusBadge
-                      value={
-                        member.invitationState === "EXPIRED"
-                          ? "EXPIRED"
-                          : member.status
-                      }
-                    />
-                    {member.invitationState === "EXPIRED" ? (
-                      <span>{t("directory.expiredOn", { date: inviteDate(member.invitationExpiresAt) })}</span>
-                    ) : null}
-                    {member.invitationState === "PENDING" ? (
-                      <span>{t("directory.expiresOn", { date: inviteDate(member.invitationExpiresAt) })}</span>
-                    ) : null}
-                  </p>
-                </div>
-                {canManage ? (
-                  <div className="flex flex-wrap justify-end gap-2">
-                    {member.invitationState === "PENDING" ? (
-                      <Button
-                        type="button"
-                        size="sm"
-                        disabled={pending}
-                        onClick={() => changeStatus(member.id, "ACTIVE")}
-                      >
-                        {t("members.activate")}
-                      </Button>
-                    ) : null}
-                    {member.invitationState === "EXPIRED" || member.status === "REMOVED" ? (
-                      <Button
-                        type="button"
-                        size="sm"
-                        disabled={pending}
-                        onClick={() => reissue(member.id)}
-                      >
-                        {t("directory.reissue")}
-                      </Button>
-                    ) : null}
-                    {member.invitationState === "PENDING" ? (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        disabled={pending}
-                        onClick={() => revoke(member.id)}
-                      >
-                        {t("directory.revoke")}
-                      </Button>
-                    ) : null}
-                    {member.status === "SUSPENDED" || member.status === "REMOVED" ? (
-                      <Button
-                        type="button"
-                        size="sm"
-                        disabled={pending}
-                        onClick={() => changeStatus(member.id, "ACTIVE")}
-                      >
-                        {t("members.restore")}
-                      </Button>
-                    ) : null}
-                    {member.status === "ACTIVE" && member.id !== soleAdminId ? (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        disabled={pending}
-                        onClick={() => {
-                          setSuspendError(undefined);
-                          setSuspendTarget(member);
-                        }}
-                      >
-                        {t("members.suspend")}
-                      </Button>
-                    ) : null}
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      disabled={pending}
-                      onClick={() => {
-                        setEditing(member);
-                        setStatus("idle");
-                        setMessage(undefined);
-                      }}
-                    >
-                      {t("common.edit")}
-                    </Button>
-                  </div>
-                ) : null}
-              </li>
-            ))}
+          <ul className="module-list">
+            {members.map((member) => {
+              const actions: ActionMenuItem[] = [];
+              if (canManage) {
+                if (member.invitationState === "PENDING") {
+                  actions.push({
+                    key: "activate",
+                    label: t("members.activate"),
+                    primary: true,
+                    disabled: pending,
+                    onClick: () => changeStatus(member.id, "ACTIVE"),
+                  });
+                  actions.push({
+                    key: "revoke",
+                    label: t("directory.revoke"),
+                    variant: "outline",
+                    disabled: pending,
+                    onClick: () => revoke(member.id),
+                  });
+                }
+                if (
+                  member.invitationState === "EXPIRED" ||
+                  member.status === "REMOVED"
+                ) {
+                  actions.push({
+                    key: "reissue",
+                    label: t("directory.reissue"),
+                    primary: true,
+                    disabled: pending,
+                    onClick: () => reissue(member.id),
+                  });
+                }
+                if (
+                  member.status === "SUSPENDED" ||
+                  member.status === "REMOVED"
+                ) {
+                  actions.push({
+                    key: "restore",
+                    label: t("members.restore"),
+                    primary: true,
+                    disabled: pending,
+                    onClick: () => changeStatus(member.id, "ACTIVE"),
+                  });
+                }
+                if (member.status === "ACTIVE" && member.id !== soleAdminId) {
+                  actions.push({
+                    key: "suspend",
+                    label: t("members.suspend"),
+                    variant: "outline",
+                    disabled: pending,
+                    onClick: () => {
+                      setSuspendError(undefined);
+                      setSuspendTarget(member);
+                    },
+                  });
+                }
+                actions.push({
+                  key: "edit",
+                  label: t("common.edit"),
+                  variant: "outline",
+                  primary: actions.every((action) => !action.primary),
+                  disabled: pending,
+                  onClick: () => {
+                    setEditing(member);
+                    setStatus("idle");
+                    setMessage(undefined);
+                  },
+                });
+              }
+
+              return (
+                <li key={member.id} className="list-row px-3.5 py-3 sm:px-4">
+                  <EntityIdentity
+                    title={member.displayName}
+                    email={member.email}
+                    subtitle={
+                      member.email ? (
+                        <span className="block truncate">{member.email}</span>
+                      ) : null
+                    }
+                    meta={
+                      <>
+                        <StatusBadge value={member.role} />
+                        <StatusBadge
+                          value={
+                            member.invitationState === "EXPIRED"
+                              ? "EXPIRED"
+                              : member.status
+                          }
+                        />
+                        {member.invitationState === "EXPIRED" ? (
+                          <span className="text-xs text-muted-foreground">
+                            {t("directory.expiredOn", {
+                              date: inviteDate(member.invitationExpiresAt),
+                            })}
+                          </span>
+                        ) : null}
+                        {member.invitationState === "PENDING" ? (
+                          <span className="text-xs text-muted-foreground">
+                            {t("directory.expiresOn", {
+                              date: inviteDate(member.invitationExpiresAt),
+                            })}
+                          </span>
+                        ) : null}
+                      </>
+                    }
+                    trailing={
+                      canManage ? <ActionMenu actions={actions} /> : null
+                    }
+                  />
+                </li>
+              );
+            })}
           </ul>
         )}
         <ListPager
@@ -518,7 +617,7 @@ export function MembersPanel({ societyId, canManage }: MembersPanelProps) {
       {canManage && !editing ? (
         <form
           noValidate onSubmit={preservedSubmit(onCreate)}
-          className="space-y-4 rounded-lg border border-border bg-card px-5 py-5"
+          className="surface-card space-y-4 px-4 py-4 sm:px-5 sm:py-5"
         >
           <div>
             <h3 className="text-base font-semibold text-foreground">
@@ -576,6 +675,7 @@ export function MembersPanel({ societyId, canManage }: MembersPanelProps) {
               onChange={setUnitSearch}
               total={unitsQuery.data?.total}
               shown={units.length}
+              requireSubmit
             />
             <select
               id="member-unit"
@@ -601,7 +701,7 @@ export function MembersPanel({ societyId, canManage }: MembersPanelProps) {
       {canManage && editing ? (
         <form
           noValidate onSubmit={preservedSubmit(onUpdate)}
-          className="space-y-4 rounded-lg border border-border bg-card px-5 py-5"
+          className="surface-card space-y-4 px-4 py-4 sm:px-5 sm:py-5"
           key={editing.id}
         >
           <div>
@@ -680,6 +780,7 @@ export function MembersPanel({ societyId, canManage }: MembersPanelProps) {
               onChange={setUnitSearch}
               total={unitsQuery.data?.total}
               shown={units.length}
+              requireSubmit
             />
             <select
               id="edit-member-unit"

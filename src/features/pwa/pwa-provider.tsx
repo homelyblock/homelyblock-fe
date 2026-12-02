@@ -11,6 +11,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
+import { BottomBannerHost } from "@/components/layout/bottom-banner-host";
 import {
   canShowInstallCta,
   canShowIosInstallHint,
@@ -279,7 +280,7 @@ export function PwaProvider({ children }: { children: ReactNode }) {
 function PwaChrome() {
   const { t } = useI18n();
   const pwa = usePwa();
-  // Keep below cookie consent (z-50) so first-visit preferences stay unobstructed.
+  // Cookie sits above PWA in BottomBannerHost; only one PWA bottom banner at a time.
   const showInstallBanner = pwa.canInstall && !pwa.updateAvailable;
   const showIosBanner = pwa.showIosHint && !pwa.canInstall && !pwa.updateAvailable;
 
@@ -302,8 +303,8 @@ function PwaChrome() {
         </div>
       ) : null}
 
-      {pwa.updateAvailable ? (
-        <div className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-4">
+      <BottomBannerHost>
+        {pwa.updateAvailable ? (
           <div
             role="status"
             className="mx-auto flex w-full max-w-lg items-center gap-3 rounded-2xl border border-border bg-card p-3 shadow-sm"
@@ -326,11 +327,9 @@ function PwaChrome() {
               </button>
             </div>
           </div>
-        </div>
-      ) : null}
+        ) : null}
 
-      {showInstallBanner ? (
-        <div className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-4">
+        {showInstallBanner ? (
           <div
             role="region"
             aria-label={t("pwa.installTitle")}
@@ -357,11 +356,9 @@ function PwaChrome() {
               </button>
             </div>
           </div>
-        </div>
-      ) : null}
+        ) : null}
 
-      {showIosBanner ? (
-        <div className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-4">
+        {showIosBanner ? (
           <div
             role="region"
             aria-label={t("pwa.iosTitle")}
@@ -377,8 +374,8 @@ function PwaChrome() {
               {t("common.close")}
             </button>
           </div>
-        </div>
-      ) : null}
+        ) : null}
+      </BottomBannerHost>
     </>
   );
 }

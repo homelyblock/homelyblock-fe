@@ -4,6 +4,7 @@ import { useSubmitGuard } from "@/lib/use-submit-guard";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { preservedSubmit } from "@/lib/form-submit";
 import { useState } from "react";
+import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { AuthStatus } from "@/features/auth/components/auth-status";
 import { Field } from "@/features/auth/components/field";
@@ -135,20 +136,19 @@ export function MaintenanceConfigPanel({
   }
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h2 className="text-xl font-semibold tracking-tight text-foreground">
-          Maintenance configuration
-        </h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Monthly amount, due day, and optional additional charges for this
-          society. Changes do not recalculate historical invoices.
-        </p>
-      </div>
+    <div className="module-stack">
+      <PageHeader
+        title="Maintenance configuration"
+        description="Monthly amount, due day, and optional additional charges for this society. Changes do not recalculate historical invoices."
+      />
 
       <AuthStatus status={status} message={message} />
 
-      <form noValidate onSubmit={preservedSubmit(onCreate)} className="space-y-4 rounded-lg border border-border bg-card p-4">
+      <form
+        noValidate
+        onSubmit={preservedSubmit(onCreate)}
+        className="surface-card space-y-4 px-4 py-4 sm:px-5 sm:py-5"
+      >
         <Field id="name" name="name" label="Name" error={fieldErrors.name} />
         <Field
           id="description"
@@ -226,11 +226,11 @@ export function MaintenanceConfigPanel({
             No maintenance configurations yet.
           </p>
         ) : null}
-        <ul className="space-y-2">
+        <ul className="module-list">
           {(configsQuery.data ?? []).map((config) => (
             <li
               key={config.id}
-              className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3"
+              className="list-row flex flex-wrap items-start justify-between gap-3 px-3.5 py-3 sm:px-4"
             >
               <div>
                 <p className="text-sm font-medium text-foreground">

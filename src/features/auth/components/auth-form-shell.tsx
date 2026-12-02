@@ -56,7 +56,7 @@ export function AuthFormShell({
           <div className="mb-8 lg:hidden">
             <Logo href="/" />
           </div>
-          <div className="rounded-2xl border border-border bg-card p-6 sm:p-8">
+          <div className="surface-card p-6 sm:p-8">
             <div className="space-y-2">
               <h1 className="text-2xl font-semibold tracking-tight text-foreground">{t(keys.title)}</h1>
               <p className="text-sm leading-6 text-muted-foreground">{t(keys.description)}</p>

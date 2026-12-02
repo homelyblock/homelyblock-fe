@@ -28,7 +28,7 @@ export function StatusBadge({ value, tone }: StatusBadgeProps) {
   const translated = t(key);
   return (
     <span
-      className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ${tones[resolved]}`}
+      className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold tracking-wide ${tones[resolved]}`}
     >
       {translated === key ? formatStatus(value) : translated}
     </span>
@@ -43,7 +43,7 @@ type BadgeProps = {
 export function Badge({ children, tone = "neutral" }: BadgeProps) {
   return (
     <span
-      className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ${tones[tone]}`}
+      className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold tracking-wide ${tones[tone]}`}
     >
       {children}
     </span>

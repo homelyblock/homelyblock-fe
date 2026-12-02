@@ -4,7 +4,7 @@ import { useSubmitGuard } from "@/lib/use-submit-guard";
 import { useQuery } from "@tanstack/react-query";
 import { preservedSubmit } from "@/lib/form-submit";
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { controlClassName, textareaClassName } from "@/components/ui/control";
 import { OptionSearch } from "@/components/ui/option-search";
@@ -19,7 +19,7 @@ import {
 import { ApiError } from "@/services/api-client";
 import { createNotice, updateNotice } from "../api";
 import { noticeFormSchema } from "../schemas";
-import type { Notice, NoticeAudienceType } from "../types";
+import type { Notice, NoticeAudienceType, NoticeCategory } from "../types";
 
 type NoticeFormProps = {
   societyId: string;
@@ -33,6 +33,11 @@ export function NoticeForm({ societyId, notice }: NoticeFormProps) {
   const [status, setStatus] = useState<"idle" | "error" | "success">("idle");
   const [message, setMessage] = useState<string | undefined>();
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
+  const [title, setTitle] = useState(notice?.title ?? "");
+  const [body, setBody] = useState(notice?.body ?? "");
+  const [category, setCategory] = useState<NoticeCategory>(
+    notice?.category ?? "GENERAL",
+  );
   const [audienceType, setAudienceType] = useState<NoticeAudienceType>(
     notice?.audienceType ?? "SOCIETY",
   );
@@ -43,8 +48,26 @@ export function NoticeForm({ societyId, notice }: NoticeFormProps) {
   const [buildingSearch, setBuildingSearch] = useState("");
   const [unitSearch, setUnitSearch] = useState("");
 
+  useEffect(() => {
+    setTitle(notice?.title ?? "");
+    setBody(notice?.body ?? "");
+    setCategory(notice?.category ?? "GENERAL");
+    setAudienceType(notice?.audienceType ?? "SOCIETY");
+    setBuildingId(notice?.targetBuildingId ?? "");
+    setUnitId(notice?.targetUnitId ?? "");
+    setBuildingSearch("");
+    setUnitSearch("");
+    setFieldErrors({});
+    setStatus("idle");
+    setMessage(undefined);
+  }, [notice?.id]);
+
+  const needsBuilding = audienceType === "BUILDING" || audienceType === "UNIT";
+  const needsUnit = audienceType === "UNIT";
+
   const buildingsQuery = useQuery({
-    queryKey: ["buildings", societyId, buildingSearch],
+    queryKey: ["buildings", societyId, "options", buildingSearch],
+    enabled: needsBuilding,
     queryFn: async () => {
       const token = await getBrowserAccessToken();
       if (!token) {
@@ -58,7 +81,8 @@ export function NoticeForm({ societyId, notice }: NoticeFormProps) {
   });
 
   const unitsQuery = useQuery({
-    queryKey: ["units", societyId, buildingId || "all", unitSearch],
+    queryKey: ["units", societyId, "options", buildingId || "all", unitSearch],
+    enabled: needsUnit,
     queryFn: async () => {
       const token = await getBrowserAccessToken();
       if (!token) {
@@ -75,7 +99,19 @@ export function NoticeForm({ societyId, notice }: NoticeFormProps) {
   const units = useMemo(() => unitsQuery.data?.items ?? [], [unitsQuery.data]);
   const selectedUnitId = units.some((unit) => unit.id === unitId) ? unitId : "";
 
-  function onSubmit(formData: FormData) {
+  function resetCreateFields() {
+    setTitle("");
+    setBody("");
+    setCategory("GENERAL");
+    setAudienceType("SOCIETY");
+    setBuildingId("");
+    setUnitId("");
+    setBuildingSearch("");
+    setUnitSearch("");
+    setFieldErrors({});
+  }
+
+  function onSubmit(formData: FormData, form: HTMLFormElement) {
     const parsed = noticeFormSchema.safeParse({
       title: formData.get("title"),
       body: formData.get("body"),
@@ -150,6 +186,10 @@ export function NoticeForm({ societyId, notice }: NoticeFormProps) {
                 : {}),
             });
 
+        if (!notice) {
+          resetCreateFields();
+          form.reset();
+        }
         setStatus("success");
         setMessage(notice ? "Draft updated." : "Draft created.");
         router.push(`/societies/${societyId}/notices/${saved.id}`);
@@ -165,13 +205,19 @@ export function NoticeForm({ societyId, notice }: NoticeFormProps) {
     });
   }
 
+  const submitBlocked =
+    pending ||
+    (needsBuilding && (buildingsQuery.isLoading || buildingsQuery.isError)) ||
+    (needsUnit && (unitsQuery.isLoading || unitsQuery.isError));
+
   return (
     <form
-      noValidate onSubmit={preservedSubmit(onSubmit)}
-      className="space-y-4 rounded-lg border border-border bg-card px-5 py-5"
+      noValidate
+      onSubmit={preservedSubmit(onSubmit)}
+      className="surface-card space-y-4 px-4 py-4 sm:px-5 sm:py-5"
     >
       <div>
-        <h2 className="text-xl font-semibold tracking-tight text-foreground">
+        <h2 className="text-lg font-semibold tracking-tight text-foreground sm:text-xl">
           {notice ? "Edit draft" : "Create notice"}
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -183,7 +229,8 @@ export function NoticeForm({ societyId, notice }: NoticeFormProps) {
         id="notice-title"
         name="title"
         label="Title"
-        defaultValue={notice?.title ?? ""}
+        value={title}
+        onChange={(event) => setTitle(event.target.value)}
         error={fieldErrors.title}
       />
 
@@ -198,7 +245,8 @@ export function NoticeForm({ societyId, notice }: NoticeFormProps) {
           id="notice-body"
           name="body"
           rows={8}
-          defaultValue={notice?.body ?? ""}
+          value={body}
+          onChange={(event) => setBody(event.target.value)}
           aria-invalid={Boolean(fieldErrors.body?.length)}
           className={textareaClassName}
         />
@@ -218,16 +266,25 @@ export function NoticeForm({ societyId, notice }: NoticeFormProps) {
           <select
             id="notice-category"
             name="category"
-            defaultValue={notice?.category ?? "GENERAL"}
+            value={category}
+            onChange={(event) =>
+              setCategory(event.target.value as NoticeCategory)
+            }
             className={controlClassName}
           >
-            {(["GENERAL", "MAINTENANCE", "EVENT", "EMERGENCY", "IMPORTANT"] as const).map(
-              (value) => (
-                <option key={value} value={value}>
-                  {t(`status.${value}`)}
-                </option>
-              ),
-            )}
+            {(
+              [
+                "GENERAL",
+                "MAINTENANCE",
+                "EVENT",
+                "EMERGENCY",
+                "IMPORTANT",
+              ] as const
+            ).map((value) => (
+              <option key={value} value={value}>
+                {t(`status.${value}`)}
+              </option>
+            ))}
           </select>
         </div>
 
@@ -254,7 +311,7 @@ export function NoticeForm({ societyId, notice }: NoticeFormProps) {
         </div>
       </div>
 
-      {audienceType === "BUILDING" || audienceType === "UNIT" ? (
+      {needsBuilding ? (
         <div className="space-y-1.5">
           <label
             htmlFor="notice-building"
@@ -300,9 +357,11 @@ export function NoticeForm({ societyId, notice }: NoticeFormProps) {
             </p>
           ) : null}
         </div>
-      ) : null}
+      ) : (
+        <input type="hidden" name="targetBuildingId" value="" />
+      )}
 
-      {audienceType === "UNIT" ? (
+      {needsUnit ? (
         <div className="space-y-1.5">
           <label
             htmlFor="notice-unit"
@@ -345,19 +404,12 @@ export function NoticeForm({ societyId, notice }: NoticeFormProps) {
             </p>
           ) : null}
         </div>
-      ) : null}
+      ) : (
+        <input type="hidden" name="targetUnitId" value="" />
+      )}
 
       <AuthStatus status={status} message={message} />
-      <Button
-        type="submit"
-        disabled={
-          pending ||
-          buildingsQuery.isLoading ||
-          buildingsQuery.isError ||
-          (audienceType === "UNIT" &&
-            (unitsQuery.isLoading || unitsQuery.isError))
-        }
-      >
+      <Button type="submit" disabled={submitBlocked}>
         {pending ? "Saving…" : notice ? "Update draft" : "Save draft"}
       </Button>
     </form>

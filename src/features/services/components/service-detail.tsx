@@ -6,6 +6,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { secondaryActionClassName } from "@/components/ui/control";
 import { AuthStatus } from "@/features/auth/components/auth-status";
 import { getBrowserAccessToken } from "@/features/auth/browser-session";
 import { useI18n } from "@/i18n/provider";
@@ -86,7 +87,7 @@ export function ServiceDetailView({
     : null;
 
   return (
-    <div className="space-y-6">
+    <div className="module-stack">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-xl font-semibold tracking-tight text-foreground">
@@ -98,10 +99,10 @@ export function ServiceDetailView({
           </p>
         </div>
         {canManage ? (
-          <div className="flex flex-wrap gap-2">
+          <div className="detail-toolbar">
             <Link
               href={`/societies/${societyId}/services/${serviceId}/edit`}
-              className="rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium text-foreground hover:bg-muted/60"
+              className={secondaryActionClassName}
             >
               Edit
             </Link>
@@ -153,7 +154,7 @@ export function ServiceDetailView({
 
       <AuthStatus status={status} message={message} />
 
-      <article className="space-y-3 rounded-lg border border-border bg-card p-4 text-sm text-foreground">
+      <article className="surface-card space-y-3 p-4 text-sm text-foreground">
         {provider.description ? (
           <p className="whitespace-pre-wrap">{provider.description}</p>
         ) : null}

@@ -2,9 +2,9 @@ import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
 import { Geist, Geist_Mono, Noto_Sans_Devanagari } from "next/font/google";
 import { AppProviders } from "@/components/providers";
+import { APPEARANCE_THEME_BOOT_SCRIPT } from "@/components/theme/appearance-theme";
 import { PlatformThemeSync } from "@/components/theme/platform-theme-sync";
 import { ThemeSync } from "@/components/theme/theme-sync";
-import { CookieConsent } from "@/features/marketing/cookie-consent";
 import { getSiteUrl } from "@/features/marketing/public-metadata";
 import { PLATFORM_THEME_BOOT_SCRIPT } from "@/features/themes/boot-script";
 import {
@@ -104,7 +104,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col bg-background text-foreground">
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem("hb-theme");var d=t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);if(d)document.documentElement.classList.add("dark")}catch(e){}})();${PLATFORM_THEME_BOOT_SCRIPT}`,
+            __html: `${APPEARANCE_THEME_BOOT_SCRIPT}${PLATFORM_THEME_BOOT_SCRIPT}`,
           }}
         />
         <a
@@ -115,10 +115,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <ThemeSync />
         <PlatformThemeSync theme={activeTheme} />
-        <AppProviders initialLocale={locale}>
-          {children}
-          <CookieConsent />
-        </AppProviders>
+        <AppProviders initialLocale={locale}>{children}</AppProviders>
       </body>
     </html>
   );

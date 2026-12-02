@@ -39,7 +39,7 @@ export default async function OnboardingPendingPage() {
           invite the account you used to sign in.
         </p>
       ) : (
-        <ul className="space-y-3">
+        <ul className="module-list">
           {waiting.map((membership) => {
             const societyName = membership.society?.name ?? "A society";
             const message =
@@ -51,7 +51,7 @@ export default async function OnboardingPendingPage() {
             return (
               <li
                 key={membership.id}
-                className="space-y-2 rounded-lg border border-border bg-card px-4 py-4"
+                className="list-row space-y-2 px-3.5 py-3 sm:px-4"
               >
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="text-sm font-medium text-foreground">

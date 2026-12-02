@@ -1,7 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { PageHeader } from "@/components/layout/page-header";
+import { EmptyState } from "@/components/layout/status-views";
 import { buttonVariants } from "@/components/ui/button";
+import { PersonAvatar } from "@/components/ui/entity-identity";
 import { formatDate } from "@/lib/format-date";
 import { formatIndianPhone } from "@/lib/indian-phone";
 import { StatusBadge } from "@/components/ui/badge";
@@ -15,48 +18,55 @@ type ProfileViewProps = {
 export function ProfileView({ profile }: ProfileViewProps) {
   const { t } = useI18n();
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold text-foreground">{t("work.profileTitle")}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">{t("work.profileHelp")}</p>
-        </div>
-        <Link href="/profile/edit" className={buttonVariants()}>
-          {t("work.editProfile")}
-        </Link>
-      </div>
+    <div className="module-stack">
+      <PageHeader
+        title={t("work.profileTitle")}
+        description={t("work.profileHelp")}
+        actions={
+          <Link href="/profile/edit" className={buttonVariants()}>
+            {t("work.editProfile")}
+          </Link>
+        }
+      />
 
-      <dl className="space-y-3 rounded-lg border border-border bg-card px-4 py-4 text-sm">
-        <div>
-          <dt className="text-muted-foreground">{t("profile.displayName")}</dt>
-          <dd className="mt-0.5 font-medium text-foreground">
-            {profile.displayName}
-          </dd>
+      <div className="surface-card space-y-4 px-4 py-4 sm:px-5 sm:py-5">
+        <div className="flex items-start gap-3">
+          <PersonAvatar
+            name={profile.displayName}
+            email={profile.email}
+            size="md"
+          />
+          <dl className="min-w-0 flex-1 space-y-3 text-sm">
+            <div>
+              <dt className="text-muted-foreground">{t("profile.displayName")}</dt>
+              <dd className="mt-0.5 font-medium text-foreground">
+                {profile.displayName}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">Email</dt>
+              <dd className="mt-0.5 text-foreground">{profile.email ?? "—"}</dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">Phone</dt>
+              <dd className="mt-0.5 text-foreground">{formatIndianPhone(profile.phone)}</dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">{t("work.memberSince")}</dt>
+              <dd className="mt-0.5 text-foreground">
+                {formatDate(profile.createdAt)}
+              </dd>
+            </div>
+          </dl>
         </div>
-        <div>
-          <dt className="text-muted-foreground">Email</dt>
-          <dd className="mt-0.5 text-foreground">{profile.email ?? "—"}</dd>
-        </div>
-        <div>
-          <dt className="text-muted-foreground">Phone</dt>
-          <dd className="mt-0.5 text-foreground">{formatIndianPhone(profile.phone)}</dd>
-        </div>
-        <div>
-          <dt className="text-muted-foreground">{t("work.memberSince")}</dt>
-          <dd className="mt-0.5 text-foreground">
-            {formatDate(profile.createdAt)}
-          </dd>
-        </div>
-      </dl>
+      </div>
 
       <section className="space-y-3">
         <h2 className="text-sm font-semibold text-foreground">{t("work.societies")}</h2>
         {profile.memberships.length === 0 ? (
-          <p className="rounded-lg border border-dashed border-input bg-card px-4 py-6 text-sm text-muted-foreground">
-            You are not a member of any society yet. An administrator must invite this account before you can open a society.
-          </p>
+          <EmptyState title="You are not a member of any society yet. An administrator must invite this account before you can open a society." />
         ) : (
-          <ul className="space-y-2">
+          <ul className="module-list">
             {profile.memberships.map((membership) => {
               const active = membership.status === "ACTIVE";
               const body = (
@@ -85,14 +95,12 @@ export function ProfileView({ profile }: ProfileViewProps) {
                   {active ? (
                     <Link
                       href={`/societies/${membership.societyId}`}
-                      className="block rounded-lg border border-border bg-card px-4 py-3 hover:bg-muted/60"
+                      className="list-row block px-3.5 py-3 transition-colors hover:bg-muted/50 sm:px-4"
                     >
                       {body}
                     </Link>
                   ) : (
-                    <div className="rounded-lg border border-border bg-card px-4 py-3">
-                      {body}
-                    </div>
+                    <div className="list-row px-3.5 py-3 sm:px-4">{body}</div>
                   )}
                 </li>
               );

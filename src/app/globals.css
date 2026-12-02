@@ -219,6 +219,27 @@
   }
   html {
     @apply scroll-smooth font-sans;
+    /*
+     * Bottom overlays (cookie / PWA) sit above society tabs when present.
+     * --hb-bottom-chrome: offset from the viewport bottom for the banner stack.
+     * --hb-bottom-banner-pad: padding under the stack (safe-area when no tabs).
+     */
+    --hb-bottom-tabs: 0px;
+    --hb-bottom-chrome: 0px;
+    --hb-bottom-banner-pad: max(0.75rem, env(safe-area-inset-bottom, 0px));
+  }
+  html.hb-society-tabs {
+    --hb-bottom-tabs: 3.5rem;
+    --hb-bottom-chrome: calc(var(--hb-bottom-tabs) + env(safe-area-inset-bottom, 0px));
+    /* Tabs already clear the home indicator; banners only need a small gap. */
+    --hb-bottom-banner-pad: 0.75rem;
+  }
+  @media (min-width: 768px) {
+    html.hb-society-tabs {
+      --hb-bottom-tabs: 0px;
+      --hb-bottom-chrome: 0px;
+      --hb-bottom-banner-pad: max(0.75rem, env(safe-area-inset-bottom, 0px));
+    }
   }
   body {
     @apply bg-background text-foreground;
@@ -279,6 +300,34 @@
     border-color: color-mix(in srgb, var(--theme-accent-strong) 45%, var(--theme-border));
   }
 
+  /**
+   * Shared fixed stack for cookie + PWA bottom banners.
+   * Anchored above society tabs via --hb-bottom-chrome. Empty host collapses.
+   */
+  .hb-bottom-banner-host {
+    position: fixed;
+    inset-inline: 0;
+    bottom: var(--hb-bottom-chrome);
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-inline: 0.75rem;
+    padding-bottom: var(--hb-bottom-banner-pad);
+    pointer-events: none;
+  }
+  .hb-bottom-banner-host:empty {
+    display: none;
+  }
+  @media (min-width: 640px) {
+    .hb-bottom-banner-host {
+      padding-inline: 1rem;
+    }
+  }
+  .hb-bottom-banner-host > * {
+    pointer-events: auto;
+  }
+
   .surface-card {
     background: var(--theme-surface);
     color: var(--theme-text);
@@ -321,6 +370,70 @@
     padding-inline: 0.5rem;
     font-size: 0.75rem;
     font-weight: 650;
+  }
+
+  /* Shared list/card row used by module lists on phone and desktop. */
+  .list-row {
+    background: var(--theme-surface);
+    color: var(--theme-text);
+    border: 1px solid var(--theme-border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--theme-shadow);
+  }
+
+  .module-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 640px) {
+    .module-stack {
+      gap: 1rem;
+    }
+  }
+
+  .module-list {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .module-list {
+      gap: 0.75rem;
+    }
+  }
+
+  .metric-tile {
+    background: var(--theme-surface);
+    color: var(--theme-text);
+    border: 1px solid var(--theme-border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--theme-shadow);
+    padding: 0.75rem 1rem;
+  }
+
+  .detail-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  @media (max-width: 767px) {
+    .detail-toolbar > * {
+      flex: 1 1 calc(50% - 0.25rem);
+      justify-content: center;
+    }
+  }
+
+  .icon-well {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: var(--theme-sage);
+    color: var(--theme-primary);
+    border: 1px solid color-mix(in srgb, var(--theme-primary) 18%, var(--theme-border));
   }
 }
 

@@ -45,7 +45,7 @@ export function ConfirmDialog({
     <dialog
       ref={ref}
       aria-labelledby={titleId}
-      className="w-full max-w-md rounded-2xl border border-border bg-card text-foreground shadow-2xl"
+      className="w-[calc(100%-1.5rem)] max-w-md rounded-2xl border border-border bg-card text-foreground shadow-2xl sm:w-full"
       onClick={(event) => {
         if (event.target === event.currentTarget && !pending) onCancel();
       }}
@@ -71,7 +71,7 @@ export function ConfirmDialog({
             {error}
           </p>
         ) : null}
-        <div className="flex justify-end gap-2">
+        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button type="button" variant="outline" disabled={pending} onClick={onCancel}>
             {t("common.cancel")}
           </Button>

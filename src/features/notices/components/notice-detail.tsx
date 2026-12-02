@@ -7,6 +7,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { secondaryActionClassName } from "@/components/ui/control";
 import { formatStatus } from "@/components/ui/status-tone";
 import { AuthStatus } from "@/features/auth/components/auth-status";
 import { getBrowserAccessToken } from "@/features/auth/browser-session";
@@ -125,8 +126,8 @@ export function NoticeDetailView({
   }
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-4 rounded-lg border border-border bg-card px-6 py-6">
+    <div className="module-stack">
+      <div className="surface-card space-y-4 px-6 py-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
@@ -144,7 +145,7 @@ export function NoticeDetailView({
           {canManage && notice.status === "DRAFT" ? (
             <Link
               href={`/societies/${societyId}/notices/${notice.id}/edit`}
-              className="inline-flex h-8 items-center rounded-lg border border-border bg-card px-3 text-sm font-medium text-foreground hover:bg-muted/60"
+              className={secondaryActionClassName}
             >
               Edit draft
             </Link>
@@ -177,7 +178,7 @@ export function NoticeDetailView({
 
       <div className="space-y-3">
         <AuthStatus status={status} message={message} />
-        <div className="flex flex-wrap gap-2">
+        <div className="detail-toolbar">
           {canManage && notice.status === "DRAFT" ? (
             <Button
               type="button"
@@ -245,7 +246,7 @@ export function NoticeDetailView({
       </div>
 
       {canManage ? (
-        <div className="rounded-lg border border-border bg-card px-6 py-6">
+        <div className="surface-card px-6 py-6">
           <h2 className="text-base font-semibold text-foreground">
             Readership
           </h2>

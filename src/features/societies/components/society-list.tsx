@@ -59,20 +59,20 @@ export function SocietyList({ isPlatformOwner }: { isPlatformOwner: boolean }) {
       <p className="text-sm text-muted-foreground">
         {data.total} · {data.activeCount} active · {data.archivedCount} archived
       </p>
-      <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+      <ul className="module-list">
         {data.items.map((society) => (
           <li key={society.id}>
             <Link
               href={`/societies/${society.id}`}
-              className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 hover:bg-muted/50"
+              className="list-row group flex min-h-14 items-start justify-between gap-3 px-3.5 py-3 transition-colors hover:bg-muted/50 sm:px-4"
             >
-              <div className="min-w-0">
-                <h2 className="truncate text-sm font-semibold text-foreground">{society.name}</h2>
-                <p className="mt-0.5 text-sm text-muted-foreground">
+              <div className="min-w-0 flex-1 space-y-1">
+                <h2 className="truncate text-base font-semibold tracking-tight text-foreground">{society.name}</h2>
+                <p className="text-sm text-muted-foreground">
                   {[society.city, society.state].filter(Boolean).join(", ") || "Location not set"}
                 </p>
               </div>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-1.5">
                 {society.membershipRole ? <StatusBadge value={society.membershipRole} /> : null}
                 <StatusBadge value={society.status} />
               </div>

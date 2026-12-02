@@ -9,9 +9,9 @@ type MetricProps = {
 
 export function Metric({ label, value, hint }: MetricProps) {
   return (
-    <div className="surface-card px-4 py-3">
+    <div className="metric-tile">
       <p className="text-xs font-medium text-muted-foreground">{label}</p>
-      <p className="mt-1 text-2xl font-semibold tracking-tight text-foreground tabular-nums">
+      <p className="mt-1 text-xl font-semibold tracking-tight text-foreground tabular-nums sm:text-2xl">
         {value}
       </p>
       {hint ? <p className="mt-1 text-xs text-muted-foreground">{hint}</p> : null}
@@ -28,7 +28,7 @@ export function LinkMetric({ label, value, hint, href, emphasize }: LinkMetricPr
   return (
     <Link
       href={href}
-      className="surface-card block px-4 py-3 transition-colors hover:bg-muted/50"
+      className="metric-tile block transition-colors hover:bg-muted/50"
       style={
         emphasize
           ? { background: "var(--theme-attention-soft)" }
@@ -37,7 +37,7 @@ export function LinkMetric({ label, value, hint, href, emphasize }: LinkMetricPr
     >
       <p className="text-xs font-medium text-muted-foreground">{label}</p>
       <p
-        className={`mt-1 text-2xl font-semibold tracking-tight tabular-nums ${
+        className={`mt-1 text-xl font-semibold tracking-tight tabular-nums sm:text-2xl ${
           emphasize ? "text-[var(--theme-attention)]" : "text-foreground"
         }`}
       >
@@ -80,7 +80,7 @@ export function RecordLink({
   return (
     <Link
       href={href}
-      className="surface-card block px-4 py-3 text-sm text-foreground transition-colors hover:bg-muted/50"
+      className="list-row block px-3.5 py-3 text-sm text-foreground transition-colors hover:bg-muted/50 sm:px-4"
     >
       {children}
     </Link>

@@ -20,7 +20,7 @@ export function ActivityList({
   }
 
   return (
-    <ul className="space-y-2">
+    <ul className="module-list">
       {items.map((item) => {
         const href = activityHref(societyId, item);
         const content = (
@@ -36,12 +36,12 @@ export function ActivityList({
             {href ? (
               <Link
                 href={href}
-                className="block rounded-lg border border-border bg-card px-3 py-2 hover:bg-muted/60"
+                className="list-row block px-3.5 py-2.5 transition-colors hover:bg-muted/50 sm:px-4"
               >
                 {content}
               </Link>
             ) : (
-              <div className="rounded-lg border border-border bg-card px-3 py-2">{content}</div>
+              <div className="list-row px-3.5 py-2.5 sm:px-4">{content}</div>
             )}
           </li>
         );

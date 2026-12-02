@@ -3,7 +3,8 @@
 import { useSubmitGuard } from "@/lib/use-submit-guard";
 import { useRouter } from "next/navigation";
 import { preservedSubmit } from "@/lib/form-submit";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { controlClassName, textareaClassName } from "@/components/ui/control";
 import { AuthStatus } from "@/features/auth/components/auth-status";
@@ -25,8 +26,43 @@ export function ServiceForm({ societyId, service }: ServiceFormProps) {
   const [status, setStatus] = useState<"idle" | "error" | "success">("idle");
   const [message, setMessage] = useState<string | undefined>();
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
+  const [name, setName] = useState(service?.name ?? "");
+  const [category, setCategory] = useState(service?.category ?? "OTHER");
+  const [description, setDescription] = useState(service?.description ?? "");
+  const [contactPerson, setContactPerson] = useState(
+    service?.contactPerson ?? "",
+  );
+  const [phone, setPhone] = useState(service?.phone ?? "");
+  const [whatsappNumber, setWhatsappNumber] = useState(
+    service?.whatsappNumber ?? "",
+  );
+  const [address, setAddress] = useState(service?.address ?? "");
 
-  function onSubmit(formData: FormData) {
+  useEffect(() => {
+    setName(service?.name ?? "");
+    setCategory(service?.category ?? "OTHER");
+    setDescription(service?.description ?? "");
+    setContactPerson(service?.contactPerson ?? "");
+    setPhone(service?.phone ?? "");
+    setWhatsappNumber(service?.whatsappNumber ?? "");
+    setAddress(service?.address ?? "");
+    setFieldErrors({});
+    setStatus("idle");
+    setMessage(undefined);
+  }, [service?.id]);
+
+  function resetCreateFields() {
+    setName("");
+    setCategory("OTHER");
+    setDescription("");
+    setContactPerson("");
+    setPhone("");
+    setWhatsappNumber("");
+    setAddress("");
+    setFieldErrors({});
+  }
+
+  function onSubmit(formData: FormData, form: HTMLFormElement) {
     const parsed = serviceFormSchema.safeParse({
       name: formData.get("name"),
       category: formData.get("category"),
@@ -79,9 +115,14 @@ export function ServiceForm({ societyId, service }: ServiceFormProps) {
               whatsappNumber: filled(parsed.data.whatsappNumber),
               address: filled(parsed.data.address),
             });
+        if (!service) {
+          resetCreateFields();
+          form.reset();
+        }
         setStatus("success");
         setMessage(service ? "Provider updated." : "Provider created.");
         router.push(`/societies/${societyId}/services/${saved.id}`);
+        router.refresh();
       } catch (error) {
         setStatus("error");
         setMessage(
@@ -94,26 +135,23 @@ export function ServiceForm({ societyId, service }: ServiceFormProps) {
   }
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h2 className="text-xl font-semibold tracking-tight text-foreground">
-          {service ? "Edit provider" : "Add provider"}
-        </h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Maintain a society-specific directory entry for residents to call or
-          message.
-        </p>
-      </div>
+    <div className="space-y-4 sm:space-y-5">
+      <PageHeader
+        title={service ? "Edit provider" : "Add provider"}
+        description="Maintain a society-specific directory entry for residents to call or message."
+      />
       <AuthStatus status={status} message={message} />
       <form
-        noValidate onSubmit={preservedSubmit(onSubmit)}
-        className="space-y-4 rounded-lg border border-border bg-card p-4"
+        noValidate
+        onSubmit={preservedSubmit(onSubmit)}
+        className="surface-card space-y-4 px-4 py-4 sm:px-5 sm:py-5"
       >
         <Field
           id="name"
           name="name"
           label="Provider name"
-          defaultValue={service?.name}
+          value={name}
+          onChange={(event) => setName(event.target.value)}
           error={fieldErrors.name}
         />
         <div className="space-y-1.5">
@@ -126,7 +164,10 @@ export function ServiceForm({ societyId, service }: ServiceFormProps) {
           <select
             id="category"
             name="category"
-            defaultValue={service?.category ?? "OTHER"}
+            value={category}
+            onChange={(event) =>
+              setCategory(event.target.value as ServiceProvider["category"])
+            }
             className={controlClassName}
           >
             {SERVICE_CATEGORIES.map((value) => (
@@ -147,7 +188,8 @@ export function ServiceForm({ societyId, service }: ServiceFormProps) {
             id="description"
             name="description"
             rows={4}
-            defaultValue={service?.description ?? ""}
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
             className={textareaClassName}
           />
         </div>
@@ -155,7 +197,8 @@ export function ServiceForm({ societyId, service }: ServiceFormProps) {
           id="contactPerson"
           name="contactPerson"
           label="Contact person"
-          defaultValue={service?.contactPerson ?? ""}
+          value={contactPerson}
+          onChange={(event) => setContactPerson(event.target.value)}
           error={fieldErrors.contactPerson}
         />
         <div className="grid gap-4 sm:grid-cols-2">
@@ -163,14 +206,16 @@ export function ServiceForm({ societyId, service }: ServiceFormProps) {
             id="phone"
             name="phone"
             label="Phone"
-            defaultValue={service?.phone}
+            value={phone}
+            onChange={(event) => setPhone(event.target.value)}
             error={fieldErrors.phone}
           />
           <Field
             id="whatsappNumber"
             name="whatsappNumber"
             label="WhatsApp number"
-            defaultValue={service?.whatsappNumber ?? ""}
+            value={whatsappNumber}
+            onChange={(event) => setWhatsappNumber(event.target.value)}
             error={fieldErrors.whatsappNumber}
           />
         </div>
@@ -178,7 +223,8 @@ export function ServiceForm({ societyId, service }: ServiceFormProps) {
           id="address"
           name="address"
           label="Address"
-          defaultValue={service?.address ?? ""}
+          value={address}
+          onChange={(event) => setAddress(event.target.value)}
           error={fieldErrors.address}
         />
         <Button type="submit" disabled={pending}>

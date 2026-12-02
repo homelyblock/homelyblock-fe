@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { Search } from "lucide-react";
 import { controlClassName } from "@/components/ui/control";
 import { Spinner } from "@/components/ui/spinner";
 import { useI18n } from "@/i18n/provider";
@@ -37,24 +38,30 @@ export function UserSearchSelector({
 }: UserSearchSelectorProps) {
   const { t } = useI18n();
   const [query, setQuery] = useState("");
-  const [debounced, setDebounced] = useState("");
+  const [submitted, setSubmitted] = useState("");
 
-  useEffect(() => {
-    const timer = window.setTimeout(() => setDebounced(query.trim()), 300);
-    return () => window.clearTimeout(timer);
-  }, [query]);
-
+  const canSubmit = query.trim().length >= 2;
   const search = useQuery({
-    queryKey: ["user-search", societyId ?? "platform", debounced],
-    enabled: canSearch && debounced.length >= 2 && !selected,
+    queryKey: ["user-search", societyId ?? "platform", submitted],
+    enabled: canSearch && submitted.length >= 2 && !selected,
     queryFn: async () => {
       const token = await getBrowserAccessToken();
       if (!token) {
         throw new ApiError("Sign in required", 401, "UNAUTHORIZED");
       }
-      return searchUsers(token, debounced, 10, societyId);
+      return searchUsers(token, submitted, 10, societyId);
     },
   });
+
+  function runSearch() {
+    const next = query.trim();
+    if (next.length < 2 || search.isFetching || selected) return;
+    if (next === submitted) {
+      void search.refetch();
+      return;
+    }
+    setSubmitted(next);
+  }
 
   if (!canSearch) {
     return null;
@@ -70,7 +77,7 @@ export function UserSearchSelector({
       </label>
 
       {selected ? (
-        <div className="flex items-start justify-between gap-3 rounded-lg border border-input bg-muted/50 px-3 py-2">
+        <div className="list-row flex items-start justify-between gap-3 border-none px-3.5 py-2.5 sm:px-4">
           <div>
             <p className="text-sm font-medium text-foreground">
               {selected.displayName}
@@ -81,10 +88,11 @@ export function UserSearchSelector({
           </div>
           <button
             type="button"
-            className="text-sm font-medium text-foreground underline-offset-4 hover:underline"
+            className="inline-flex min-h-11 items-center text-sm font-medium text-foreground underline-offset-4 hover:underline md:min-h-0"
             onClick={() => {
               onSelect(null);
               setQuery("");
+              setSubmitted("");
             }}
           >
             {t("search.change")}
@@ -92,20 +100,41 @@ export function UserSearchSelector({
         </div>
       ) : (
         <>
-          <input
-            id={inputId}
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder={
-              societyId
-                ? "Name in this society, or a full email address"
-                : "Search by name or email"
-            }
-            aria-invalid={Boolean(error?.length)}
-            className={controlClassName}
-          />
-          {debounced.length > 0 && debounced.length < 2 ? (
+          <div className="flex gap-2">
+            <input
+              id={inputId}
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  runSearch();
+                }
+              }}
+              placeholder={
+                societyId
+                  ? "Name in this society, or a full email address"
+                  : "Search by name or email"
+              }
+              aria-invalid={Boolean(error?.length)}
+              className={`${controlClassName} min-w-0 flex-1`}
+            />
+            <button
+              type="button"
+              onClick={runSearch}
+              disabled={!canSubmit || search.isFetching}
+              aria-label={t("search.action")}
+              title={t("search.action")}
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-input bg-[var(--theme-input-background)] text-foreground shadow-sm hover:border-ring/40 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <Search aria-hidden className="size-4" strokeWidth={2} />
+            </button>
+          </div>
+          {query.trim().length > 0 && query.trim().length < 2 ? (
             <p className="text-xs text-muted-foreground">{t("search.minChars")}</p>
+          ) : null}
+          {query.trim().length >= 2 && !submitted ? (
+            <p className="text-xs text-muted-foreground">{t("search.hint")}</p>
           ) : null}
           {search.isFetching ? (
             <Spinner label={t("search.searching")} />
@@ -120,19 +149,19 @@ export function UserSearchSelector({
           {search.isSuccess && search.data.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               {societyId
-                ? debounced.includes("@")
+                ? submitted.includes("@")
                   ? "No account with that email is available to invite. Search does not create an account or a membership."
                   : "No matching member in this society."
                 : "No matching users found."}
             </p>
           ) : null}
           {search.isSuccess && search.data.length > 0 ? (
-            <ul className="overflow-hidden rounded-lg border border-border bg-card">
+            <ul className="module-list">
               {search.data.map((user) => (
-                <li key={user.id} className="border-b border-border last:border-b-0">
+                <li key={user.id}>
                   <button
                     type="button"
-                    className="flex w-full flex-col items-start px-3 py-2 text-left hover:bg-muted/60"
+                    className="list-row flex min-h-11 w-full flex-col items-start px-3.5 py-2.5 text-left transition-colors hover:bg-muted/50 sm:px-4"
                     onClick={() => onSelect(user)}
                   >
                     <span className="text-sm font-medium text-foreground">

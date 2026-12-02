@@ -3,6 +3,7 @@
 import { useSubmitGuard } from "@/lib/use-submit-guard";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/provider";
 import { controlClassName, textareaClassName } from "@/components/ui/control";
@@ -25,20 +26,24 @@ export function ComplaintForm({ societyId }: ComplaintFormProps) {
   const [status, setStatus] = useState<"idle" | "error" | "success">("idle");
   const [message, setMessage] = useState<string | undefined>();
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [category, setCategory] = useState<ComplaintCategory>("GENERAL");
+  const [priority, setPriority] = useState<ComplaintPriority>("MEDIUM");
 
   function onSubmit(formData: FormData, form: HTMLFormElement) {
-    const title = String(formData.get("title") ?? "").trim();
-    const description = String(formData.get("description") ?? "").trim();
-    const category = String(formData.get("category") ?? "") as ComplaintCategory;
-    const priority = String(
+    const nextTitle = String(formData.get("title") ?? "").trim();
+    const nextDescription = String(formData.get("description") ?? "").trim();
+    const nextCategory = String(formData.get("category") ?? "") as ComplaintCategory;
+    const nextPriority = String(
       formData.get("priority") ?? "MEDIUM",
     ) as ComplaintPriority;
 
     const next: Record<string, string[]> = {};
-    if (title.length < 3) next.title = ["Title must be at least 3 characters."];
-    if (description.length < 5)
+    if (nextTitle.length < 3) next.title = ["Title must be at least 3 characters."];
+    if (nextDescription.length < 5)
       next.description = ["Description must be at least 5 characters."];
-    if (!category) next.category = ["Category is required."];
+    if (!nextCategory) next.category = ["Category is required."];
     if (Object.keys(next).length > 0) {
       setFieldErrors(next);
       setStatus("error");
@@ -55,14 +60,20 @@ export function ComplaintForm({ societyId }: ComplaintFormProps) {
         const token = await getBrowserAccessToken();
         if (!token) throw new ApiError("Sign in required", 401, "UNAUTHORIZED");
         const created = await createComplaint(token, societyId, {
-          title,
-          description,
-          category,
-          priority,
+          title: nextTitle,
+          description: nextDescription,
+          category: nextCategory,
+          priority: nextPriority,
         });
+        setTitle("");
+        setDescription("");
+        setCategory("GENERAL");
+        setPriority("MEDIUM");
+        form.reset();
         setStatus("success");
         setMessage(t("complaints.submitted"));
         router.push(`/societies/${societyId}/complaints/${created.id}`);
+        router.refresh();
       } catch (error) {
         setStatus("error");
         setMessage(
@@ -77,18 +88,22 @@ export function ComplaintForm({ societyId }: ComplaintFormProps) {
   }
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h2 className="text-xl font-semibold tracking-tight text-foreground">
-          {t("complaints.title")}
-        </h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {t("complaints.help")}
-        </p>
-      </div>
+    <div className="space-y-4 sm:space-y-5">
+      <PageHeader title={t("complaints.title")} description={t("complaints.help")} />
       <AuthStatus status={status} message={message} />
-      <form noValidate onSubmit={preservedSubmit(onSubmit)} className="space-y-4 rounded-lg border border-border bg-card p-4">
-        <Field id="title" name="title" label={t("complaints.fieldTitle")} error={fieldErrors.title} />
+      <form
+        noValidate
+        onSubmit={preservedSubmit(onSubmit)}
+        className="surface-card space-y-4 px-4 py-4 sm:px-5 sm:py-5"
+      >
+        <Field
+          id="title"
+          name="title"
+          label={t("complaints.fieldTitle")}
+          value={title}
+          onChange={(event) => setTitle(event.target.value)}
+          error={fieldErrors.title}
+        />
         <div className="space-y-1.5">
           <label
             htmlFor="description"
@@ -100,6 +115,8 @@ export function ComplaintForm({ societyId }: ComplaintFormProps) {
             id="description"
             name="description"
             rows={5}
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
             className={textareaClassName}
             aria-invalid={Boolean(fieldErrors.description?.length)}
           />
@@ -119,7 +136,10 @@ export function ComplaintForm({ societyId }: ComplaintFormProps) {
               id="category"
               name="category"
               className={controlClassName}
-              defaultValue="GENERAL"
+              value={category}
+              onChange={(event) =>
+                setCategory(event.target.value as ComplaintCategory)
+              }
             >
               <option value="PLUMBING">{t("status.PLUMBING")}</option>
               <option value="ELECTRICAL">{t("status.ELECTRICAL")}</option>
@@ -142,7 +162,10 @@ export function ComplaintForm({ societyId }: ComplaintFormProps) {
               id="priority"
               name="priority"
               className={controlClassName}
-              defaultValue="MEDIUM"
+              value={priority}
+              onChange={(event) =>
+                setPriority(event.target.value as ComplaintPriority)
+              }
             >
               <option value="LOW">{t("status.LOW")}</option>
               <option value="MEDIUM">{t("status.MEDIUM")}</option>

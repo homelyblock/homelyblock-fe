@@ -1,11 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { ActionMenu, type ActionMenuItem } from "@/components/ui/action-menu";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { EmptyState, LoadingSkeleton } from "@/components/layout/status-views";
 import { ApiError } from "@/services/api-client";
@@ -86,91 +85,88 @@ export function ThemeList() {
     <div className="space-y-4">
       {banner ? <Alert tone="success">{banner}</Alert> : null}
       {actionError ? <Alert>{actionError}</Alert> : null}
-      <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
-        {data.items.map((theme) => (
-          <li key={theme.id} className="space-y-3 px-4 py-4">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="min-w-0 space-y-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-sm font-semibold text-foreground">
-                    {theme.name}
-                  </h2>
-                  {theme.isActive ? (
-                    <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
-                      Active
-                    </span>
+      <ul className="module-list">
+        {data.items.map((theme) => {
+          const actions: ActionMenuItem[] = [
+            {
+              key: "preview",
+              label: "Preview",
+              variant: "outline",
+              onClick: () => setPreviewTarget(theme),
+            },
+            {
+              key: "edit",
+              label: "Edit",
+              variant: "outline",
+              href: `/themes/${theme.id}/edit`,
+            },
+            {
+              key: "duplicate",
+              label: "Duplicate",
+              variant: "outline",
+              disabled: pending,
+              onClick: () => {
+                void runAction(async () => {
+                  const token = await getBrowserAccessToken();
+                  if (!token) throw new ApiError("Sign in required", 401);
+                  const copy = await duplicateTheme(token, theme.id);
+                  setBanner(`Duplicated as “${copy.name}”.`);
+                });
+              },
+            },
+            {
+              key: "apply",
+              label: theme.isActive ? "Applied" : "Apply",
+              primary: !theme.isActive,
+              disabled: pending || theme.isActive,
+              onClick: () => {
+                setActionError(null);
+                setApplyTarget(theme);
+              },
+            },
+            {
+              key: "delete",
+              label: "Delete",
+              variant: "destructive",
+              disabled: pending || theme.isActive,
+              onClick: () => {
+                setActionError(null);
+                setDeleteTarget(theme);
+              },
+            },
+          ];
+          return (
+            <li key={theme.id} className="list-row space-y-3 px-3.5 py-3 sm:px-4">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0 flex-1 space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="text-base font-semibold tracking-tight text-foreground">
+                      {theme.name}
+                    </h2>
+                    {theme.isActive ? (
+                      <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">
+                        Active
+                      </span>
+                    ) : null}
+                    {theme.isSystem ? (
+                      <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
+                        Built-in
+                      </span>
+                    ) : null}
+                  </div>
+                  {theme.description ? (
+                    <p className="text-sm text-muted-foreground">{theme.description}</p>
                   ) : null}
-                  {theme.isSystem ? (
-                    <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
-                      Built-in
-                    </span>
-                  ) : null}
+                  <p className="text-xs text-muted-foreground">
+                    Updated {formatDateTime(theme.updatedAt)}
+                  </p>
                 </div>
-                {theme.description ? (
-                  <p className="text-sm text-muted-foreground">{theme.description}</p>
-                ) : null}
-                <p className="text-xs text-muted-foreground">
-                  Updated {formatDateTime(theme.updatedAt)}
-                </p>
+                <ThemeSwatches colors={theme.colors} />
               </div>
-              <ThemeSwatches colors={theme.colors} />
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={() => setPreviewTarget(theme)}
-              >
-                Preview
-              </Button>
-              <Link href={`/themes/${theme.id}/edit`}>
-                <Button type="button" size="sm" variant="outline">
-                  Edit
-                </Button>
-              </Link>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                disabled={pending}
-                onClick={() => {
-                  void runAction(async () => {
-                    const token = await getBrowserAccessToken();
-                    if (!token) throw new ApiError("Sign in required", 401);
-                    const copy = await duplicateTheme(token, theme.id);
-                    setBanner(`Duplicated as “${copy.name}”.`);
-                  });
-                }}
-              >
-                Duplicate
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                disabled={pending || theme.isActive}
-                onClick={() => {
-                  setActionError(null);
-                  setApplyTarget(theme);
-                }}
-              >
-                {theme.isActive ? "Applied" : "Apply"}
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant="destructive"
-                disabled={pending || theme.isActive}
-                onClick={() => {
-                  setActionError(null);
-                  setDeleteTarget(theme);
-                }}
-              >
-                Delete
-              </Button>
-            </div>
-          </li>
-        ))}
+              <ActionMenu actions={actions} />
+            </li>
+          );
+        })}
       </ul>
 
       <ConfirmDialog

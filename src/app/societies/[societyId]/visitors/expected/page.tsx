@@ -36,7 +36,7 @@ export default async function ExpectedVisitorPage({ params }: PageProps) {
   return (
     <div className="space-y-6">
       <BackLink href={`/societies/${societyId}/visitors`} labelKey="nav.visitors" />
-        <ExpectedVisitorForm societyId={societyId} />
+        <ExpectedVisitorForm key={`create-${societyId}`} societyId={societyId} />
     </div>
   );
 }

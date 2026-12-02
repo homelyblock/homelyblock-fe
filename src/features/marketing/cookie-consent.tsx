@@ -47,6 +47,7 @@ export function OpenCookiePreferences({
   );
 }
 
+/** Cookie card only — positioning comes from BottomBannerHost. */
 export function CookieConsent() {
   const { t } = useI18n();
   const cookie = useSyncExternalStore(subscribe, getClientSnapshot, () => null);
@@ -69,52 +70,50 @@ export function CookieConsent() {
   }
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-50 px-3 pb-3 sm:px-4 sm:pb-4">
-      <section
-        aria-labelledby="cookie-preferences-title"
-        className="mx-auto w-full max-w-3xl rounded-2xl border border-border bg-card p-4 text-foreground shadow-sm sm:p-5"
-      >
-        <h2 id="cookie-preferences-title" className="text-base font-semibold">
-          {t("cookies.title")}
-        </h2>
-        <p className="mt-2 text-sm leading-6 text-muted-foreground">{t("cookies.body")}</p>
-        <ul className="mt-3 space-y-2 text-sm">
-          <li>
-            <strong className="font-medium">{t("cookies.essential")}</strong> {t("cookies.essentialBody")}
-          </li>
-          <li>
-            <strong className="font-medium">{t("cookies.unused")}</strong> {t("cookies.unusedBody")}
-          </li>
-        </ul>
-        {saved ? (
-          <p className="mt-3 text-sm text-muted-foreground">
-            {t("cookies.current", { choice: saved.choice.replaceAll("_", " ") })}
-          </p>
-        ) : null}
-        <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-          <button
-            type="button"
-            className="inline-flex h-11 items-center justify-center rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground"
-            onClick={() => choose("accept_all")}
-          >
-            {t("cookies.accept")}
-          </button>
-          <button
-            type="button"
-            className="inline-flex h-11 items-center justify-center rounded-xl border border-border bg-background px-4 text-sm font-medium"
-            onClick={() => choose("reject_non_essential")}
-          >
-            {t("cookies.reject")}
-          </button>
-          <button
-            type="button"
-            className="inline-flex h-11 items-center justify-center rounded-xl border border-border bg-background px-4 text-sm font-medium"
-            onClick={() => choose("custom")}
-          >
-            {t("cookies.save")}
-          </button>
-        </div>
-      </section>
-    </div>
+    <section
+      aria-labelledby="cookie-preferences-title"
+      className="mx-auto w-full max-w-3xl rounded-2xl border border-border bg-card p-4 text-foreground shadow-sm sm:p-5"
+    >
+      <h2 id="cookie-preferences-title" className="text-base font-semibold">
+        {t("cookies.title")}
+      </h2>
+      <p className="mt-2 text-sm leading-6 text-muted-foreground">{t("cookies.body")}</p>
+      <ul className="mt-3 space-y-2 text-sm">
+        <li>
+          <strong className="font-medium">{t("cookies.essential")}</strong> {t("cookies.essentialBody")}
+        </li>
+        <li>
+          <strong className="font-medium">{t("cookies.unused")}</strong> {t("cookies.unusedBody")}
+        </li>
+      </ul>
+      {saved ? (
+        <p className="mt-3 text-sm text-muted-foreground">
+          {t("cookies.current", { choice: saved.choice.replaceAll("_", " ") })}
+        </p>
+      ) : null}
+      <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+        <button
+          type="button"
+          className="inline-flex h-11 items-center justify-center rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground"
+          onClick={() => choose("accept_all")}
+        >
+          {t("cookies.accept")}
+        </button>
+        <button
+          type="button"
+          className="inline-flex h-11 items-center justify-center rounded-xl border border-border bg-background px-4 text-sm font-medium"
+          onClick={() => choose("reject_non_essential")}
+        >
+          {t("cookies.reject")}
+        </button>
+        <button
+          type="button"
+          className="inline-flex h-11 items-center justify-center rounded-xl border border-border bg-background px-4 text-sm font-medium"
+          onClick={() => choose("custom")}
+        >
+          {t("cookies.save")}
+        </button>
+      </div>
+    </section>
   );
 }

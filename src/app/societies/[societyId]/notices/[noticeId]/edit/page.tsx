@@ -56,7 +56,7 @@ export default async function EditNoticePage({ params }: PageProps) {
   return (
     <div className="space-y-6">
       <BackLink href={`/societies/${societyId}/notices/${noticeId}`} labelKey="common.notice" />
-        <NoticeForm societyId={societyId} notice={notice} />
+      <NoticeForm key={notice.id} societyId={societyId} notice={notice} />
     </div>
   );
 }

@@ -1,6 +1,29 @@
 import type { ReactNode } from "react";
 
-export function LoadingSkeleton({ label }: { label: string }) {
+type LoadingSkeletonProps = {
+  label: string;
+  /** Dashboard metric grid (default) or compact list rows. */
+  variant?: "dashboard" | "list";
+};
+
+export function LoadingSkeleton({
+  label,
+  variant = "dashboard",
+}: LoadingSkeletonProps) {
+  if (variant === "list") {
+    return (
+      <div className="animate-pulse space-y-3" role="status" aria-label={label}>
+        {Array.from({ length: 4 }).map((_, index) => (
+          <div
+            key={index}
+            className="h-16 rounded-xl border border-border bg-muted"
+          />
+        ))}
+        <span className="sr-only">{label}</span>
+      </div>
+    );
+  }
+
   return (
     <div className="animate-pulse space-y-4" role="status" aria-label={label}>
       <div className="h-7 w-48 rounded-md bg-muted" />
@@ -36,6 +59,34 @@ export function EmptyState({
         </p>
       ) : null}
       {action ? <div className="mt-5 flex flex-wrap justify-center gap-2">{action}</div> : null}
+    </div>
+  );
+}
+
+export function QueryError({
+  message,
+  onRetry,
+  retryLabel,
+}: {
+  message: string;
+  onRetry?: () => void;
+  retryLabel?: string;
+}) {
+  return (
+    <div
+      role="alert"
+      className="rounded-lg border border-destructive/25 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+    >
+      <p>{message}</p>
+      {onRetry ? (
+        <button
+          type="button"
+          className="mt-2 inline-flex min-h-11 items-center font-medium underline underline-offset-2 md:min-h-0"
+          onClick={onRetry}
+        >
+          {retryLabel ?? "Try again"}
+        </button>
+      ) : null}
     </div>
   );
 }

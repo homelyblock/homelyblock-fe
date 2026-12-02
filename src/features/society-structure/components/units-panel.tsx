@@ -4,6 +4,12 @@ import { useSubmitGuard } from "@/lib/use-submit-guard";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { preservedSubmit } from "@/lib/form-submit";
 import { useMemo, useState } from "react";
+import { PageHeader } from "@/components/layout/page-header";
+import {
+  EmptyState,
+  LoadingSkeleton,
+  QueryError,
+} from "@/components/layout/status-views";
 import { Button } from "@/components/ui/button";
 import { OptionSearch } from "@/components/ui/option-search";
 import { ListPager } from "@/components/ui/list-pager";
@@ -141,21 +147,31 @@ export function UnitsPanel({ societyId, canManage }: UnitsPanelProps) {
 
   if (buildingsQuery.isLoading || unitsQuery.isLoading) {
     return (
-      <p className="text-sm text-muted-foreground" role="status">
-        {t("directory.loadingUnits")}
-      </p>
+      <div className="space-y-6">
+        <PageHeader title={t("forms.unitsTitle")} />
+        <LoadingSkeleton label={t("directory.loadingUnits")} variant="list" />
+      </div>
     );
   }
 
   if (buildingsQuery.isError || unitsQuery.isError) {
     const error = buildingsQuery.error ?? unitsQuery.error;
     return (
-      <p
-        role="alert"
-        className="rounded-lg border border-destructive/25 bg-destructive/10 px-3 py-2 text-sm text-destructive"
-      >
-        {error instanceof ApiError ? error.message : t("directory.unitsFailed")}
-      </p>
+      <div className="space-y-6">
+        <PageHeader title={t("forms.unitsTitle")} />
+        <QueryError
+          message={
+            error instanceof ApiError
+              ? error.message
+              : t("directory.unitsFailed")
+          }
+          onRetry={() => {
+            void buildingsQuery.refetch();
+            void unitsQuery.refetch();
+          }}
+          retryLabel={t("common.retry")}
+        />
+      </div>
     );
   }
 
@@ -165,59 +181,57 @@ export function UnitsPanel({ societyId, canManage }: UnitsPanelProps) {
   return (
     <div className="space-y-6">
       <div className="space-y-3">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <h2 className="text-xl font-semibold tracking-tight text-foreground">{t("forms.unitsTitle")}</h2>
-          <div className="space-y-1.5">
-            <label
-              htmlFor="unit-filter-building"
-              className="block text-sm font-medium text-foreground"
-            >
-              {t("nav.buildings")}
-            </label>
-            <OptionSearch
-              id="unit-building-search"
-              label={t("work.findBuilding")}
-              value={buildingSearch}
-              onChange={setBuildingSearch}
-              total={buildingsQuery.data?.total}
-              shown={buildings.length}
-            />
-            <select
-              id="unit-filter-building"
-              value={filterBuildingId}
-              onChange={(event) => {
-                setFilterBuildingId(event.target.value);
-                setPage(1);
-              }}
-              className={filterControlClassName}
-            >
-              <option value="">{t("directory.allBuildings")}</option>
-              {buildings.map((building) => (
-                <option key={building.id} value={building.id}>
-                  {building.name} ({building.code})
-                </option>
-              ))}
-            </select>
-          </div>
+        <PageHeader title={t("forms.unitsTitle")} />
+        <div className="space-y-1.5">
+          <label
+            htmlFor="unit-filter-building"
+            className="block text-sm font-medium text-foreground"
+          >
+            {t("nav.buildings")}
+          </label>
+          <OptionSearch
+            id="unit-building-search"
+            label={t("work.findBuilding")}
+            value={buildingSearch}
+            onChange={setBuildingSearch}
+            total={buildingsQuery.data?.total}
+            shown={buildings.length}
+          />
+          <select
+            id="unit-filter-building"
+            value={filterBuildingId}
+            onChange={(event) => {
+              setFilterBuildingId(event.target.value);
+              setPage(1);
+            }}
+            className={filterControlClassName}
+          >
+            <option value="">{t("directory.allBuildings")}</option>
+            {buildings.map((building) => (
+              <option key={building.id} value={building.id}>
+                {building.name} ({building.code})
+              </option>
+            ))}
+          </select>
         </div>
 
         {(buildingsQuery.data?.total ?? buildings.length) === 0 &&
         !buildingSearch.trim() ? (
-          <p className="text-sm text-muted-foreground">{t("work.needBuilding")}</p>
+          <EmptyState title={t("work.needBuilding")} />
         ) : units.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t("directory.noUnits")}</p>
+          <EmptyState title={t("directory.noUnits")} />
         ) : (
-          <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+          <ul className="module-list">
             {units.map((unit) => (
               <li
                 key={unit.id}
-                className="flex items-center justify-between gap-3 px-4 py-3"
+                className="list-row flex flex-wrap items-center justify-between gap-3 px-3.5 py-3 sm:px-4"
               >
-                <div>
-                  <p className="text-sm font-medium text-foreground">
+                <div className="min-w-0 flex-1 space-y-1">
+                  <p className="text-base font-semibold tracking-tight text-foreground">
                     Unit {unit.unitNumber}
                   </p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-sm text-muted-foreground">
                     {buildingNameById.get(unit.buildingId) ?? "Building"} ·{" "}
                     {unit.status}
                   </p>
@@ -256,7 +270,7 @@ export function UnitsPanel({ societyId, canManage }: UnitsPanelProps) {
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder={t("directory.searchUnits")}
-            className="h-10 min-w-0 flex-1 rounded-lg border border-border bg-card px-3 text-sm"
+            className={`${filterControlClassName} min-w-0 flex-1`}
           />
           <Button type="submit" variant="outline">
             {t("directory.search")}
@@ -274,7 +288,7 @@ export function UnitsPanel({ societyId, canManage }: UnitsPanelProps) {
       {canManage && buildings.length > 0 ? (
         <form
           noValidate onSubmit={preservedSubmit(onSubmit)}
-          className="space-y-4 rounded-lg border border-border bg-card px-5 py-5"
+          className="surface-card space-y-4 px-4 py-4 sm:px-5 sm:py-5"
         >
           <div>
             <h3 className="text-base font-semibold text-foreground">

@@ -5,6 +5,13 @@ import Link from "next/link";
 import { preservedSubmit } from "@/lib/form-submit";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import {
+  EmptyState,
+  LoadingSkeleton,
+  QueryError,
+} from "@/components/layout/status-views";
+import { PageHeader } from "@/components/layout/page-header";
+import { EntityIdentity } from "@/components/ui/entity-identity";
 import { Button } from "@/components/ui/button";
 import { controlClassName } from "@/components/ui/control";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -100,48 +107,40 @@ export function UnitOccupancy({ societyId, unitId }: UnitOccupancyProps) {
     });
   }
 
+  const unitLabel = query.data
+    ? `${query.data.buildingName} · Unit ${query.data.unitNumber}`
+    : undefined;
+
   return (
-    <div className="space-y-6">
-      <div>
-        <p className="text-sm text-muted-foreground">
-          <Link
-            href={`/societies/${societyId}/residents`}
-            className="font-medium text-foreground underline-offset-4 hover:underline"
-          >
-            ← Resident directory
-          </Link>
-        </p>
-        <h2 className="mt-3 text-xl font-semibold tracking-tight text-foreground">
-          Unit occupancy
-        </h2>
-        {query.data ? (
-          <p className="mt-1 text-sm text-muted-foreground">
-            {query.data.buildingName} · Unit {query.data.unitNumber}
-          </p>
-        ) : null}
-      </div>
+    <div className="module-stack">
+      <p className="text-sm text-muted-foreground">
+        <Link
+          href={`/societies/${societyId}/residents`}
+          className="font-medium text-foreground underline-offset-4 hover:underline"
+        >
+          ← Resident directory
+        </Link>
+      </p>
+      <PageHeader title="Unit occupancy" description={unitLabel} />
 
       {query.isLoading ? (
-        <p className="text-sm text-muted-foreground" role="status">
-          Loading occupancy…
-        </p>
+        <LoadingSkeleton label="Loading occupancy…" variant="list" />
       ) : null}
       {query.isError ? (
-        <p
-          role="alert"
-          className="rounded-lg border border-destructive/25 bg-destructive/10 px-3 py-2 text-sm text-destructive"
-        >
-          {query.error instanceof ApiError
-            ? query.error.message
-            : "Unable to load unit occupancy."}
-        </p>
+        <QueryError
+          message={
+            query.error instanceof ApiError
+              ? query.error.message
+              : "Unable to load unit occupancy."
+          }
+          onRetry={() => void query.refetch()}
+          retryLabel="Retry"
+        />
       ) : null}
       {!query.isLoading &&
       !query.isError &&
       (query.data?.items.length ?? 0) === 0 ? (
-        <p className="rounded-lg border border-dashed border-input bg-card px-4 py-6 text-sm text-muted-foreground">
-          No active memberships have this unit as their primary home.
-        </p>
+        <EmptyState title="No active memberships have this unit as their primary home." />
       ) : null}
 
       {message ? (
@@ -158,26 +157,30 @@ export function UnitOccupancy({ societyId, unitId }: UnitOccupancyProps) {
         </p>
       ) : null}
 
-      <ul className="space-y-3">
+      <ul className="module-list">
         {query.data?.items.map((item) => (
           <li
             key={item.membershipId}
-            className="rounded-lg border border-border bg-card px-4 py-3"
+            className="list-row space-y-2 px-3.5 py-3 sm:px-4"
           >
-            <p className="text-sm font-medium text-foreground">
-              {item.displayName}
-            </p>
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              {item.email ?? "No email"} · {item.role.replaceAll("_", " ")}
-            </p>
+            <EntityIdentity
+              title={item.displayName}
+              email={item.email}
+              subtitle={
+                <>
+                  {item.email ?? "No email"} · {item.role.replaceAll("_", " ")}
+                </>
+              }
+              showAvatar
+            />
             {item.householdMembers.length === 0 ? (
-              <p className="mt-2 text-xs text-muted-foreground">
+              <p className="text-xs text-muted-foreground sm:ml-14">
                 No active household members.
               </p>
             ) : (
-              <ul className="mt-2 space-y-1 border-t border-border pt-2 text-xs text-muted-foreground">
+              <ul className="space-y-1 border-t border-border pt-2 text-xs text-muted-foreground sm:ml-14">
                 {item.householdMembers.map((member) => (
-                  <li key={member.id} className="flex items-center justify-between gap-2">
+                  <li key={member.id} className="flex flex-wrap items-center justify-between gap-2">
                     <span>
                       {member.name} · {member.relationship.replaceAll("_", " ")}
                       {member.phone ? ` · ${formatIndianPhone(member.phone)}` : ""}
@@ -196,8 +199,11 @@ export function UnitOccupancy({ societyId, unitId }: UnitOccupancyProps) {
               </ul>
             )}
             <form
-              className="mt-3 grid gap-2 border-t border-border pt-3 sm:grid-cols-2"
-              noValidate onSubmit={preservedSubmit((formData, form) => onAdd(item.membershipId, formData, form))}
+              className="mt-3 grid gap-2 border-t border-border pt-3 sm:ml-14 sm:grid-cols-2"
+              noValidate
+              onSubmit={preservedSubmit((formData, form) =>
+                onAdd(item.membershipId, formData, form),
+              )}
             >
               <input
                 name="name"

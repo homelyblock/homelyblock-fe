@@ -31,7 +31,7 @@ export default async function NewHouseholdMemberPage({ params }: PageProps) {
             Add someone who shares your unit. No login account is created.
           </p>
         </div>
-        <HouseholdMemberForm societyId={societyId} />
+        <HouseholdMemberForm key={`create-${societyId}`} societyId={societyId} />
       </div>
     </div>
   );

@@ -2,14 +2,24 @@
 
 import Link from "next/link";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { PageHeader } from "@/components/layout/page-header";
+import {
+  EmptyState,
+  LoadingSkeleton,
+  QueryError,
+} from "@/components/layout/status-views";
 import { StatusBadge } from "@/components/ui/badge";
-import { filterControlClassName } from "@/components/ui/control";
+import {
+  filterControlClassName,
+  primaryActionClassName,
+} from "@/components/ui/control";
 import { ListPager } from "@/components/ui/list-pager";
 import { formatStatus } from "@/components/ui/status-tone";
 import { getBrowserAccessToken } from "@/features/auth/browser-session";
 import { useI18n } from "@/i18n/provider";
 import { formatDateTime } from "@/lib/format-date";
+import { useListStatusParam } from "@/lib/use-list-status-param";
 import { ApiError } from "@/services/api-client";
 import { fetchComplaintDashboard, fetchComplaints } from "../api";
 import type {
@@ -19,21 +29,44 @@ import type {
 } from "../types";
 
 const PAGE_SIZE = 20;
+const COMPLAINT_STATUSES: ComplaintStatus[] = [
+  "OPEN",
+  "ACKNOWLEDGED",
+  "IN_PROGRESS",
+  "RESOLVED",
+  "CLOSED",
+  "REOPENED",
+];
 
 type ComplaintsOverviewProps = {
   societyId: string;
   canManage: boolean;
 };
 
-export function ComplaintsOverview({
+export function ComplaintsOverview(props: ComplaintsOverviewProps) {
+  const { t } = useI18n();
+  return (
+    <Suspense
+      fallback={<LoadingSkeleton label={t("work.loading")} variant="list" />}
+    >
+      <ComplaintsOverviewInner {...props} />
+    </Suspense>
+  );
+}
+
+function ComplaintsOverviewInner({
   societyId,
   canManage,
 }: ComplaintsOverviewProps) {
   const { t } = useI18n();
-  const [status, setStatus] = useState<ComplaintStatus | "">("");
+  const { status, setStatus } = useListStatusParam(COMPLAINT_STATUSES);
   const [category, setCategory] = useState<ComplaintCategory | "">("");
   const [priority, setPriority] = useState<ComplaintPriority | "">("");
   const [page, setPage] = useState(1);
+
+  useEffect(() => {
+    setPage(1);
+  }, [status]);
 
   const dashboardQuery = useQuery({
     queryKey: ["complaints-dashboard", societyId],
@@ -69,42 +102,43 @@ export function ComplaintsOverview({
   });
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-semibold tracking-tight text-foreground">
-            {canManage ? t("work.complaintsTitle") : t("work.complaintsMine")}
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {canManage ? t("work.complaintsAdminHelp") : t("work.complaintsResidentHelp")}
-          </p>
-        </div>
-        {!canManage ? (
-          <Link
-            href={`/societies/${societyId}/complaints/new`}
-            className="rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-[var(--theme-primary-hover)]"
-          >
-            Submit complaint
-          </Link>
-        ) : null}
-      </div>
+    <div className="module-stack">
+      <PageHeader
+        title={
+          canManage ? t("work.complaintsTitle") : t("work.complaintsMine")
+        }
+        description={
+          canManage
+            ? t("work.complaintsAdminHelp")
+            : t("work.complaintsResidentHelp")
+        }
+        actions={
+          !canManage ? (
+            <Link
+              href={`/societies/${societyId}/complaints/new`}
+              className={primaryActionClassName}
+            >
+              Submit complaint
+            </Link>
+          ) : undefined
+        }
+      />
 
       {canManage ? (
         <section className="space-y-3" aria-label="Complaint dashboard">
           {dashboardQuery.isLoading ? (
-            <p className="text-sm text-muted-foreground" role="status">
-              {t("work.loading")}
-            </p>
+            <LoadingSkeleton label={t("work.loading")} variant="list" />
           ) : null}
           {dashboardQuery.isError ? (
-            <p
-              role="alert"
-              className="rounded-lg border border-destructive/25 bg-destructive/10 px-3 py-2 text-sm text-destructive"
-            >
-              {dashboardQuery.error instanceof ApiError
-                ? dashboardQuery.error.message
-                : t("work.loadFailed")}
-            </p>
+            <QueryError
+              message={
+                dashboardQuery.error instanceof ApiError
+                  ? dashboardQuery.error.message
+                  : t("work.loadFailed")
+              }
+              onRetry={() => void dashboardQuery.refetch()}
+              retryLabel={t("common.retry")}
+            />
           ) : null}
           {dashboardQuery.data ? (
             <div className="grid gap-3 sm:grid-cols-2">
@@ -117,7 +151,7 @@ export function ComplaintsOverview({
               ].map(([label, value]) => (
                 <div
                   key={String(label)}
-                  className="rounded-lg border border-border bg-card px-4 py-3"
+                  className="metric-tile"
                 >
                   <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                     {label}
@@ -127,7 +161,7 @@ export function ComplaintsOverview({
                   </p>
                 </div>
               ))}
-              <div className="rounded-lg border border-border bg-card px-4 py-3 sm:col-span-2">
+              <div className="metric-tile sm:col-span-2">
                 <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                   By category
                 </p>
@@ -150,21 +184,11 @@ export function ComplaintsOverview({
           value={status}
           onChange={(event) => {
             setStatus(event.target.value as ComplaintStatus | "");
-            setPage(1);
           }}
           className={filterControlClassName}
         >
           <option value="">{t("work.allStatuses")}</option>
-          {(
-            [
-              "OPEN",
-              "ACKNOWLEDGED",
-              "IN_PROGRESS",
-              "RESOLVED",
-              "CLOSED",
-              "REOPENED",
-            ] as ComplaintStatus[]
-          ).map((value) => (
+          {COMPLAINT_STATUSES.map((value) => (
             <option key={value} value={value}>
               {formatStatus(value)}
             </option>
@@ -219,53 +243,71 @@ export function ComplaintsOverview({
 
       <section className="space-y-3" aria-label="Complaint list">
         {listQuery.isLoading ? (
-          <p className="text-sm text-muted-foreground" role="status">
-            {t("work.loading")}
-          </p>
+          <LoadingSkeleton label={t("work.loading")} variant="list" />
         ) : null}
         {listQuery.isError ? (
-          <p
-            role="alert"
-            className="rounded-lg border border-destructive/25 bg-destructive/10 px-3 py-2 text-sm text-destructive"
-          >
-            {listQuery.error instanceof ApiError
-              ? listQuery.error.message
-              : t("work.loadFailed")}
-          </p>
+          <QueryError
+            message={
+              listQuery.error instanceof ApiError
+                ? listQuery.error.message
+                : t("work.loadFailed")
+            }
+            onRetry={() => void listQuery.refetch()}
+            retryLabel={t("common.retry")}
+          />
         ) : null}
         {!listQuery.isLoading &&
         !listQuery.isError &&
         (listQuery.data?.items.length ?? 0) === 0 ? (
-          <p className="rounded-lg border border-dashed border-input bg-card px-4 py-6 text-sm text-muted-foreground">
-            No complaints match these filters.
-          </p>
+          <EmptyState
+            title="No complaints match these filters"
+            description={
+              canManage
+                ? "Adjust filters to find open work."
+                : "Submit a complaint if something needs attention."
+            }
+            action={
+              !canManage ? (
+                <Link
+                  href={`/societies/${societyId}/complaints/new`}
+                  className={primaryActionClassName}
+                >
+                  Submit complaint
+                </Link>
+              ) : undefined
+            }
+          />
         ) : null}
-        <ul className="space-y-2">
+        {(listQuery.data?.items.length ?? 0) > 0 ? (
+        <ul className="module-list">
           {(listQuery.data?.items ?? []).map((complaint) => (
             <li key={complaint.id}>
               <Link
                 href={`/societies/${societyId}/complaints/${complaint.id}`}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-card px-4 py-3 hover:bg-muted/60"
+                className="list-row group flex min-h-14 items-start justify-between gap-3 px-3.5 py-3 transition-colors hover:bg-muted/50 sm:px-4"
               >
-                <div>
-                  <p className="text-sm font-medium text-foreground">
-                    {complaint.title}
-                  </p>
-                  <p className="mt-0.5 text-xs text-muted-foreground capitalize">
+                <div className="min-w-0 flex-1 space-y-1">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <p className="text-base font-semibold tracking-tight text-foreground">
+                      {complaint.title}
+                    </p>
+                    <StatusBadge value={complaint.priority} />
+                    <StatusBadge value={complaint.status} />
+                  </div>
+                  <p className="text-sm text-muted-foreground capitalize">
                     {formatStatus(complaint.category)} ·{" "}
                     {complaint.buildingCode ?? ""}-
-                    {complaint.unitNumber ?? ""} ·{" "}
+                    {complaint.unitNumber ?? ""}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
                     {formatDateTime(complaint.createdAt)}
                   </p>
-                </div>
-                <div className="flex gap-2">
-                  <StatusBadge value={complaint.priority} />
-                  <StatusBadge value={complaint.status} />
                 </div>
               </Link>
             </li>
           ))}
         </ul>
+        ) : null}
         <ListPager
           page={listQuery.data?.page ?? page}
           pageSize={listQuery.data?.limit ?? PAGE_SIZE}

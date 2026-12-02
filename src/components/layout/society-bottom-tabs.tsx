@@ -2,18 +2,20 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
 import {
+  DoorOpen,
   Ellipsis,
   IdCard,
   LayoutDashboard,
   Megaphone,
+  MessageSquareWarning,
   Receipt,
+  Users,
 } from "lucide-react";
-import { getBrowserAccessToken } from "@/features/auth/browser-session";
-import { fetchAttention } from "@/features/dashboard/api";
-import type { AttentionCounts } from "@/features/dashboard/types";
+import { useEffect } from "react";
+import { SOCIETY_TABS_CLASS } from "@/components/layout/bottom-chrome";
 import { countForNav } from "@/features/shell/attention";
+import { societyNavAttentionHref } from "@/features/shell/attention-links";
 import {
   isMobilePrimaryTab,
   mobileMoreNav,
@@ -23,16 +25,20 @@ import {
 import {
   SOCIETY_NAV_ITEMS,
   societyNavKey,
+  type SocietyNavKey,
 } from "@/features/shell/nav-items";
 import { requestSocietyNavOpen } from "@/features/shell/society-nav-events";
+import { useAttentionCounts } from "@/features/shell/use-attention-counts";
 import { useI18n } from "@/i18n/provider";
-import { ApiError } from "@/services/api-client";
 
 const TAB_ICONS: Record<MobilePrimaryTabKey, typeof LayoutDashboard> = {
   overview: LayoutDashboard,
   notices: Megaphone,
-  visitors: IdCard,
   billing: Receipt,
+  complaints: MessageSquareWarning,
+  members: Users,
+  units: DoorOpen,
+  visitors: IdCard, // reserved audience placeholder; not shown for resident/manager
 };
 
 type SocietyBottomTabsProps = {
@@ -40,6 +46,26 @@ type SocietyBottomTabsProps = {
   canManage: boolean;
   includeHousehold?: boolean;
 };
+
+function tabLabel(
+  key: SocietyNavKey,
+  fallback: string,
+  t: (key: string, vars?: Record<string, string | number>) => string,
+) {
+  const short = t(`navTab.${key}`);
+  if (short !== `navTab.${key}`) return short;
+  const full = t(`nav.${key}`);
+  return full === `nav.${key}` ? fallback : full;
+}
+
+function fullNavLabel(
+  key: SocietyNavKey,
+  fallback: string,
+  t: (key: string, vars?: Record<string, string | number>) => string,
+) {
+  const full = t(`nav.${key}`);
+  return full === `nav.${key}` ? fallback : full;
+}
 
 export function SocietyBottomTabs({
   societyId,
@@ -49,39 +75,53 @@ export function SocietyBottomTabs({
   const pathname = usePathname();
   const { t } = useI18n();
   const active = societyNavKey(pathname, societyId);
-  const tabs = mobilePrimaryTabs(canManage, { includeHousehold });
-  const moreItems = mobileMoreNav(canManage, { includeHousehold });
+  const navOptions = { includeHousehold };
+  const tabs = mobilePrimaryTabs(canManage, navOptions);
+  const moreItems = mobileMoreNav(canManage, navOptions);
   const counts = useAttentionCounts(societyId);
-  const moreActive = !isMobilePrimaryTab(active);
+  const moreActive = !isMobilePrimaryTab(active, canManage, navOptions);
   const moreCount = moreItems.reduce(
     (sum, item) => sum + countForNav(item.key, counts),
     0,
   );
 
+  useEffect(() => {
+    document.documentElement.classList.add(SOCIETY_TABS_CLASS);
+    return () => {
+      document.documentElement.classList.remove(SOCIETY_TABS_CLASS);
+    };
+  }, []);
+
   return (
     <nav
       aria-label={t("shell.appTabs")}
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] text-card-foreground md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 pb-[env(safe-area-inset-bottom)] text-card-foreground shadow-[0_-4px_16px_color-mix(in_srgb,var(--theme-text)_5%,transparent)] backdrop-blur-md md:hidden"
     >
-      <ul className="grid h-14 grid-cols-5">
+      <ul className="grid h-[3.5rem] grid-cols-5">
         {tabs.map((key) => {
           const item = SOCIETY_NAV_ITEMS.find((entry) => entry.key === key);
           if (!item) return null;
-          const Icon = TAB_ICONS[key];
-          const href = item.href(societyId);
+          const Icon = TAB_ICONS[key as MobilePrimaryTabKey] ?? LayoutDashboard;
           const selected = active === key;
           const count = countForNav(key, counts);
-          const translated = t(`nav.${key}`);
-          const label = translated === `nav.${key}` ? item.label : translated;
+          const href = societyNavAttentionHref(societyId, key, {
+            canManage,
+            attentionCount: count,
+            baseHref: item.href(societyId),
+          });
+          const label = tabLabel(key, item.label, t);
+          const accessible = fullNavLabel(key, item.label, t);
           return (
             <li key={key} className="min-w-0">
               <Link
                 href={href}
                 aria-current={selected ? "page" : undefined}
                 aria-label={
-                  count > 0 ? `${label} · ${t("nav.pending", { count })}` : label
+                  count > 0
+                    ? `${accessible} · ${t("nav.pending", { count })}`
+                    : accessible
                 }
-                className={`relative flex h-full flex-col items-center justify-center gap-0.5 px-1 text-[10px] font-medium ${
+                className={`relative flex h-full flex-col items-center justify-center gap-px px-0.5 text-xs font-medium leading-tight ${
                   selected
                     ? "text-primary"
                     : "text-muted-foreground hover:text-foreground"
@@ -94,12 +134,12 @@ export function SocietyBottomTabs({
                     strokeWidth={selected ? 2.2 : 1.8}
                   />
                   {count > 0 ? (
-                    <span className="attention-chip absolute -right-3 -top-1.5 min-h-4 min-w-4 px-1 text-[9px] leading-none">
+                    <span className="attention-chip absolute -top-1.5 -right-2.5 min-h-5 min-w-5 px-1 text-[11px] leading-none">
                       {count > 99 ? "99+" : count}
                     </span>
                   ) : null}
                 </span>
-                <span className="truncate">{label}</span>
+                <span className="max-w-full truncate px-0.5">{label}</span>
               </Link>
             </li>
           );
@@ -115,7 +155,7 @@ export function SocietyBottomTabs({
                 ? `${t("shell.more")} · ${t("nav.pending", { count: moreCount })}`
                 : t("shell.more")
             }
-            className={`relative flex h-full w-full flex-col items-center justify-center gap-0.5 px-1 text-[10px] font-medium ${
+            className={`relative flex h-full w-full flex-col items-center justify-center gap-px px-0.5 text-xs font-medium leading-tight ${
               moreActive
                 ? "text-primary"
                 : "text-muted-foreground hover:text-foreground"
@@ -129,12 +169,12 @@ export function SocietyBottomTabs({
                 strokeWidth={moreActive ? 2.2 : 1.8}
               />
               {moreCount > 0 ? (
-                <span className="attention-chip absolute -right-3 -top-1.5 min-h-4 min-w-4 px-1 text-[9px] leading-none">
+                <span className="attention-chip absolute -top-1.5 -right-2.5 min-h-5 min-w-5 px-1 text-[11px] leading-none">
                   {moreCount > 99 ? "99+" : moreCount}
                 </span>
               ) : null}
             </span>
-            <span className="truncate">{t("shell.more")}</span>
+            <span className="max-w-full truncate px-0.5">{t("shell.more")}</span>
           </button>
         </li>
       </ul>
@@ -142,15 +182,3 @@ export function SocietyBottomTabs({
   );
 }
 
-function useAttentionCounts(societyId: string): AttentionCounts | undefined {
-  const query = useQuery({
-    queryKey: ["attention", societyId],
-    queryFn: async () => {
-      const token = await getBrowserAccessToken();
-      if (!token) throw new ApiError("Sign in required", 401, "UNAUTHORIZED");
-      return fetchAttention(token, societyId);
-    },
-    staleTime: 30_000,
-  });
-  return query.data?.counts;
-}

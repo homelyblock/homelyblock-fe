@@ -64,7 +64,11 @@ export function HouseholdMemberEdit({
           Update details or deactivate this household member.
         </p>
       </div>
-      <HouseholdMemberForm societyId={societyId} member={member} />
+      <HouseholdMemberForm
+        key={member.id}
+        societyId={societyId}
+        member={member}
+      />
     </div>
   );
 }

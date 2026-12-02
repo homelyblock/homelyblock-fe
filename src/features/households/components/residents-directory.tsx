@@ -3,7 +3,14 @@
 import Link from "next/link";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { controlClassName } from "@/components/ui/control";
+import { PageHeader } from "@/components/layout/page-header";
+import {
+  EmptyState,
+  LoadingSkeleton,
+  QueryError,
+} from "@/components/layout/status-views";
+import { EntityIdentity } from "@/components/ui/entity-identity";
+import { filterControlClassName } from "@/components/ui/control";
 import { ListPager } from "@/components/ui/list-pager";
 import { useDebouncedValue } from "@/components/ui/use-debounced-value";
 import { getBrowserAccessToken } from "@/features/auth/browser-session";
@@ -39,16 +46,11 @@ export function ResidentsDirectory({ societyId }: ResidentsDirectoryProps) {
   const items = listQuery.data?.items ?? [];
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h2 className="text-xl font-semibold tracking-tight text-foreground">
-          Resident directory
-        </h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Society-scoped occupancy and household members. Not a platform-wide
-          user directory.
-        </p>
-      </div>
+    <div className="module-stack">
+      <PageHeader
+        title="Resident directory"
+        description="Society-scoped occupancy and household members. Not a platform-wide user directory."
+      />
 
       <input
         type="search"
@@ -59,70 +61,71 @@ export function ResidentsDirectory({ societyId }: ResidentsDirectoryProps) {
         }}
         placeholder="Search by name or email"
         aria-label="Search residents"
-        className={controlClassName}
+        className={`${filterControlClassName} w-full sm:max-w-md`}
       />
 
       {listQuery.isLoading ? (
-        <p className="text-sm text-muted-foreground" role="status">
-          Loading residents…
-        </p>
+        <LoadingSkeleton label="Loading residents…" variant="list" />
       ) : null}
       {listQuery.isError ? (
-        <p
-          role="alert"
-          className="rounded-lg border border-destructive/25 bg-destructive/10 px-3 py-2 text-sm text-destructive"
-        >
-          {listQuery.error instanceof ApiError
-            ? listQuery.error.message
-            : "Unable to load residents."}
-        </p>
+        <QueryError
+          message={
+            listQuery.error instanceof ApiError
+              ? listQuery.error.message
+              : "Unable to load residents."
+          }
+          onRetry={() => void listQuery.refetch()}
+          retryLabel="Retry"
+        />
       ) : null}
       {!listQuery.isLoading && !listQuery.isError && items.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-input bg-card px-4 py-6 text-sm text-muted-foreground">
-          {search ? "No residents match this search." : "No residents yet."}
-        </p>
+        <EmptyState
+          title={search ? "No residents match this search." : "No residents yet."}
+        />
       ) : null}
 
-      <ul className="space-y-2">
-        {items.map((item) => (
-          <li key={item.membershipId}>
-            <div className="rounded-lg border border-border bg-card px-4 py-3">
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div>
-                  <p className="text-sm font-medium text-foreground">
-                    {item.displayName}
-                  </p>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    {item.role.replaceAll("_", " ")} · {item.status}
-                    {item.buildingName && item.primaryUnitNumber
-                      ? ` · ${item.buildingName} ${item.primaryUnitNumber}`
-                      : " · No primary unit"}
-                    {` · ${item.activeHouseholdCount} household`}
-                  </p>
-                </div>
-                {item.primaryUnitId ? (
-                  <Link
-                    href={`/societies/${societyId}/residents/units/${item.primaryUnitId}`}
-                    className="text-sm font-medium text-foreground underline-offset-4 hover:underline"
-                  >
-                    Unit occupancy
-                  </Link>
+      {items.length > 0 ? (
+        <ul className="module-list">
+          {items.map((item) => (
+            <li key={item.membershipId}>
+              <div className="list-row space-y-2 px-3.5 py-3 sm:px-4">
+                <EntityIdentity
+                  title={item.displayName}
+                  subtitle={
+                    <>
+                      {item.role.replaceAll("_", " ")} · {item.status}
+                      {item.buildingName && item.primaryUnitNumber
+                        ? ` · ${item.buildingName} ${item.primaryUnitNumber}`
+                        : " · No primary unit"}
+                      {` · ${item.activeHouseholdCount} household`}
+                    </>
+                  }
+                  showAvatar
+                  trailing={
+                    item.primaryUnitId ? (
+                      <Link
+                        href={`/societies/${societyId}/residents/units/${item.primaryUnitId}`}
+                        className="text-sm font-medium text-foreground underline-offset-4 hover:underline"
+                      >
+                        Unit occupancy
+                      </Link>
+                    ) : null
+                  }
+                />
+                {item.householdMembers.length > 0 ? (
+                  <ul className="space-y-1 border-t border-border pt-2 text-xs text-muted-foreground sm:ml-14">
+                    {item.householdMembers.map((member) => (
+                      <li key={member.id}>
+                        {member.name} · {member.relationship.replaceAll("_", " ")}
+                      </li>
+                    ))}
+                  </ul>
                 ) : null}
               </div>
-              {item.householdMembers.length > 0 ? (
-                <ul className="mt-2 space-y-1 border-t border-border pt-2 text-xs text-muted-foreground">
-                  {item.householdMembers.map((member) => (
-                    <li key={member.id}>
-                      {member.name} ·{" "}
-                      {member.relationship.replaceAll("_", " ")}
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-            </div>
-          </li>
-        ))}
-      </ul>
+            </li>
+          ))}
+        </ul>
+      ) : null}
       <ListPager
         page={listQuery.data?.page ?? page}
         pageSize={listQuery.data?.limit ?? PAGE_SIZE}

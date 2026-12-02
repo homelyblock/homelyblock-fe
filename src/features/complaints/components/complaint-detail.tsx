@@ -118,7 +118,7 @@ export function ComplaintDetailView({
   const isOwner = complaint.createdByUserId === currentUserId;
 
   return (
-    <div className="space-y-6">
+    <div className="module-stack">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-xl font-semibold tracking-tight text-foreground">
@@ -137,7 +137,7 @@ export function ComplaintDetailView({
 
       <AuthStatus status={status} message={message} />
 
-      <article className="space-y-3 rounded-lg border border-border bg-card p-4">
+      <article className="surface-card space-y-3 p-4">
         <p className="text-sm whitespace-pre-wrap text-foreground">
           {complaint.description}
         </p>
@@ -155,7 +155,7 @@ export function ComplaintDetailView({
       </article>
 
       {canManage ? (
-        <div className="flex flex-wrap gap-2">
+        <div className="detail-toolbar">
           <Button
             type="button"
             variant="secondary"
@@ -219,7 +219,7 @@ export function ComplaintDetailView({
 
       {canManage ? (
         <form
-          className="space-y-3 rounded-lg border border-border bg-card p-4"
+          className="surface-card space-y-3 p-4"
           noValidate onSubmit={preservedSubmit((formData) => {
             const notes = String(formData.get("resolutionNotes") ?? "").trim();
             if (notes.length < 3) {
@@ -247,7 +247,7 @@ export function ComplaintDetailView({
 
       {isOwner && complaint.status === "RESOLVED" ? (
         <form
-          className="space-y-3 rounded-lg border border-border bg-card p-4"
+          className="surface-card space-y-3 p-4"
           noValidate
           onSubmit={preservedSubmit((formData) => {
             const note = String(formData.get("reopenNote") ?? "").trim();
@@ -284,11 +284,11 @@ export function ComplaintDetailView({
 
       <section className="space-y-3">
         <h3 className="text-base font-semibold text-foreground">{t("detail.statusHistory")}</h3>
-        <ul className="space-y-2">
+        <ul className="module-list">
           {(complaint.statusHistory ?? []).map((entry) => (
             <li
               key={entry.id}
-              className="rounded-lg border border-border bg-card px-4 py-3 text-sm text-foreground"
+              className="list-row px-4 py-3 text-sm text-foreground"
             >
               {entry.fromStatus ?? "—"} → {entry.toStatus}
               {entry.note ? ` · ${entry.note}` : ""}
@@ -303,11 +303,11 @@ export function ComplaintDetailView({
 
       <section className="space-y-3">
         <h3 className="text-base font-semibold text-foreground">{t("detail.comments")}</h3>
-        <ul className="space-y-2">
+        <ul className="module-list">
           {(complaint.comments ?? []).map((comment) => (
             <li
               key={comment.id}
-              className="rounded-lg border border-border bg-card px-4 py-3 text-sm text-foreground"
+              className="list-row px-4 py-3 text-sm text-foreground"
             >
               {comment.body}
               <span className="mt-1 block text-xs text-muted-foreground">
@@ -318,7 +318,7 @@ export function ComplaintDetailView({
           ))}
         </ul>
         <form
-          className="space-y-3 rounded-lg border border-border bg-card p-4"
+          className="surface-card space-y-3 p-4"
           noValidate onSubmit={preservedSubmit((formData, form) => {
             const body = String(formData.get("body") ?? "").trim();
             if (!body) {

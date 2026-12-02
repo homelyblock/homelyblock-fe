@@ -1,4 +1,5 @@
 import { BackLink } from "@/components/layout/back-link";
+import { PageHeader } from "@/components/layout/page-header";
 import { redirect } from "next/navigation";
 import { redirectForLoadFailure } from "@/features/shell/navigation";
 import { getSupabasePublicConfig } from "@/config/supabase-public-env";
@@ -23,16 +24,11 @@ export default async function EditProfilePage() {
   return (
     <div className="mx-auto w-full max-w-5xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
       <BackLink href="/profile" labelKey="nav.profile" />
-        <div className="mt-6 space-y-4">
-          <div>
-            <h1 className="text-xl font-semibold text-foreground">
-              Edit profile
-            </h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Update your display name and phone. Email and roles stay
-              protected.
-            </p>
-          </div>
+        <div className="module-stack mt-6">
+          <PageHeader
+            title="Edit profile"
+            description="Update your display name and phone. Email and roles stay protected."
+          />
           <ProfileForm profile={profile} />
         </div>
     </div>

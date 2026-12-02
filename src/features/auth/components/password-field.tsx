@@ -43,7 +43,7 @@ export function PasswordField({
         />
         <button
           type="button"
-          className="absolute top-1/2 right-2 z-10 -translate-y-1/2 rounded px-1.5 py-1 text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40"
+          className="absolute top-1/2 right-1 z-10 flex min-h-11 min-w-11 -translate-y-1/2 items-center justify-center rounded-lg px-2 text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40"
           aria-pressed={visible}
           aria-controls={id}
           aria-label={visible ? `${t("work.hide")} ${label}` : `${t("work.show")} ${label}`}

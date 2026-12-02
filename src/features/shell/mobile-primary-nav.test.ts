@@ -1,43 +1,94 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { visibleSocietyNav } from "./nav-items.ts";
 import {
+  assertMobileNavPartition,
   isMobilePrimaryTab,
   mobileMoreNav,
+  mobilePrimaryTabKeysForAudience,
   mobilePrimaryTabs,
+  resolveSocietyNavAudience,
 } from "./mobile-primary-nav.ts";
 
 describe("mobile primary nav", () => {
-  it("keeps the same primary tabs for residents and admins", () => {
+  it("maps manage capability to resident vs manager audiences", () => {
+    assert.equal(resolveSocietyNavAudience(false), "resident");
+    assert.equal(resolveSocietyNavAudience(true), "manager");
+  });
+
+  it("uses everyday destinations for residents", () => {
     assert.deepEqual(mobilePrimaryTabs(false), [
       "overview",
       "notices",
-      "visitors",
       "billing",
-    ]);
-    assert.deepEqual(mobilePrimaryTabs(true), [
-      "overview",
-      "notices",
-      "visitors",
-      "billing",
+      "complaints",
     ]);
   });
 
-  it("puts secondary modules behind More", () => {
+  it("uses management destinations for society admins and platform owners in a society", () => {
+    assert.deepEqual(mobilePrimaryTabs(true), [
+      "overview",
+      "members",
+      "billing",
+      "units",
+    ]);
+  });
+
+  it("keeps a reserved security audience config without selecting it yet", () => {
+    assert.deepEqual(mobilePrimaryTabKeysForAudience("security"), [
+      "overview",
+      "visitors",
+    ]);
+    assert.equal(resolveSocietyNavAudience(false), "resident");
+    assert.equal(resolveSocietyNavAudience(true), "manager");
+  });
+
+  it("puts only secondary modules behind More and avoids duplicates", () => {
     const residentMore = mobileMoreNav(false).map((item) => item.key);
-    assert.deepEqual(residentMore, ["household", "complaints", "services"]);
-    assert.ok(isMobilePrimaryTab("overview"));
-    assert.equal(isMobilePrimaryTab("complaints"), false);
+    assert.deepEqual(residentMore, ["household", "visitors", "services"]);
+    assert.equal(isMobilePrimaryTab("complaints", false), true);
+    assert.equal(isMobilePrimaryTab("visitors", false), false);
+    assert.equal(assertMobileNavPartition(false), true);
 
     const adminMore = mobileMoreNav(true).map((item) => item.key);
     assert.ok(adminMore.includes("buildings"));
-    assert.ok(adminMore.includes("members"));
+    assert.ok(adminMore.includes("notices"));
+    assert.ok(adminMore.includes("visitors"));
+    assert.ok(adminMore.includes("complaints"));
+    assert.ok(adminMore.includes("residents"));
+    assert.ok(adminMore.includes("services"));
+    assert.ok(!adminMore.includes("members"));
     assert.ok(!adminMore.includes("billing"));
+    assert.ok(!adminMore.includes("units"));
+    assert.ok(!adminMore.includes("overview"));
+    assert.equal(assertMobileNavPartition(true), true);
   });
 
-  it("respects household visibility", () => {
+  it("never surfaces admin-only primaries to residents", () => {
+    const residentVisible = new Set(
+      visibleSocietyNav(false).map((item) => item.key),
+    );
+    for (const key of mobilePrimaryTabs(false)) {
+      assert.ok(residentVisible.has(key), key);
+      assert.equal(
+        visibleSocietyNav(false).find((item) => item.key === key)?.adminOnly,
+        false,
+      );
+    }
+  });
+
+  it("respects household visibility in More", () => {
     const keys = mobileMoreNav(false, { includeHousehold: false }).map(
       (item) => item.key,
     );
     assert.equal(keys.includes("household"), false);
+    assert.equal(assertMobileNavPartition(false, { includeHousehold: false }), true);
+  });
+
+  it("filters preferred tabs that are not visible for the audience", () => {
+    assert.deepEqual(
+      mobilePrimaryTabs(false, { audience: "manager" }),
+      ["overview", "billing"],
+    );
   });
 });

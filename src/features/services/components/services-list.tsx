@@ -3,7 +3,19 @@
 import Link from "next/link";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { checkboxClassName, filterControlClassName } from "@/components/ui/control";
+import { PageHeader } from "@/components/layout/page-header";
+import {
+  EmptyState,
+  LoadingSkeleton,
+  QueryError,
+} from "@/components/layout/status-views";
+import {
+  checkboxClassName,
+  checkboxFieldClassName,
+  filterControlClassName,
+  primaryActionClassName,
+  secondaryActionClassName,
+} from "@/components/ui/control";
 import { ListPager } from "@/components/ui/list-pager";
 import { formatStatus } from "@/components/ui/status-tone";
 import { useDebouncedValue } from "@/components/ui/use-debounced-value";
@@ -56,21 +68,21 @@ export function ServicesList({ societyId, canManage }: ServicesListProps) {
   const items = listQuery.data?.items ?? [];
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-semibold tracking-tight text-foreground">{t("work.servicesTitle")}</h2>
-          <p className="mt-1 text-sm text-muted-foreground">{t("work.servicesHelp")}</p>
-        </div>
-        {canManage ? (
-          <Link
-            href={`/societies/${societyId}/services/new`}
-            className="rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-[var(--theme-primary-hover)]"
-          >
-            Add provider
-          </Link>
-        ) : null}
-      </div>
+    <div className="module-stack">
+      <PageHeader
+        title={t("work.servicesTitle")}
+        description={t("work.servicesHelp")}
+        actions={
+          canManage ? (
+            <Link
+              href={`/societies/${societyId}/services/new`}
+              className={primaryActionClassName}
+            >
+              Add provider
+            </Link>
+          ) : undefined
+        }
+      />
 
       <div className="flex flex-wrap gap-3">
         <input
@@ -101,7 +113,7 @@ export function ServicesList({ societyId, canManage }: ServicesListProps) {
           ))}
         </select>
         {canManage ? (
-          <label className="flex items-center gap-2 text-sm text-foreground">
+          <label className={checkboxFieldClassName}>
             <input
               type="checkbox"
               className={checkboxClassName}
@@ -117,71 +129,85 @@ export function ServicesList({ societyId, canManage }: ServicesListProps) {
       </div>
 
       {listQuery.isLoading ? (
-        <p className="text-sm text-muted-foreground" role="status">
-          {t("work.loading")}
-        </p>
+        <LoadingSkeleton label={t("work.loading")} variant="list" />
       ) : null}
       {listQuery.isError ? (
-        <p
-          role="alert"
-          className="rounded-lg border border-destructive/25 bg-destructive/10 px-3 py-2 text-sm text-destructive"
-        >
-          {listQuery.error instanceof ApiError
-            ? listQuery.error.message
-            : t("work.loadFailed")}
-        </p>
+        <QueryError
+          message={
+            listQuery.error instanceof ApiError
+              ? listQuery.error.message
+              : t("work.loadFailed")
+          }
+          onRetry={() => void listQuery.refetch()}
+          retryLabel={t("common.retry")}
+        />
       ) : null}
       {!listQuery.isLoading && !listQuery.isError && items.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-input bg-card px-4 py-6 text-sm text-muted-foreground">
-          No service providers match these filters.
-        </p>
+        <EmptyState
+          title="No service providers match these filters"
+          description={
+            canManage
+              ? "Try another search or add a provider for this society."
+              : "Try another search or category."
+          }
+          action={
+            canManage ? (
+              <Link
+                href={`/societies/${societyId}/services/new`}
+                className={primaryActionClassName}
+              >
+                Add provider
+              </Link>
+            ) : undefined
+          }
+        />
       ) : null}
 
-      <ul className="space-y-2">
+      {items.length > 0 ? (
+      <ul className="module-list">
         {items.map((provider) => {
           const whatsapp = provider.whatsappNumber
             ? whatsappHref(provider.whatsappNumber)
             : null;
           return (
             <li key={provider.id}>
-              <div className="rounded-lg border border-border bg-card px-4 py-3">
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div>
-                    <Link
-                      href={`/societies/${societyId}/services/${provider.id}`}
-                      className="text-sm font-medium text-foreground underline-offset-4 hover:underline"
-                    >
-                      {provider.name}
-                    </Link>
-                    <p className="mt-0.5 text-xs text-muted-foreground capitalize">
-                      {formatStatus(provider.category)}
-                      {!provider.isActive ? " · Inactive" : ""}
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap gap-2 text-sm">
+              <div className="list-row flex min-h-14 items-start justify-between gap-3 px-3.5 py-3 sm:px-4">
+                <div className="min-w-0 flex-1 space-y-1">
+                  <Link
+                    href={`/societies/${societyId}/services/${provider.id}`}
+                    className="text-base font-semibold tracking-tight text-foreground underline-offset-4 hover:underline"
+                  >
+                    {provider.name}
+                  </Link>
+                  <p className="text-sm text-muted-foreground capitalize">
+                    {formatStatus(provider.category)}
+                    {!provider.isActive ? " · Inactive" : ""}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2 text-sm">
+                  <a
+                    href={telHref(provider.phone)}
+                    className={secondaryActionClassName}
+                  >
+                    Call
+                  </a>
+                  {whatsapp ? (
                     <a
-                      href={telHref(provider.phone)}
-                      className="rounded-lg border border-border bg-muted px-2 py-1 text-foreground hover:bg-accent"
+                      href={whatsapp}
+                      target="_blank"
+                      rel="noreferrer"
+                      className={secondaryActionClassName}
                     >
-                      Call
+                      WhatsApp
                     </a>
-                    {whatsapp ? (
-                      <a
-                        href={whatsapp}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="rounded-lg border border-border bg-muted px-2 py-1 text-foreground hover:bg-accent"
-                      >
-                        WhatsApp
-                      </a>
-                    ) : null}
-                  </div>
+                  ) : null}
                 </div>
               </div>
             </li>
           );
         })}
       </ul>
+      ) : null}
       <ListPager
         page={listQuery.data?.page ?? page}
         pageSize={listQuery.data?.limit ?? PAGE_SIZE}

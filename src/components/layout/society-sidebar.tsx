@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   Building2,
@@ -20,9 +20,10 @@ import {
 } from "lucide-react";
 import { SignOutButton } from "@/features/auth/components/sign-out-button";
 import { getBrowserAccessToken } from "@/features/auth/browser-session";
-import { fetchAttention } from "@/features/dashboard/api";
 import type { AttentionCounts } from "@/features/dashboard/types";
+
 import { countForNav } from "@/features/shell/attention";
+import { societyNavAttentionHref } from "@/features/shell/attention-links";
 import {
   NAV_GROUPS,
   visibleSocietyNav,
@@ -32,6 +33,7 @@ import {
 } from "@/features/shell/nav-items";
 import { publishSocietyContext } from "@/features/shell/society-context-events";
 import { SOCIETY_NAV_OPEN_EVENT } from "@/features/shell/society-nav-events";
+import { useAttentionCounts } from "@/features/shell/use-attention-counts";
 import { fetchSocieties } from "@/features/societies/api";
 import { useI18n } from "@/i18n/provider";
 import { ApiError } from "@/services/api-client";
@@ -131,6 +133,7 @@ export function SocietySidebar({
       societyId={societyId}
       active={active}
       counts={counts}
+      canManage={canManage}
       collapsed={collapsed}
       onNavigate={() => setOpenPath(null)}
     />
@@ -237,10 +240,43 @@ function SocietySwitcher({
 
   const items = query.data?.items ?? [];
   const known = items.some((item) => item.id === societyId);
-  if (!query.data || items.length < 2) {
+
+  if (query.isLoading) {
+    return (
+      <div className="min-w-0 space-y-1 px-1">
+        <p className="text-xs font-medium text-muted-foreground">
+          {t("shell.yourSocieties")}
+        </p>
+        <p className="text-sm text-muted-foreground" role="status">
+          {t("common.loading")}
+        </p>
+      </div>
+    );
+  }
+
+  if (query.isError) {
+    return (
+      <div className="min-w-0 space-y-1 px-1">
+        <p className="text-xs font-medium text-muted-foreground">
+          {t("shell.yourSocieties")}
+        </p>
+        <p className="truncate text-sm font-semibold">{societyName}</p>
+        <Link
+          href="/societies"
+          className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline md:min-h-0"
+        >
+          {t("shell.allSocieties")}
+        </Link>
+      </div>
+    );
+  }
+
+  if (items.length < 2) {
     return (
       <div className="min-w-0 px-1">
-        <p className="text-xs font-medium text-muted-foreground">{t("common.society")}</p>
+        <p className="text-xs font-medium text-muted-foreground">
+          {t("shell.yourSocieties")}
+        </p>
         <p className="truncate text-sm font-semibold">{societyName}</p>
       </div>
     );
@@ -248,9 +284,11 @@ function SocietySwitcher({
 
   return (
     <label className="block min-w-0">
-      <span className="px-1 text-xs font-medium text-muted-foreground">{t("shell.switchSociety")}</span>
+      <span className="px-1 text-xs font-medium text-muted-foreground">
+        {t("shell.yourSocieties")}
+      </span>
       <select
-        className="mt-1 h-10 w-full truncate rounded-lg border border-sidebar-border bg-card px-2 text-sm font-medium text-foreground"
+        className="mt-1 h-11 w-full truncate rounded-lg border border-sidebar-border bg-card px-2 text-sm font-medium text-foreground"
         value={societyId}
         aria-label={t("shell.switchSociety")}
         onChange={(event) => {
@@ -264,8 +302,11 @@ function SocietySwitcher({
           </option>
         ))}
       </select>
-      {query.data.total > items.length ? (
-        <Link href="/societies" className="mt-1 block px-1 text-xs font-medium text-primary hover:underline">
+      {query.data && query.data.total > items.length ? (
+        <Link
+          href="/societies"
+          className="mt-1 inline-flex min-h-11 items-center px-1 text-sm font-medium text-primary hover:underline md:min-h-0"
+        >
           {t("shell.allSocieties")}
         </Link>
       ) : null}
@@ -273,35 +314,12 @@ function SocietySwitcher({
   );
 }
 
-function useAttentionCounts(societyId: string): AttentionCounts | undefined {
-  const queryClient = useQueryClient();
-  useEffect(() => {
-    function refresh() {
-      void queryClient.invalidateQueries({ queryKey: ["attention", societyId] });
-    }
-    window.addEventListener("hb-attention-refresh", refresh);
-    return () => window.removeEventListener("hb-attention-refresh", refresh);
-  }, [queryClient, societyId]);
-
-  const query = useQuery({
-    queryKey: ["attention", societyId],
-    refetchInterval: 30_000,
-    refetchOnWindowFocus: true,
-    queryFn: async () => {
-      const token = await getBrowserAccessToken();
-      if (!token) throw new ApiError("Sign in required", 401, "UNAUTHORIZED");
-      return fetchAttention(token, societyId);
-    },
-  });
-
-  return query.data?.counts;
-}
-
 function NavLinks({
   items,
   societyId,
   active,
   counts,
+  canManage,
   collapsed,
   onNavigate,
 }: {
@@ -309,6 +327,7 @@ function NavLinks({
   societyId: string;
   active: SocietyNavKey;
   counts: AttentionCounts | undefined;
+  canManage: boolean;
   collapsed: boolean;
   onNavigate: () => void;
 }) {
@@ -335,18 +354,23 @@ function NavLinks({
                 const count = countForNav(item.key, counts);
                 const translated = t(`nav.${item.key}`);
                 const label = translated === `nav.${item.key}` ? item.label : translated;
+                const href = societyNavAttentionHref(societyId, item.key, {
+                  canManage,
+                  attentionCount: count,
+                  baseHref: item.href(societyId),
+                });
                 return (
                   <li key={item.key}>
                     <Link
-                      href={item.href(societyId)}
+                      href={href}
                       title={collapsed ? label : undefined}
                       aria-current={isActive ? "page" : undefined}
                       aria-label={count > 0 ? `${label}, ${t("nav.pending", { count })}` : label}
                       onClick={onNavigate}
                       className={
                         isActive
-                          ? "relative flex min-h-10 items-center gap-2.5 rounded-lg bg-sidebar-accent px-3 text-sm font-semibold text-sidebar-accent-foreground shadow-[inset_2px_0_0_var(--theme-nav-indicator)]"
-                          : "relative flex min-h-10 items-center gap-2.5 rounded-lg px-3 text-sm font-medium text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                          ? "relative flex min-h-11 items-center gap-2.5 rounded-lg bg-sidebar-accent px-3 text-sm font-semibold text-sidebar-accent-foreground shadow-[inset_2px_0_0_var(--theme-nav-indicator)] md:min-h-10"
+                          : "relative flex min-h-11 items-center gap-2.5 rounded-lg px-3 text-sm font-medium text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground md:min-h-10"
                       }
                     >
                       <Icon aria-hidden className="size-4 shrink-0" />

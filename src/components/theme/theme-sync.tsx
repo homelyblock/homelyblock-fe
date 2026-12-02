@@ -1,13 +1,17 @@
 "use client";
 
 import { useEffect } from "react";
-import { applyTheme, THEME_STORAGE_KEY, type ThemeChoice } from "./theme-switcher";
+import {
+  applyTheme,
+  resolveThemeChoice,
+  THEME_STORAGE_KEY,
+} from "./appearance-theme";
 
 export function ThemeSync() {
   useEffect(() => {
-    const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
-    const choice: ThemeChoice =
-      stored === "light" || stored === "dark" || stored === "system" ? stored : "system";
+    const choice = resolveThemeChoice(
+      window.localStorage.getItem(THEME_STORAGE_KEY),
+    );
     applyTheme(choice);
     if (choice !== "system") return;
     const media = window.matchMedia("(prefers-color-scheme: dark)");

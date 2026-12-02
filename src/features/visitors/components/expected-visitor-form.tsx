@@ -4,6 +4,7 @@ import { useSubmitGuard } from "@/lib/use-submit-guard";
 import { useRouter } from "next/navigation";
 import { preservedSubmit } from "@/lib/form-submit";
 import { useState } from "react";
+import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { textareaClassName } from "@/components/ui/control";
 import { AuthStatus } from "@/features/auth/components/auth-status";
@@ -26,13 +27,29 @@ export function ExpectedVisitorForm({ societyId }: ExpectedVisitorFormProps) {
   const [status, setStatus] = useState<"idle" | "error" | "success">("idle");
   const [message, setMessage] = useState<string | undefined>();
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
+  const [visitorName, setVisitorName] = useState("");
+  const [visitorPhone, setVisitorPhone] = useState("");
+  const [purpose, setPurpose] = useState("");
+  const [expectedAt, setExpectedAt] = useState("");
+  const [vehicleNumber, setVehicleNumber] = useState("");
+  const [notes, setNotes] = useState("");
 
-  function onSubmit(formData: FormData) {
+  function resetCreateFields() {
+    setVisitorName("");
+    setVisitorPhone("");
+    setPurpose("");
+    setExpectedAt("");
+    setVehicleNumber("");
+    setNotes("");
+    setFieldErrors({});
+  }
+
+  function onSubmit(formData: FormData, form: HTMLFormElement) {
     const localExpected = String(formData.get("expectedAt") || "");
-    const expectedAt = localExpected
+    const expectedAtIso = localExpected
       ? indiaDateTimeLocalToIso(localExpected)
       : "";
-    if (localExpected && !expectedAt) {
+    if (localExpected && !expectedAtIso) {
       setFieldErrors({ expectedAt: ["Enter a valid date and time."] });
       setStatus("error");
       setMessage("Enter a valid date and time.");
@@ -43,7 +60,7 @@ export function ExpectedVisitorForm({ societyId }: ExpectedVisitorFormProps) {
       visitorName: formData.get("visitorName"),
       visitorPhone: formData.get("visitorPhone"),
       purpose: formData.get("purpose"),
-      expectedAt,
+      expectedAt: expectedAtIso,
       vehicleNumber: formData.get("vehicleNumber") || "",
       notes: formData.get("notes") || "",
     });
@@ -77,6 +94,8 @@ export function ExpectedVisitorForm({ societyId }: ExpectedVisitorFormProps) {
             : {}),
           ...(parsed.data.notes ? { notes: parsed.data.notes } : {}),
         });
+        resetCreateFields();
+        form.reset();
         setStatus("success");
         setMessage("Visitor registered.");
         router.push(`/societies/${societyId}/visitors/${created.id}`);
@@ -93,69 +112,78 @@ export function ExpectedVisitorForm({ societyId }: ExpectedVisitorFormProps) {
   }
 
   return (
-    <form
-      noValidate onSubmit={preservedSubmit(onSubmit)}
-      className="space-y-4 rounded-lg border border-border bg-card px-5 py-5"
-    >
-      <div>
-        <h2 className="text-xl font-semibold tracking-tight text-foreground">
-          Register expected visitor
-        </h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Linked to your active unit membership. Requests start as pending.
-        </p>
-      </div>
-
-      <Field
-        id="visitor-name"
-        name="visitorName"
-        label={t("forms.visitorName")}
-        error={fieldErrors.visitorName}
+    <div className="space-y-4 sm:space-y-5">
+      <PageHeader
+        title="Register expected visitor"
+        description="Linked to your active unit membership. Requests start as pending."
       />
-      <Field
-        id="visitor-phone"
-        name="visitorPhone"
-        label={t("forms.phone")}
-        error={fieldErrors.visitorPhone}
-      />
-      <Field
-        id="visitor-purpose"
-        name="purpose"
-        label={t("forms.purpose")}
-        error={fieldErrors.purpose}
-      />
-      <Field
-        id="visitor-expected"
-        name="expectedAt"
-        label={t("forms.expectedAt")}
-        type="datetime-local"
-        error={fieldErrors.expectedAt}
-      />
-      <Field
-        id="visitor-vehicle"
-        name="vehicleNumber"
-        label={t("forms.vehicleOptional")}
-        error={fieldErrors.vehicleNumber}
-      />
-      <div className="space-y-1.5">
-        <label
-          htmlFor="visitor-notes"
-          className="block text-sm font-medium text-foreground"
-        >
-          Notes (optional)
-        </label>
-        <textarea
-          id="visitor-notes"
-          name="notes"
-          rows={3}
-          className={textareaClassName}
-        />
-      </div>
-
       <AuthStatus status={status} message={message} />
-      <Button type="submit" disabled={pending}>
-        {pending ? "Saving…" : "Register visitor"}
-      </Button>
-    </form>
+      <form
+        noValidate
+        onSubmit={preservedSubmit(onSubmit)}
+        className="surface-card space-y-4 px-4 py-4 sm:px-5 sm:py-5"
+      >
+        <Field
+          id="visitor-name"
+          name="visitorName"
+          label={t("forms.visitorName")}
+          value={visitorName}
+          onChange={(event) => setVisitorName(event.target.value)}
+          error={fieldErrors.visitorName}
+        />
+        <Field
+          id="visitor-phone"
+          name="visitorPhone"
+          label={t("forms.phone")}
+          value={visitorPhone}
+          onChange={(event) => setVisitorPhone(event.target.value)}
+          error={fieldErrors.visitorPhone}
+        />
+        <Field
+          id="visitor-purpose"
+          name="purpose"
+          label={t("forms.purpose")}
+          value={purpose}
+          onChange={(event) => setPurpose(event.target.value)}
+          error={fieldErrors.purpose}
+        />
+        <Field
+          id="visitor-expected"
+          name="expectedAt"
+          label={t("forms.expectedAt")}
+          type="datetime-local"
+          value={expectedAt}
+          onChange={(event) => setExpectedAt(event.target.value)}
+          error={fieldErrors.expectedAt}
+        />
+        <Field
+          id="visitor-vehicle"
+          name="vehicleNumber"
+          label={t("forms.vehicleOptional")}
+          value={vehicleNumber}
+          onChange={(event) => setVehicleNumber(event.target.value)}
+          error={fieldErrors.vehicleNumber}
+        />
+        <div className="space-y-1.5">
+          <label
+            htmlFor="visitor-notes"
+            className="block text-sm font-medium text-foreground"
+          >
+            Notes (optional)
+          </label>
+          <textarea
+            id="visitor-notes"
+            name="notes"
+            rows={3}
+            value={notes}
+            onChange={(event) => setNotes(event.target.value)}
+            className={textareaClassName}
+          />
+        </div>
+        <Button type="submit" disabled={pending}>
+          {pending ? "Saving…" : "Register visitor"}
+        </Button>
+      </form>
+    </div>
   );
 }

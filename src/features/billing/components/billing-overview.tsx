@@ -2,9 +2,19 @@
 
 import Link from "next/link";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { PageHeader } from "@/components/layout/page-header";
+import {
+  EmptyState,
+  LoadingSkeleton,
+  QueryError,
+} from "@/components/layout/status-views";
 import { StatusBadge } from "@/components/ui/badge";
-import { filterControlClassName } from "@/components/ui/control";
+import {
+  filterControlClassName,
+  primaryActionClassName,
+  secondaryActionClassName,
+} from "@/components/ui/control";
 import { ListPager } from "@/components/ui/list-pager";
 import { formatStatus } from "@/components/ui/status-tone";
 import { getBrowserAccessToken } from "@/features/auth/browser-session";
@@ -12,7 +22,9 @@ import { useI18n } from "@/i18n/provider";
 import { ApiError } from "@/services/api-client";
 import { fetchBillingDashboard, fetchBills } from "../api";
 import { formatDate } from "@/lib/format-date";
+import { useListStatusParam } from "@/lib/use-list-status-param";
 import { formatMoney, formatPeriod } from "../format";
+import { billingListOmitsPeriod } from "../list-scope";
 import type { BillStatus } from "../types";
 
 const PAGE_SIZE = 20;
@@ -46,14 +58,32 @@ type BillingOverviewProps = {
   canManage: boolean;
 };
 
-export function BillingOverview({ societyId, canManage }: BillingOverviewProps) {
+export function BillingOverview(props: BillingOverviewProps) {
+  const { t } = useI18n();
+  return (
+    <Suspense
+      fallback={<LoadingSkeleton label={t("work.loading")} variant="list" />}
+    >
+      <BillingOverviewInner {...props} />
+    </Suspense>
+  );
+}
+
+function BillingOverviewInner({ societyId, canManage }: BillingOverviewProps) {
   const { t } = useI18n();
   const now = useMemo(() => new Date(), []);
   const [periodYear, setPeriodYear] = useState(now.getFullYear());
   const [periodMonth, setPeriodMonth] = useState(now.getMonth() + 1);
-  const [status, setStatus] = useState<BillStatus | "">("");
+  const allowedStatuses = canManage ? BILL_STATUSES : RESIDENT_BILL_STATUSES;
+  const { status, setStatus } = useListStatusParam(allowedStatuses);
   const [page, setPage] = useState(1);
   const periodOk = validPeriod(periodYear, periodMonth);
+  const omitPeriod = billingListOmitsPeriod(status);
+  const listReady = omitPeriod || periodOk;
+
+  useEffect(() => {
+    setPage(1);
+  }, [status, omitPeriod]);
 
   const dashboardQuery = useQuery({
     queryKey: ["billing-dashboard", societyId, periodYear, periodMonth],
@@ -74,12 +104,12 @@ export function BillingOverview({ societyId, canManage }: BillingOverviewProps) 
     queryKey: [
       "maintenance-bills",
       societyId,
-      periodYear,
-      periodMonth,
+      omitPeriod ? "all-periods" : periodYear,
+      omitPeriod ? "all-periods" : periodMonth,
       status || "all",
       page,
     ],
-    enabled: periodOk,
+    enabled: listReady,
     placeholderData: keepPreviousData,
     queryFn: async () => {
       const token = await getBrowserAccessToken();
@@ -87,8 +117,9 @@ export function BillingOverview({ societyId, canManage }: BillingOverviewProps) 
         throw new ApiError("Sign in required", 401, "UNAUTHORIZED");
       }
       return fetchBills(token, societyId, {
-        periodYear,
-        periodMonth,
+        ...(omitPeriod
+          ? {}
+          : { periodYear, periodMonth }),
         status: status || undefined,
         page,
         limit: PAGE_SIZE,
@@ -110,33 +141,31 @@ export function BillingOverview({ societyId, canManage }: BillingOverviewProps) 
   }, [billsQuery.data?.items]);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-semibold tracking-tight text-foreground">
-            {canManage ? t("work.billingTitle") : t("work.billsMine")}
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {canManage ? t("work.billingAdminHelp") : t("work.billingResidentHelp")}
-          </p>
-        </div>
-        {canManage ? (
-          <div className="flex flex-wrap gap-2">
-            <Link
-              href={`/societies/${societyId}/billing/config`}
-              className="rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium text-foreground hover:bg-muted/60"
-            >
-              Configuration
-            </Link>
-            <Link
-              href={`/societies/${societyId}/billing/generate`}
-              className="rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-[var(--theme-primary-hover)]"
-            >
-              Generate bills
-            </Link>
-          </div>
-        ) : null}
-      </div>
+    <div className="module-stack">
+      <PageHeader
+        title={canManage ? t("work.billingTitle") : t("work.billsMine")}
+        description={
+          canManage ? t("work.billingAdminHelp") : t("work.billingResidentHelp")
+        }
+        actions={
+          canManage ? (
+            <>
+              <Link
+                href={`/societies/${societyId}/billing/config`}
+                className={secondaryActionClassName}
+              >
+                Configuration
+              </Link>
+              <Link
+                href={`/societies/${societyId}/billing/generate`}
+                className={primaryActionClassName}
+              >
+                Generate bills
+              </Link>
+            </>
+          ) : undefined
+        }
+      />
 
       <div className="flex flex-wrap gap-3">
         <div className="space-y-1.5">
@@ -152,6 +181,8 @@ export function BillingOverview({ societyId, canManage }: BillingOverviewProps) 
             min={2000}
             max={2100}
             value={periodYear}
+            disabled={omitPeriod}
+            aria-disabled={omitPeriod}
             onChange={(event) => {
               const next = event.target.value === "" ? 0 : Number(event.target.value);
               setPeriodYear(Number.isFinite(next) ? next : 0);
@@ -170,6 +201,8 @@ export function BillingOverview({ societyId, canManage }: BillingOverviewProps) 
           <select
             id="billing-period-month"
             value={periodMonth}
+            disabled={omitPeriod}
+            aria-disabled={omitPeriod}
             onChange={(event) => {
               setPeriodMonth(Number(event.target.value));
               setPage(1);
@@ -200,12 +233,11 @@ export function BillingOverview({ societyId, canManage }: BillingOverviewProps) 
             value={status}
             onChange={(event) => {
               setStatus(event.target.value as BillStatus | "");
-              setPage(1);
             }}
             className={filterControlClassName}
           >
             <option value="">{t("work.all")}</option>
-            {(canManage ? BILL_STATUSES : RESIDENT_BILL_STATUSES).map((value) => (
+            {allowedStatuses.map((value) => (
               <option key={value} value={value}>
                 {formatStatus(value)}
               </option>
@@ -213,23 +245,28 @@ export function BillingOverview({ societyId, canManage }: BillingOverviewProps) 
           </select>
         </div>
       </div>
+      {omitPeriod ? (
+        <p className="text-sm text-muted-foreground" role="status">
+          Showing overdue invoices across all billing periods. Clear the status
+          filter to return to a single period.
+        </p>
+      ) : null}
 
       {canManage ? (
         <section aria-label="Billing dashboard" className="space-y-3">
           {dashboardQuery.isLoading ? (
-            <p className="text-sm text-muted-foreground" role="status">
-              {t("work.loading")}
-            </p>
+            <LoadingSkeleton label={t("work.loading")} variant="list" />
           ) : null}
           {dashboardQuery.isError ? (
-            <p
-              role="alert"
-              className="rounded-lg border border-destructive/25 bg-destructive/10 px-3 py-2 text-sm text-destructive"
-            >
-              {dashboardQuery.error instanceof ApiError
-                ? dashboardQuery.error.message
-                : t("work.loadFailed")}
-            </p>
+            <QueryError
+              message={
+                dashboardQuery.error instanceof ApiError
+                  ? dashboardQuery.error.message
+                  : t("work.loadFailed")
+              }
+              onRetry={() => void dashboardQuery.refetch()}
+              retryLabel={t("common.retry")}
+            />
           ) : null}
           {dashboardQuery.data ? (
             <div className="grid gap-3 sm:grid-cols-2">
@@ -241,7 +278,7 @@ export function BillingOverview({ societyId, canManage }: BillingOverviewProps) 
               ].map(([label, value]) => (
                 <div
                   key={label}
-                  className="rounded-lg border border-border bg-card px-4 py-3"
+                  className="metric-tile"
                 >
                   <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                     {label}
@@ -251,7 +288,7 @@ export function BillingOverview({ societyId, canManage }: BillingOverviewProps) 
                   </p>
                 </div>
               ))}
-              <div className="rounded-lg border border-border bg-card px-4 py-3 sm:col-span-2">
+              <div className="metric-tile sm:col-span-2">
                 <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                   Invoice counts
                 </p>
@@ -265,7 +302,7 @@ export function BillingOverview({ societyId, canManage }: BillingOverviewProps) 
           ) : null}
         </section>
       ) : (
-        <div className="rounded-lg border border-border bg-card px-4 py-3">
+        <div className="metric-tile">
           <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
             Outstanding dues
             {(billsQuery.data?.total ?? 0) > (billsQuery.data?.items.length ?? 0)
@@ -283,59 +320,81 @@ export function BillingOverview({ societyId, canManage }: BillingOverviewProps) 
       <section aria-label="Invoices" className="space-y-3">
         <h3 className="text-base font-semibold text-foreground">
           Invoices
-          {periodOk ? ` · ${formatPeriod(periodYear, periodMonth)}` : ""}
+          {omitPeriod
+            ? " · Overdue · all periods"
+            : periodOk
+              ? ` · ${formatPeriod(periodYear, periodMonth)}`
+              : ""}
         </h3>
-        {!periodOk ? (
+        {!omitPeriod && !periodOk ? (
           <p className="text-sm text-muted-foreground">
             Enter a year from 2000 to 2100 to load invoices.
           </p>
         ) : null}
         {billsQuery.isLoading ? (
-          <p className="text-sm text-muted-foreground" role="status">
-            {t("work.loading")}
-          </p>
+          <LoadingSkeleton label={t("work.loading")} variant="list" />
         ) : null}
         {billsQuery.isError ? (
-          <p
-            role="alert"
-            className="rounded-lg border border-destructive/25 bg-destructive/10 px-3 py-2 text-sm text-destructive"
-          >
-            {billsQuery.error instanceof ApiError
-              ? billsQuery.error.message
-              : t("work.loadFailed")}
-          </p>
+          <QueryError
+            message={
+              billsQuery.error instanceof ApiError
+                ? billsQuery.error.message
+                : t("work.loadFailed")
+            }
+            onRetry={() => void billsQuery.refetch()}
+            retryLabel={t("common.retry")}
+          />
         ) : null}
         {!billsQuery.isLoading &&
         !billsQuery.isError &&
-        periodOk &&
+        listReady &&
         (billsQuery.data?.items.length ?? 0) === 0 ? (
-          <p className="rounded-lg border border-dashed border-input bg-card px-4 py-6 text-sm text-muted-foreground">
-            No invoices for this period.
-          </p>
+          <EmptyState
+            title={
+              omitPeriod
+                ? "No overdue invoices"
+                : "No invoices for this period"
+            }
+            description={
+              omitPeriod
+                ? "Clear the status filter to browse a billing period."
+                : canManage
+                  ? "Generate bills for this period or choose another month."
+                  : "Choose another month or check back later."
+            }
+          />
         ) : null}
-        <ul className="space-y-2">
+        {(billsQuery.data?.items.length ?? 0) > 0 ? (
+        <ul className="module-list">
           {(billsQuery.data?.items ?? []).map((bill) => (
             <li key={bill.id}>
               <Link
                 href={`/societies/${societyId}/billing/bills/${bill.id}`}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-card px-4 py-3 hover:bg-muted/60"
+                className="list-row group flex min-h-14 items-start justify-between gap-3 px-3.5 py-3 transition-colors hover:bg-muted/50 sm:px-4"
               >
-                <div>
-                  <p className="text-sm font-medium text-foreground">
-                    {bill.invoiceNumber}
-                    {bill.buildingCode || bill.unitNumber
-                      ? ` · ${bill.buildingCode ?? ""}-${bill.unitNumber ?? ""}`
+                <div className="min-w-0 flex-1 space-y-1">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <p className="text-base font-semibold tracking-tight text-foreground">
+                      {bill.invoiceNumber}
+                      {bill.buildingCode || bill.unitNumber
+                        ? ` · ${bill.buildingCode ?? ""}-${bill.unitNumber ?? ""}`
+                        : ""}
+                    </p>
+                    <StatusBadge value={bill.status} />
+                  </div>
+                  <p className="text-sm text-muted-foreground">
+                    {omitPeriod
+                      ? `${formatPeriod(bill.periodYear, bill.periodMonth)} · `
                       : ""}
-                  </p>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    Due {formatDate(bill.dueDate)} · Total {formatMoney(bill.totalAmount)}
+                    Due {formatDate(bill.dueDate)} · Total{" "}
+                    {formatMoney(bill.totalAmount)}
                   </p>
                 </div>
-                <StatusBadge value={bill.status} />
               </Link>
             </li>
           ))}
         </ul>
+        ) : null}
         <ListPager
           page={billsQuery.data?.page ?? page}
           pageSize={billsQuery.data?.limit ?? PAGE_SIZE}

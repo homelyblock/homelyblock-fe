@@ -124,7 +124,7 @@ export function ThemeEditorForm({
       onSubmit={form.handleSubmit(onSubmit)}
     >
       <div className="space-y-6">
-        <div className="space-y-4">
+        <div className="surface-card space-y-4 px-4 py-4 sm:px-5 sm:py-5">
           <div className="space-y-1.5">
             <label htmlFor="theme-name" className="text-sm font-medium">
               Theme name
@@ -154,7 +154,10 @@ export function ThemeEditorForm({
         </div>
 
         {THEME_COLOR_GROUPS.map((group) => (
-          <section key={group.id} className="space-y-3">
+          <section
+            key={group.id}
+            className="surface-card space-y-3 px-4 py-4 sm:px-5 sm:py-5"
+          >
             <h2 className="text-sm font-semibold text-foreground">{group.label}</h2>
             <div className="grid gap-4 sm:grid-cols-2">
               {group.keys.map((key) => (

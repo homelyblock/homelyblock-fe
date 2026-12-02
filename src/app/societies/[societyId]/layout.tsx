@@ -54,7 +54,7 @@ export default async function SocietyLayout({
             me.platformRole === "PLATFORM_OWNER" ? "/admin/sign-in" : "/sign-in"
           }
         />
-        <div className="motion-rise min-w-0 flex-1 px-4 py-6 pb-[calc(4.5rem+env(safe-area-inset-bottom))] sm:px-6 md:pb-6 lg:px-10">
+        <div className="motion-rise min-w-0 flex-1 px-4 py-4 pb-[calc(4.5rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-6 md:pb-6 lg:px-10">
           <div className="w-full">{children}</div>
         </div>
       </div>

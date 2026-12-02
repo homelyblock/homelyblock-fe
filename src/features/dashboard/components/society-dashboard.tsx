@@ -1,6 +1,7 @@
 "use client";
 
 import { SocietyDetailView } from "@/features/societies/components/society-detail";
+import { useI18n } from "@/i18n/provider";
 import { AdminDashboardPanel } from "./admin-dashboard";
 import { ResidentDashboardPanel } from "./resident-dashboard";
 
@@ -15,13 +16,15 @@ export function SocietyDashboard({
   mode,
   canEditProfile,
 }: SocietyDashboardProps) {
+  const { t } = useI18n();
+
   if (mode === "admin") {
     return (
       <div className="space-y-10">
         <AdminDashboardPanel societyId={societyId} />
-        <details className="rounded-lg border border-border bg-card px-4 py-3">
-          <summary className="cursor-pointer text-sm font-medium text-foreground">
-            Society profile settings
+        <details className="rounded-xl border border-border bg-card px-4 py-3">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center text-sm font-semibold text-foreground [&::-webkit-details-marker]:hidden">
+            {t("dashboard.societyProfileSettings")}
           </summary>
           <div className="mt-4">
             <SocietyDetailView societyId={societyId} canEdit={canEditProfile} />

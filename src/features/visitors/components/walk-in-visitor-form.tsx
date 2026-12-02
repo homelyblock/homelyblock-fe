@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { preservedSubmit } from "@/lib/form-submit";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { PageHeader } from "@/components/layout/page-header";
 import { OptionSearch } from "@/components/ui/option-search";
 import { Button } from "@/components/ui/button";
 import { controlClassName, textareaClassName } from "@/components/ui/control";
@@ -30,6 +31,13 @@ export function WalkInVisitorForm({ societyId }: WalkInVisitorFormProps) {
   const [message, setMessage] = useState<string | undefined>();
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   const [unitSearch, setUnitSearch] = useState("");
+  const [unitId, setUnitId] = useState("");
+  const [visitorName, setVisitorName] = useState("");
+  const [visitorPhone, setVisitorPhone] = useState("");
+  const [purpose, setPurpose] = useState("");
+  const [expectedAt, setExpectedAt] = useState("");
+  const [vehicleNumber, setVehicleNumber] = useState("");
+  const [notes, setNotes] = useState("");
 
   const unitsQuery = useQuery({
     queryKey: ["units", societyId, "all", unitSearch],
@@ -45,12 +53,24 @@ export function WalkInVisitorForm({ societyId }: WalkInVisitorFormProps) {
     },
   });
 
-  function onSubmit(formData: FormData) {
+  function resetCreateFields() {
+    setUnitSearch("");
+    setUnitId("");
+    setVisitorName("");
+    setVisitorPhone("");
+    setPurpose("");
+    setExpectedAt("");
+    setVehicleNumber("");
+    setNotes("");
+    setFieldErrors({});
+  }
+
+  function onSubmit(formData: FormData, form: HTMLFormElement) {
     const localExpected = String(formData.get("expectedAt") || "");
-    const expectedAt = localExpected
+    const expectedAtIso = localExpected
       ? indiaDateTimeLocalToIso(localExpected)
       : "";
-    if (localExpected && !expectedAt) {
+    if (localExpected && !expectedAtIso) {
       setFieldErrors({ expectedAt: ["Enter a valid date and time."] });
       setStatus("error");
       setMessage("Enter a valid date and time.");
@@ -62,7 +82,7 @@ export function WalkInVisitorForm({ societyId }: WalkInVisitorFormProps) {
       visitorName: formData.get("visitorName"),
       visitorPhone: formData.get("visitorPhone"),
       purpose: formData.get("purpose"),
-      expectedAt,
+      expectedAt: expectedAtIso,
       vehicleNumber: formData.get("vehicleNumber") || "",
       notes: formData.get("notes") || "",
     });
@@ -99,6 +119,8 @@ export function WalkInVisitorForm({ societyId }: WalkInVisitorFormProps) {
             : {}),
           ...(parsed.data.notes ? { notes: parsed.data.notes } : {}),
         });
+        resetCreateFields();
+        form.reset();
         setStatus("success");
         setMessage("Walk-in registered as pending resident approval.");
         router.push(`/societies/${societyId}/visitors/${created.id}`);
@@ -115,111 +137,122 @@ export function WalkInVisitorForm({ societyId }: WalkInVisitorFormProps) {
   }
 
   return (
-    <form
-      noValidate onSubmit={preservedSubmit(onSubmit)}
-      className="space-y-4 rounded-lg border border-border bg-card px-5 py-5"
-    >
-      <div>
-        <h2 className="text-xl font-semibold tracking-tight text-foreground">
-          Register walk-in visitor
-        </h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {t("work.walkInHelp")}
-        </p>
-      </div>
-
-      <div className="space-y-1.5">
-        <label
-          htmlFor="walkin-unit"
-          className="block text-sm font-medium text-foreground"
-        >
-          {t("work.unit")}
-        </label>
-        <OptionSearch
-          id="walkin-unit-search"
-          label={t("work.findUnit")}
-          value={unitSearch}
-          onChange={setUnitSearch}
-          total={unitsQuery.data?.total}
-          shown={unitsQuery.data?.items.length}
-        />
-        <select
-          id="walkin-unit"
-          name="unitId"
-          defaultValue=""
-          className={controlClassName}
-        >
-          <option value="" disabled>
-            {t("work.selectUnit")}
-          </option>
-          {(unitsQuery.data?.items ?? []).map((unit) => (
-            <option key={unit.id} value={unit.id}>
-              {unit.unitNumber}
-            </option>
-          ))}
-        </select>
-        {unitsQuery.isError ? (
-          <p className="text-sm text-destructive" role="alert">
-            {unitsQuery.error instanceof ApiError
-              ? unitsQuery.error.message
-              : "Unable to load units."}
-          </p>
-        ) : null}
-        {fieldErrors.unitId?.length ? (
-          <p className="text-sm text-destructive">{fieldErrors.unitId[0]}</p>
-        ) : null}
-      </div>
-
-      <Field
-        id="walkin-name"
-        name="visitorName"
-        label={t("forms.visitorName")}
-        error={fieldErrors.visitorName}
+    <div className="space-y-4 sm:space-y-5">
+      <PageHeader
+        title="Register walk-in visitor"
+        description={t("work.walkInHelp")}
       />
-      <Field
-        id="walkin-phone"
-        name="visitorPhone"
-        label={t("forms.phone")}
-        error={fieldErrors.visitorPhone}
-      />
-      <Field
-        id="walkin-purpose"
-        name="purpose"
-        label={t("forms.purpose")}
-        error={fieldErrors.purpose}
-      />
-      <Field
-        id="walkin-expected"
-        name="expectedAt"
-        label={t("forms.expectedOptional")}
-        type="datetime-local"
-        error={fieldErrors.expectedAt}
-      />
-      <Field
-        id="walkin-vehicle"
-        name="vehicleNumber"
-        label={t("forms.vehicleOptional")}
-        error={fieldErrors.vehicleNumber}
-      />
-      <div className="space-y-1.5">
-        <label
-          htmlFor="walkin-notes"
-          className="block text-sm font-medium text-foreground"
-        >
-          Notes (optional)
-        </label>
-        <textarea
-          id="walkin-notes"
-          name="notes"
-          rows={3}
-          className={textareaClassName}
-        />
-      </div>
-
       <AuthStatus status={status} message={message} />
-      <Button type="submit" disabled={pending || unitsQuery.isError}>
-        {pending ? "Saving…" : "Register walk-in"}
-      </Button>
-    </form>
+      <form
+        noValidate
+        onSubmit={preservedSubmit(onSubmit)}
+        className="surface-card space-y-4 px-4 py-4 sm:px-5 sm:py-5"
+      >
+        <div className="space-y-1.5">
+          <label
+            htmlFor="walkin-unit"
+            className="block text-sm font-medium text-foreground"
+          >
+            {t("work.unit")}
+          </label>
+          <OptionSearch
+            id="walkin-unit-search"
+            label={t("work.findUnit")}
+            value={unitSearch}
+            onChange={setUnitSearch}
+            total={unitsQuery.data?.total}
+            shown={unitsQuery.data?.items.length}
+            requireSubmit
+          />
+          <select
+            id="walkin-unit"
+            name="unitId"
+            value={unitId}
+            onChange={(event) => setUnitId(event.target.value)}
+            className={controlClassName}
+          >
+            <option value="" disabled>
+              {t("work.selectUnit")}
+            </option>
+            {(unitsQuery.data?.items ?? []).map((unit) => (
+              <option key={unit.id} value={unit.id}>
+                {unit.unitNumber}
+              </option>
+            ))}
+          </select>
+          {unitsQuery.isError ? (
+            <p className="text-sm text-destructive" role="alert">
+              {unitsQuery.error instanceof ApiError
+                ? unitsQuery.error.message
+                : "Unable to load units."}
+            </p>
+          ) : null}
+          {fieldErrors.unitId?.length ? (
+            <p className="text-sm text-destructive">{fieldErrors.unitId[0]}</p>
+          ) : null}
+        </div>
+
+        <Field
+          id="walkin-name"
+          name="visitorName"
+          label={t("forms.visitorName")}
+          value={visitorName}
+          onChange={(event) => setVisitorName(event.target.value)}
+          error={fieldErrors.visitorName}
+        />
+        <Field
+          id="walkin-phone"
+          name="visitorPhone"
+          label={t("forms.phone")}
+          value={visitorPhone}
+          onChange={(event) => setVisitorPhone(event.target.value)}
+          error={fieldErrors.visitorPhone}
+        />
+        <Field
+          id="walkin-purpose"
+          name="purpose"
+          label={t("forms.purpose")}
+          value={purpose}
+          onChange={(event) => setPurpose(event.target.value)}
+          error={fieldErrors.purpose}
+        />
+        <Field
+          id="walkin-expected"
+          name="expectedAt"
+          label={t("forms.expectedOptional")}
+          type="datetime-local"
+          value={expectedAt}
+          onChange={(event) => setExpectedAt(event.target.value)}
+          error={fieldErrors.expectedAt}
+        />
+        <Field
+          id="walkin-vehicle"
+          name="vehicleNumber"
+          label={t("forms.vehicleOptional")}
+          value={vehicleNumber}
+          onChange={(event) => setVehicleNumber(event.target.value)}
+          error={fieldErrors.vehicleNumber}
+        />
+        <div className="space-y-1.5">
+          <label
+            htmlFor="walkin-notes"
+            className="block text-sm font-medium text-foreground"
+          >
+            Notes (optional)
+          </label>
+          <textarea
+            id="walkin-notes"
+            name="notes"
+            rows={3}
+            value={notes}
+            onChange={(event) => setNotes(event.target.value)}
+            className={textareaClassName}
+          />
+        </div>
+        <Button type="submit" disabled={pending || unitsQuery.isError}>
+          {pending ? "Saving…" : "Register walk-in"}
+        </Button>
+      </form>
+    </div>
   );
 }

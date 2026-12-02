@@ -4,7 +4,14 @@ import { useSubmitGuard } from "@/lib/use-submit-guard";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { preservedSubmit } from "@/lib/form-submit";
 import { useState } from "react";
+import { PageHeader } from "@/components/layout/page-header";
+import {
+  EmptyState,
+  LoadingSkeleton,
+  QueryError,
+} from "@/components/layout/status-views";
 import { Button } from "@/components/ui/button";
+import { filterControlClassName } from "@/components/ui/control";
 import { ListPager } from "@/components/ui/list-pager";
 import { AuthStatus } from "@/features/auth/components/auth-status";
 import { Field } from "@/features/auth/components/field";
@@ -108,22 +115,27 @@ export function BuildingsPanel({ societyId, canManage }: BuildingsPanelProps) {
 
   if (query.isLoading) {
     return (
-      <p className="text-sm text-muted-foreground" role="status">
-        {t("forms.loadingBuildings")}
-      </p>
+      <div className="space-y-6">
+        <PageHeader title={t("forms.buildingsTitle")} />
+        <LoadingSkeleton label={t("forms.loadingBuildings")} variant="list" />
+      </div>
     );
   }
 
   if (query.isError) {
     return (
-      <p
-        role="alert"
-        className="rounded-lg border border-destructive/25 bg-destructive/10 px-3 py-2 text-sm text-destructive"
-      >
-        {query.error instanceof ApiError
-          ? query.error.message
-          : t("forms.buildingsFailed")}
-      </p>
+      <div className="space-y-6">
+        <PageHeader title={t("forms.buildingsTitle")} />
+        <QueryError
+          message={
+            query.error instanceof ApiError
+              ? query.error.message
+              : t("forms.buildingsFailed")
+          }
+          onRetry={() => void query.refetch()}
+          retryLabel={t("common.retry")}
+        />
+      </div>
     );
   }
 
@@ -132,7 +144,7 @@ export function BuildingsPanel({ societyId, canManage }: BuildingsPanelProps) {
   return (
     <div className="space-y-6">
       <div className="space-y-3">
-        <h2 className="text-xl font-semibold tracking-tight text-foreground">{t("forms.buildingsTitle")}</h2>
+        <PageHeader title={t("forms.buildingsTitle")} />
         <form
           className="flex flex-wrap gap-2"
           onSubmit={(event) => {
@@ -149,26 +161,29 @@ export function BuildingsPanel({ societyId, canManage }: BuildingsPanelProps) {
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder={t("directory.searchBuildings")}
-            className="h-10 min-w-0 flex-1 rounded-lg border border-border bg-card px-3 text-sm"
+            className={`${filterControlClassName} min-w-0 flex-1`}
           />
           <Button type="submit" variant="outline">
             {t("directory.search")}
           </Button>
         </form>
         {buildings.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t("forms.noBuildings")}</p>
+          <EmptyState
+            title={t("forms.noBuildings")}
+            description="Create a building to start adding flats."
+          />
         ) : (
-          <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+          <ul className="module-list">
             {buildings.map((building) => (
               <li
                 key={building.id}
-                className="flex items-center justify-between gap-3 px-4 py-3"
+                className="list-row flex flex-wrap items-center justify-between gap-3 px-3.5 py-3 sm:px-4"
               >
-                <div>
-                  <p className="text-sm font-medium text-foreground">
+                <div className="min-w-0 flex-1 space-y-1">
+                  <p className="text-base font-semibold tracking-tight text-foreground">
                     {building.name}
                   </p>
-                  <p className="text-xs text-muted-foreground">{t("forms.codeValue", { code: building.code })}</p>
+                  <p className="text-sm text-muted-foreground">{t("forms.codeValue", { code: building.code })}</p>
                 </div>
                 {canManage ? (
                   <Button
@@ -198,7 +213,7 @@ export function BuildingsPanel({ societyId, canManage }: BuildingsPanelProps) {
       </div>
 
       {canManage ? (
-        <form noValidate onSubmit={preservedSubmit(onSubmit)} className="space-y-4 rounded-lg border border-border bg-card px-5 py-5">
+        <form noValidate onSubmit={preservedSubmit(onSubmit)} className="surface-card space-y-4 px-4 py-4 sm:px-5 sm:py-5">
           <div>
             <h3 className="text-base font-semibold text-foreground">
               {editing ? t("forms.editBuilding") : t("forms.addBuilding")}

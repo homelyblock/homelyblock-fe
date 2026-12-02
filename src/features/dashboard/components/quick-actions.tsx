@@ -1,6 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import {
+  quickActionClassName,
+  quickActionGridClassName,
+} from "@/components/ui/control";
 import { useI18n } from "@/i18n/provider";
 
 type QuickActionsProps = {
@@ -28,12 +32,12 @@ export function QuickActions({
   if (items.length === 0) return null;
 
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className={quickActionGridClassName}>
       {items.map((item) => (
         <Link
           key={item.key}
           href={item.href(societyId)}
-          className="rounded-lg border border-border bg-card px-3 py-2 text-sm font-medium text-foreground hover:border-primary/30 hover:bg-accent"
+          className={quickActionClassName}
         >
           {t(`actions.${item.key}`) === `actions.${item.key}`
             ? item.label

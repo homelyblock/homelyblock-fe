@@ -11,7 +11,30 @@ export const filterControlClassName = `h-11 ${controlBase}`;
 export const textareaClassName = `min-h-28 w-full py-2.5 ${controlBase}`;
 
 export const checkboxClassName =
-  "size-4 rounded border border-input bg-card accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60";
+  "size-5 shrink-0 rounded border border-input bg-card accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60 md:size-4";
+
+/** Label row that enlarges the effective checkbox tap area on phones. */
+export const checkboxFieldClassName =
+  "flex min-h-11 items-center gap-2.5 text-sm text-foreground";
+
+/**
+ * Primary page/list CTA (often a Link). Full 44px height on phones;
+ * slightly denser on md+ to match existing desktop chrome.
+ */
+export const primaryActionClassName =
+  "inline-flex h-11 min-h-11 items-center justify-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-[var(--theme-primary-hover)] md:h-9 md:min-h-9 md:px-3";
+
+/** Outline/secondary page action link. */
+export const secondaryActionClassName =
+  "inline-flex h-11 min-h-11 items-center justify-center rounded-lg border border-border bg-card px-3 text-sm font-medium text-foreground hover:bg-muted/60 md:h-9 md:min-h-9";
+
+/** Compact chip-style quick actions; still meet the phone touch floor. */
+export const quickActionClassName =
+  "inline-flex min-h-11 items-center justify-center rounded-xl border border-border bg-card px-3 py-2.5 text-sm font-medium text-foreground shadow-sm hover:border-primary/30 hover:bg-accent md:min-h-0 md:rounded-lg md:py-2 md:shadow-none";
+
+/** Two-column quick-action grid on phones; wraps on desktop. */
+export const quickActionGridClassName =
+  "grid grid-cols-2 gap-2 md:flex md:flex-wrap";
 
 export const fieldLabelClassName = "block text-sm font-medium text-foreground";
 

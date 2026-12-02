@@ -45,7 +45,7 @@ export default async function EditServicePage({ params }: PageProps) {
   return (
     <div className="space-y-6">
       <BackLink href={`/societies/${societyId}/services/${serviceId}`} labelKey="common.provider" />
-        <ServiceForm societyId={societyId} service={service} />
+        <ServiceForm key={service.id} societyId={societyId} service={service} />
     </div>
   );
 }

@@ -39,7 +39,7 @@ export default async function WalkInVisitorPage({ params }: PageProps) {
   return (
     <div className="space-y-6">
       <BackLink href={`/societies/${societyId}/visitors`} labelKey="nav.visitors" />
-        <WalkInVisitorForm societyId={societyId} />
+        <WalkInVisitorForm key={`create-${societyId}`} societyId={societyId} />
     </div>
   );
 }

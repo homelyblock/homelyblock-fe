@@ -261,7 +261,7 @@ export function BillDetailView({
     Number(bill.outstandingAmount) > 0;
 
   return (
-    <div className="space-y-6">
+    <div className="module-stack">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-xl font-semibold tracking-tight text-foreground">
@@ -276,26 +276,28 @@ export function BillDetailView({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <StatusBadge value={bill.status} />
-          <Button
-            type="button"
-            variant="secondary"
-            disabled={pending}
-            onClick={onDownloadPdf}
-          >
-            {t("detail.downloadPdf")}
-          </Button>
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={() => window.print()}
-          >
-            {t("detail.print")}
-          </Button>
-          {canManage && bill.status === "DRAFT" ? (
-            <Button type="button" disabled={pending} onClick={onPublish}>
-              {t("detail.publish")}
+          <div className="detail-toolbar">
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={pending}
+              onClick={onDownloadPdf}
+            >
+              {t("detail.downloadPdf")}
             </Button>
-          ) : null}
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => window.print()}
+            >
+              {t("detail.print")}
+            </Button>
+            {canManage && bill.status === "DRAFT" ? (
+              <Button type="button" disabled={pending} onClick={onPublish}>
+                {t("detail.publish")}
+              </Button>
+            ) : null}
+          </div>
         </div>
       </div>
 
@@ -303,7 +305,7 @@ export function BillDetailView({
 
       <article
         ref={printRef}
-        className="space-y-4 rounded-lg border border-border bg-card p-5 print:border-0"
+        className="surface-card space-y-4 p-5 print:border-0"
       >
         <div className="grid gap-3 sm:grid-cols-2">
           <p className="text-sm text-foreground">
@@ -447,7 +449,7 @@ export function BillDetailView({
             if (form.dataset.locked === "1") return;
             onRecordPayment(new FormData(form), form);
           }}
-          className="space-y-4 rounded-lg border border-border bg-card p-4 print:hidden"
+          className="surface-card space-y-4 p-4 print:hidden"
         >
           <h3 className="text-base font-semibold text-foreground">
             {t("detail.recordPayment")}
@@ -526,11 +528,11 @@ export function BillDetailView({
             {t("detail.noPayments")}
           </p>
         ) : null}
-        <ul className="space-y-2">
+        <ul className="module-list">
           {(paymentsQuery.data ?? []).map((payment) => (
             <li
               key={payment.id}
-              className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3"
+              className="list-row flex flex-wrap items-start justify-between gap-3 px-4 py-3"
             >
               <div>
                 <p className="text-sm font-medium text-foreground">
