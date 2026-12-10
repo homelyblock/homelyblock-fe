@@ -40,4 +40,9 @@ describe("service worker source hardening", () => {
     assert.match(sw, /request\.mode === "navigate"/);
     assert.equal(sw.includes('accept.includes("text/html")'), false);
   });
+
+  it("starts document requests during worker startup", () => {
+    assert.match(sw, /navigationPreload\.enable/);
+    assert.match(sw, /preloadResponse/);
+  });
 });

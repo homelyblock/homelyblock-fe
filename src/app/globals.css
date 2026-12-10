@@ -464,9 +464,9 @@
     background: var(--theme-surface);
     color: var(--theme-text);
     border: 1px solid var(--theme-border);
-    border-radius: var(--radius-xl);
-    box-shadow: var(--theme-shadow);
-    transition: border-color 160ms ease, background-color 160ms ease;
+    border-radius: 1rem;
+    box-shadow: none;
+    transition: background-color 160ms ease;
   }
 
   a.list-row:hover,

@@ -120,11 +120,12 @@ export function HeroLivePulse() {
                       ? 12
                       : Math.max(8, Math.round((point.activity / maxBar) * 100));
                   return (
-                    <div key={point?.month ?? index} className="flex flex-1 flex-col justify-end">
+                    <div key={point?.month ?? index} className="flex h-24 min-w-0 flex-1 flex-col justify-end">
                       <div
-                        className="w-full rounded-t-md bg-primary/85 origin-bottom"
+                        className="w-full rounded-t-xl bg-[var(--theme-primary)] origin-bottom"
                         style={{
                           height: `${height}%`,
+                          minHeight: point == null ? 8 : undefined,
                           opacity: point == null ? 0.25 : 1,
                           animation:
                             reduced || point == null

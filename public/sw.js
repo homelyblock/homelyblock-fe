@@ -93,6 +93,15 @@ self.addEventListener("activate", (event) => {
       } catch {
         // Cleanup is best-effort.
       }
+      // Start the document request while this worker boots, so opening the
+      // installed app does not wait for the worker before the network begins.
+      try {
+        if (self.registration.navigationPreload) {
+          await self.registration.navigationPreload.enable();
+        }
+      } catch {
+        // Older browsers omit navigation preload.
+      }
       // Claim so SKIP_WAITING + Update can take control; the page only reloads when
       // the user explicitly requested an update in the app UI.
       await self.clients.claim();
@@ -219,6 +228,8 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       (async () => {
         try {
+          const preloaded = event.preloadResponse ? await event.preloadResponse : null;
+          if (preloaded) return preloaded;
           return await fetch(request);
         } catch {
           try {
