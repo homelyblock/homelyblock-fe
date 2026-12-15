@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { filterServicesByName, telHref, whatsappHref } from "./links.ts";
-import { serviceFormSchema } from "./schemas.ts";
+import { regularAccessFormSchema, serviceFormSchema } from "./schemas.ts";
 
 describe("serviceFormSchema", () => {
   it("accepts a valid provider payload", () => {
@@ -14,6 +14,17 @@ describe("serviceFormSchema", () => {
     assert.equal(parsed.success, true);
   });
 
+  it("accepts household staff categories", () => {
+    const parsed = serviceFormSchema.safeParse({
+      name: "Ravi Cook",
+      providerKind: "HOUSEHOLD_STAFF",
+      category: "COOK",
+      phone: "+919876543210",
+      currentAddress: "Pune",
+    });
+    assert.equal(parsed.success, true);
+  });
+
   it("rejects short names and invalid phones", () => {
     const parsed = serviceFormSchema.safeParse({
       name: "A",
@@ -21,6 +32,28 @@ describe("serviceFormSchema", () => {
       phone: "abc",
     });
     assert.equal(parsed.success, false);
+  });
+});
+
+describe("regularAccessFormSchema", () => {
+  it("requires schedule windows with end after start", () => {
+    const ok = regularAccessFormSchema.safeParse({
+      serviceProviderId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      unitId: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+      validFrom: "2026-12-15T00:00:00+05:30",
+      validTo: "2027-01-15T00:00:00+05:30",
+      schedule: [{ daysOfWeek: [1, 2], startTime: "08:00", endTime: "12:00" }],
+    });
+    assert.equal(ok.success, true);
+
+    const bad = regularAccessFormSchema.safeParse({
+      serviceProviderId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      unitId: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+      validFrom: "2026-12-15T00:00:00+05:30",
+      validTo: "2027-01-15T00:00:00+05:30",
+      schedule: [{ daysOfWeek: [1], startTime: "12:00", endTime: "08:00" }],
+    });
+    assert.equal(bad.success, false);
   });
 });
 

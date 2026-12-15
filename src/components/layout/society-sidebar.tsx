@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useViewportHidden } from "@/components/layout/use-viewport-hidden";
 import {
   Building2,
+  CalendarClock,
   DoorOpen,
   House,
   IdCard,
@@ -64,6 +65,7 @@ const ICONS: Record<SocietyNavKey, typeof LayoutDashboard> = {
   residents: UserRound,
   notices: Megaphone,
   visitors: IdCard,
+  regularVisitors: CalendarClock,
   billing: Receipt,
   complaints: MessageSquareWarning,
   services: Wrench,

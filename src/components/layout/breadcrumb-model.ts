@@ -11,6 +11,7 @@ const LABEL_KEYS: Record<string, string> = {
   residents: "nav.residents",
   notices: "nav.notices",
   visitors: "nav.visitors",
+  regular: "nav.regularVisitors",
   billing: "nav.billing",
   bills: "crumb.bills",
   complaints: "nav.complaints",

@@ -16,6 +16,7 @@ describe("societyNavKey", () => {
       "household",
       "notices",
       "visitors",
+      "regularVisitors",
       "billing",
       "complaints",
       "services",
@@ -32,7 +33,7 @@ describe("societyNavKey", () => {
       canAccessCommunityModules: false,
       canGate: true,
     }).map((item) => item.key);
-    assert.deepEqual(keys, ["overview", "visitors"]);
+    assert.deepEqual(keys, ["overview", "visitors", "regularVisitors"]);
   });
 
   it("hides household when the caller has no active membership", () => {

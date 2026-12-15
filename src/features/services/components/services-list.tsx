@@ -174,22 +174,31 @@ export function ServicesList({ societyId, canManage }: ServicesListProps) {
           const whatsapp = provider.whatsappNumber
             ? whatsappHref(provider.whatsappNumber)
             : null;
+          const detailHref = `/societies/${societyId}/services/${provider.id}`;
           return (
             <li key={provider.id}>
               <div className="list-row flex items-start justify-between gap-2.5 px-3 py-2.5 sm:px-3.5">
                 <div className="min-w-0 flex-1 space-y-1">
                   <Link
-                    href={`/societies/${societyId}/services/${provider.id}`}
+                    href={detailHref}
                     className="text-sm font-semibold tracking-tight text-foreground underline-offset-4 hover:underline sm:text-base"
                   >
                     {provider.name}
                   </Link>
                   <p className="text-sm text-muted-foreground capitalize">
+                    {formatStatus(provider.providerKind ?? "VENDOR")}
+                    {" · "}
                     {formatStatus(provider.category)}
+                    {provider.verificationStatus
+                      ? ` · ${formatStatus(provider.verificationStatus)}`
+                      : ""}
                     {!provider.isActive ? " · Inactive" : ""}
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2 text-sm">
+                  <Link href={detailHref} className={secondaryActionClassName}>
+                    {t("common.view")}
+                  </Link>
                   <a
                     href={telHref(provider.phone)}
                     className={secondaryActionClassName}

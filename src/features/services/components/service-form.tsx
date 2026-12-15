@@ -3,7 +3,7 @@
 import { useSubmitGuard } from "@/lib/use-submit-guard";
 import { useRouter } from "next/navigation";
 import { preservedSubmit } from "@/lib/form-submit";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { controlClassName, textareaClassName } from "@/components/ui/control";
@@ -13,7 +13,12 @@ import { getBrowserAccessToken } from "@/features/auth/browser-session";
 import { ApiError } from "@/services/api-client";
 import { createService, updateService } from "../api";
 import { serviceFormSchema } from "../schemas";
-import { SERVICE_CATEGORIES, type ServiceProvider } from "../types";
+import {
+  DOMESTIC_CATEGORIES,
+  VENDOR_CATEGORIES,
+  type ProviderKind,
+  type ServiceProvider,
+} from "../types";
 
 type ServiceFormProps = {
   societyId: string;
@@ -27,6 +32,9 @@ export function ServiceForm({ societyId, service }: ServiceFormProps) {
   const [message, setMessage] = useState<string | undefined>();
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   const [name, setName] = useState(service?.name ?? "");
+  const [providerKind, setProviderKind] = useState<ProviderKind>(
+    service?.providerKind ?? "VENDOR",
+  );
   const [category, setCategory] = useState(service?.category ?? "OTHER");
   const [description, setDescription] = useState(service?.description ?? "");
   const [contactPerson, setContactPerson] = useState(
@@ -37,15 +45,37 @@ export function ServiceForm({ societyId, service }: ServiceFormProps) {
     service?.whatsappNumber ?? "",
   );
   const [address, setAddress] = useState(service?.address ?? "");
+  const [currentAddress, setCurrentAddress] = useState(
+    service?.currentAddress ?? "",
+  );
+  const [permanentAddress, setPermanentAddress] = useState(
+    service?.permanentAddress ?? "",
+  );
+  const [emergencyContactName, setEmergencyContactName] = useState(
+    service?.emergencyContactName ?? "",
+  );
+  const [emergencyContactPhone, setEmergencyContactPhone] = useState(
+    service?.emergencyContactPhone ?? "",
+  );
+
+  const categories = useMemo(
+    () => (providerKind === "HOUSEHOLD_STAFF" ? DOMESTIC_CATEGORIES : VENDOR_CATEGORIES),
+    [providerKind],
+  );
 
   useEffect(() => {
     setName(service?.name ?? "");
+    setProviderKind(service?.providerKind ?? "VENDOR");
     setCategory(service?.category ?? "OTHER");
     setDescription(service?.description ?? "");
     setContactPerson(service?.contactPerson ?? "");
     setPhone(service?.phone ?? "");
     setWhatsappNumber(service?.whatsappNumber ?? "");
     setAddress(service?.address ?? "");
+    setCurrentAddress(service?.currentAddress ?? "");
+    setPermanentAddress(service?.permanentAddress ?? "");
+    setEmergencyContactName(service?.emergencyContactName ?? "");
+    setEmergencyContactPhone(service?.emergencyContactPhone ?? "");
     setFieldErrors({});
     setStatus("idle");
     setMessage(undefined);
@@ -53,24 +83,34 @@ export function ServiceForm({ societyId, service }: ServiceFormProps) {
 
   function resetCreateFields() {
     setName("");
+    setProviderKind("VENDOR");
     setCategory("OTHER");
     setDescription("");
     setContactPerson("");
     setPhone("");
     setWhatsappNumber("");
     setAddress("");
+    setCurrentAddress("");
+    setPermanentAddress("");
+    setEmergencyContactName("");
+    setEmergencyContactPhone("");
     setFieldErrors({});
   }
 
   function onSubmit(formData: FormData, form: HTMLFormElement) {
     const parsed = serviceFormSchema.safeParse({
       name: formData.get("name"),
+      providerKind: formData.get("providerKind") || "VENDOR",
       category: formData.get("category"),
       description: formData.get("description") || undefined,
       contactPerson: formData.get("contactPerson") || undefined,
       phone: formData.get("phone"),
       whatsappNumber: formData.get("whatsappNumber") || undefined,
       address: formData.get("address") || undefined,
+      currentAddress: formData.get("currentAddress") || undefined,
+      permanentAddress: formData.get("permanentAddress") || undefined,
+      emergencyContactName: formData.get("emergencyContactName") || undefined,
+      emergencyContactPhone: formData.get("emergencyContactPhone") || undefined,
     });
 
     if (!parsed.success) {
@@ -97,24 +137,33 @@ export function ServiceForm({ societyId, service }: ServiceFormProps) {
         };
         const base = {
           name: parsed.data.name,
+          providerKind: parsed.data.providerKind,
           category: parsed.data.category as ServiceProvider["category"],
           phone: parsed.data.phone,
+        };
+        const optional = {
+          description: filled(parsed.data.description),
+          contactPerson: filled(parsed.data.contactPerson),
+          whatsappNumber: filled(parsed.data.whatsappNumber),
+          address: filled(parsed.data.address),
+          currentAddress: filled(parsed.data.currentAddress),
+          permanentAddress: filled(parsed.data.permanentAddress),
+          emergencyContactName: filled(parsed.data.emergencyContactName),
+          emergencyContactPhone: filled(parsed.data.emergencyContactPhone),
         };
         const saved = service
           ? await updateService(token, service.id, {
               ...base,
-              description: filled(parsed.data.description) ?? null,
-              contactPerson: filled(parsed.data.contactPerson) ?? null,
-              whatsappNumber: filled(parsed.data.whatsappNumber) ?? null,
-              address: filled(parsed.data.address) ?? null,
+              description: optional.description ?? null,
+              contactPerson: optional.contactPerson ?? null,
+              whatsappNumber: optional.whatsappNumber ?? null,
+              address: optional.address ?? null,
+              currentAddress: optional.currentAddress ?? null,
+              permanentAddress: optional.permanentAddress ?? null,
+              emergencyContactName: optional.emergencyContactName ?? null,
+              emergencyContactPhone: optional.emergencyContactPhone ?? null,
             })
-          : await createService(token, societyId, {
-              ...base,
-              description: filled(parsed.data.description),
-              contactPerson: filled(parsed.data.contactPerson),
-              whatsappNumber: filled(parsed.data.whatsappNumber),
-              address: filled(parsed.data.address),
-            });
+          : await createService(token, societyId, { ...base, ...optional });
         if (!service) {
           resetCreateFields();
           form.reset();
@@ -138,7 +187,7 @@ export function ServiceForm({ societyId, service }: ServiceFormProps) {
     <div className="space-y-4 sm:space-y-5">
       <PageHeader
         title={service ? "Edit provider" : "Add provider"}
-        description="Maintain a society-specific directory entry for residents to call or message."
+        description="Vendors for the society directory, or household staff with optional personal details."
       />
       <AuthStatus status={status} message={message} />
       <form
@@ -154,28 +203,52 @@ export function ServiceForm({ societyId, service }: ServiceFormProps) {
           onChange={(event) => setName(event.target.value)}
           error={fieldErrors.name}
         />
-        <div className="space-y-1.5">
-          <label
-            htmlFor="category"
-            className="block text-sm font-medium text-foreground"
-          >
-            Category
-          </label>
-          <select
-            id="category"
-            name="category"
-            value={category}
-            onChange={(event) =>
-              setCategory(event.target.value as ServiceProvider["category"])
-            }
-            className={controlClassName}
-          >
-            {SERVICE_CATEGORIES.map((value) => (
-              <option key={value} value={value}>
-                {value.replaceAll("_", " ")}
-              </option>
-            ))}
-          </select>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <label
+              htmlFor="providerKind"
+              className="block text-sm font-medium text-foreground"
+            >
+              Kind
+            </label>
+            <select
+              id="providerKind"
+              name="providerKind"
+              value={providerKind}
+              onChange={(event) => {
+                const next = event.target.value as ProviderKind;
+                setProviderKind(next);
+                setCategory(next === "HOUSEHOLD_STAFF" ? "COOK" : "OTHER");
+              }}
+              className={controlClassName}
+            >
+              <option value="VENDOR">Vendor</option>
+              <option value="HOUSEHOLD_STAFF">Household staff</option>
+            </select>
+          </div>
+          <div className="space-y-1.5">
+            <label
+              htmlFor="category"
+              className="block text-sm font-medium text-foreground"
+            >
+              Category
+            </label>
+            <select
+              id="category"
+              name="category"
+              value={category}
+              onChange={(event) =>
+                setCategory(event.target.value as ServiceProvider["category"])
+              }
+              className={controlClassName}
+            >
+              {categories.map((value) => (
+                <option key={value} value={value}>
+                  {value.replaceAll("_", " ")}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
         <div className="space-y-1.5">
           <label
@@ -222,11 +295,54 @@ export function ServiceForm({ societyId, service }: ServiceFormProps) {
         <Field
           id="address"
           name="address"
-          label="Address"
+          label="Business address"
           value={address}
           onChange={(event) => setAddress(event.target.value)}
           error={fieldErrors.address}
         />
+        {providerKind === "HOUSEHOLD_STAFF" ? (
+          <div className="space-y-4 border-t border-border/60 pt-4">
+            <p className="text-sm font-medium text-foreground">
+              Optional personal details
+            </p>
+            <Field
+              id="currentAddress"
+              name="currentAddress"
+              label="Current address"
+              value={currentAddress}
+              onChange={(event) => setCurrentAddress(event.target.value)}
+              error={fieldErrors.currentAddress}
+            />
+            <Field
+              id="permanentAddress"
+              name="permanentAddress"
+              label="Permanent address"
+              value={permanentAddress}
+              onChange={(event) => setPermanentAddress(event.target.value)}
+              error={fieldErrors.permanentAddress}
+            />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field
+                id="emergencyContactName"
+                name="emergencyContactName"
+                label="Emergency contact name"
+                value={emergencyContactName}
+                onChange={(event) => setEmergencyContactName(event.target.value)}
+                error={fieldErrors.emergencyContactName}
+              />
+              <Field
+                id="emergencyContactPhone"
+                name="emergencyContactPhone"
+                label="Emergency contact phone"
+                value={emergencyContactPhone}
+                onChange={(event) =>
+                  setEmergencyContactPhone(event.target.value)
+                }
+                error={fieldErrors.emergencyContactPhone}
+              />
+            </div>
+          </div>
+        ) : null}
         <Button type="submit" disabled={pending}>
           {pending ? "Saving…" : service ? "Save changes" : "Create provider"}
         </Button>

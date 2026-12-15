@@ -82,6 +82,15 @@ export const SOCIETY_NAV_ITEMS = [
     group: "operations",
   },
   {
+    key: "regularVisitors",
+    href: (id: string) => `/societies/${id}/visitors/regular`,
+    label: "Regular visitors",
+    adminOnly: false,
+    communityOnly: false,
+    gateAccessible: true,
+    group: "operations",
+  },
+  {
     key: "billing",
     href: (id: string) => `/societies/${id}/billing`,
     label: "Maintenance bills",
@@ -132,7 +141,7 @@ export function visibleSocietyNav(
   return SOCIETY_NAV_ITEMS.filter((item) => {
     if (item.adminOnly && !canManage) return false;
     if (item.key === "household" && !includeHousehold) return false;
-    if (item.key === "visitors") {
+    if (item.key === "visitors" || item.key === "regularVisitors") {
       return canManage || canAccessCommunityModules || canGate;
     }
     if (item.communityOnly && !canManage && !canAccessCommunityModules) {
@@ -148,6 +157,9 @@ export function societyNavKey(
 ): SocietyNavKey {
   const base = `/societies/${societyId}`;
   if (pathname === base) return "overview";
+  if (pathname.startsWith(`${base}/visitors/regular`)) {
+    return "regularVisitors";
+  }
   const section = pathname.slice(base.length + 1).split("/")[0];
   const match = SOCIETY_NAV_ITEMS.find((item) => item.key === section);
   return match?.key ?? "overview";

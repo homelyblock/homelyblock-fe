@@ -152,6 +152,7 @@ export function VisitorDetailView({
           subtitle={visitor.purpose}
           meta={
             <>
+              <StatusBadge value={visitor.visitorClass ?? "IRREGULAR"} />
               <StatusBadge value={visitor.entryType} />
               <StatusBadge value={visitor.status} />
             </>

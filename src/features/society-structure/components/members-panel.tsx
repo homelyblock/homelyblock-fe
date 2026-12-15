@@ -44,6 +44,7 @@ import {
   updateMembershipSchema,
 } from "../schemas";
 import type { AdminInvitableMembershipRole, Membership } from "../types";
+import { GuardProfilePanel } from "./guard-profile-panel";
 
 const MEMBER_STATUSES: Membership["status"][] = [
   "INVITED",
@@ -926,6 +927,14 @@ function MembersPanelInner({ societyId, canManage }: MembersPanelProps) {
             </Button>
           </div>
         </form>
+      ) : null}
+
+      {editing?.role === "SECURITY_GUARD" && canManage ? (
+        <GuardProfilePanel
+          societyId={societyId}
+          membershipId={editing.id}
+          canManage={canManage}
+        />
       ) : null}
       <ConfirmDialog
         open={suspendTarget !== null}

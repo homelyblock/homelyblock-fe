@@ -60,7 +60,12 @@ describe("mobile primary nav", () => {
 
   it("puts only secondary modules behind More and avoids duplicates", () => {
     const residentMore = mobileMoreNav(false).map((item) => item.key);
-    assert.deepEqual(residentMore, ["household", "visitors", "services"]);
+    assert.deepEqual(residentMore, [
+      "household",
+      "visitors",
+      "regularVisitors",
+      "services",
+    ]);
     assert.equal(isMobilePrimaryTab("complaints", false), true);
     assert.equal(isMobilePrimaryTab("visitors", false), false);
 
@@ -75,7 +80,9 @@ describe("mobile primary nav", () => {
       resolveSocietyNavAudience(false, guardOptions),
       "security",
     );
-    assert.deepEqual(mobileMoreNav(false, guardOptions).map((item) => item.key), []);
+    assert.deepEqual(mobileMoreNav(false, guardOptions).map((item) => item.key), [
+      "regularVisitors",
+    ]);
     assert.equal(assertMobileNavPartition(false, guardOptions), true);
     assert.equal(assertMobileNavPartition(false), true);
 
