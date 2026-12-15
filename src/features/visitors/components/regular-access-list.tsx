@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { PageHeader } from "@/components/layout/page-header";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { getBrowserAccessToken } from "@/features/auth/browser-session";
 import { ApiError } from "@/services/api-client";
 import {
@@ -60,15 +60,19 @@ export function RegularAccessList({ societyId, canManage, canGate }: Props) {
         description="Approved household staff access with schedules and validity. Repeated visits never create permanent access by themselves."
         actions={
           <div className="flex flex-wrap gap-2">
-            <Button asChild variant="secondary">
-              <Link href={`/societies/${societyId}/visitors`}>All visitors</Link>
-            </Button>
+            <Link
+              href={`/societies/${societyId}/visitors`}
+              className={buttonVariants({ variant: "secondary" })}
+            >
+              All visitors
+            </Link>
             {(canManage || !canGate) && (
-              <Button asChild>
-                <Link href={`/societies/${societyId}/visitors/regular/new`}>
-                  New regular access
-                </Link>
-              </Button>
+              <Link
+                href={`/societies/${societyId}/visitors/regular/new`}
+                className={buttonVariants()}
+              >
+                New regular access
+              </Link>
             )}
           </div>
         }

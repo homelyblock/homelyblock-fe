@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { PageHeader } from "@/components/layout/page-header";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { getBrowserAccessToken } from "@/features/auth/browser-session";
 import { ApiError } from "@/services/api-client";
 import {
@@ -88,9 +88,12 @@ export function RegularAccessDetail({
         title={item.serviceProviderName ?? "Regular access"}
         description={`${item.buildingCode}-${item.unitNumber} · ${item.status.replaceAll("_", " ")}`}
         actions={
-          <Button asChild variant="secondary">
-            <Link href={`/societies/${societyId}/visitors/regular`}>Back</Link>
-          </Button>
+          <Link
+            href={`/societies/${societyId}/visitors/regular`}
+            className={buttonVariants({ variant: "secondary" })}
+          >
+            Back
+          </Link>
         }
       />
       {error ? <p className="text-sm text-destructive">{error}</p> : null}

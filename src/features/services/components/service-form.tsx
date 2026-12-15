@@ -152,17 +152,7 @@ export function ServiceForm({ societyId, service }: ServiceFormProps) {
           emergencyContactPhone: filled(parsed.data.emergencyContactPhone),
         };
         const saved = service
-          ? await updateService(token, service.id, {
-              ...base,
-              description: optional.description ?? null,
-              contactPerson: optional.contactPerson ?? null,
-              whatsappNumber: optional.whatsappNumber ?? null,
-              address: optional.address ?? null,
-              currentAddress: optional.currentAddress ?? null,
-              permanentAddress: optional.permanentAddress ?? null,
-              emergencyContactName: optional.emergencyContactName ?? null,
-              emergencyContactPhone: optional.emergencyContactPhone ?? null,
-            })
+          ? await updateService(token, service.id, { ...base, ...optional })
           : await createService(token, societyId, { ...base, ...optional });
         if (!service) {
           resetCreateFields();
