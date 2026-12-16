@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { BackLink } from "@/components/layout/back-link";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { controlClassName } from "@/components/ui/control";
@@ -148,8 +149,14 @@ export function RegularAccessForm({ societyId, defaultUnitId }: Props) {
 
   return (
     <div className="space-y-4">
+      <BackLink
+        href={`/societies/${societyId}/visitors/regular`}
+        labelKey="nav.regularVisitors"
+        title="New regular visitor access"
+      />
       <PageHeader
         title="New regular visitor access"
+        hideTitle
         description="Pick staff, unit, and visiting hours. Access ends automatically when validity expires."
       />
       <AuthStatus status={status} message={message} />

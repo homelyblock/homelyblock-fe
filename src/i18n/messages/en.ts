@@ -443,6 +443,28 @@ export const messages = {
     updated: "Building updated.",
     failed: "Unable to save the building.",
   },
+  structure: {
+    flowTitle: "Society setup",
+    flowHelp:
+      "Set up homes in order: buildings first, then flats, then people.",
+    stepBuildings: "Buildings",
+    stepUnits: "Flats",
+    stepMembers: "Memberships",
+    viewFlats: "View flats",
+    addFlatInBuilding: "Add flat in this building",
+    inviteToFlat: "Invite member to this flat",
+    buildingsEmptyHint: "Add a building, then create flats inside it.",
+    unitsNeedBuilding: "Add a building before you can create flats.",
+    unitNumberHint: "Unit numbers must be unique within a building.",
+    selectBuilding: "Select a building",
+    membersListHelp:
+      "Invite residents and admins, then manage membership status from this list.",
+    membersEmptyHint: "Invite a resident or administrator to this society.",
+    membersNeedFlats: "Add flats first, then link members to their homes.",
+    goToFlats: "Go to flats",
+    created: "Created",
+    invited: "Invited",
+  },
   members: {
     title: "Members",
     empty: "No memberships yet.",

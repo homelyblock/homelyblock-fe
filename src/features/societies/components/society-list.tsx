@@ -1,22 +1,29 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useCallback, useMemo, useState } from "react";
+import { QueryError } from "@/components/layout/status-views";
 import { StatusBadge } from "@/components/ui/badge";
-import { Alert } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
-import { EmptyState, LoadingSkeleton } from "@/components/layout/status-views";
-import { ApiError } from "@/services/api-client";
+import { DataGrid, type DataGridColumn } from "@/components/ui/data-grid";
+import { primaryActionClassName } from "@/components/ui/control";
+import { ResourceCrudActions } from "@/components/ui/resource-crud-actions";
+import { ResourceListPage } from "@/components/ui/resource-list-page";
+import { useResourceSelection } from "@/components/ui/use-resource-selection";
 import { getBrowserAccessToken } from "@/features/auth/browser-session";
+import { ApiError } from "@/services/api-client";
 import { fetchSocieties } from "../api";
+import type { SocietyListItem } from "../types";
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 10;
 
 export function SocietyList({ isPlatformOwner }: { isPlatformOwner: boolean }) {
+  const router = useRouter();
   const [page, setPage] = useState(1);
   const query = useQuery({
     queryKey: ["societies", { page, limit: PAGE_SIZE }],
+    placeholderData: keepPreviousData,
     queryFn: async () => {
       const token = await getBrowserAccessToken();
       if (!token) {
@@ -26,85 +33,126 @@ export function SocietyList({ isPlatformOwner }: { isPlatformOwner: boolean }) {
     },
   });
 
-  if (query.isLoading) {
-    return <LoadingSkeleton label="Loading societies" />;
-  }
+  const items = query.data?.items ?? [];
+  const getRowId = useCallback((row: SocietyListItem) => row.id, []);
+  const selection = useResourceSelection(items, getRowId);
 
-  if (query.isError) {
-    const message =
-      query.error instanceof ApiError
-        ? query.error.message
-        : "Unable to load societies.";
-    return <Alert>{message}</Alert>;
-  }
+  const columns = useMemo<DataGridColumn<SocietyListItem>[]>(
+    () => [
+      {
+        id: "name",
+        header: "Society",
+        mobile: "primary",
+        cell: (society) => (
+          <div className="min-w-0">
+            <p className="truncate font-semibold text-foreground">
+              {society.name}
+            </p>
+            <p className="truncate text-xs text-muted-foreground md:hidden">
+              {[society.city, society.state].filter(Boolean).join(", ") ||
+                "Location not set"}
+            </p>
+          </div>
+        ),
+      },
+      {
+        id: "location",
+        header: "Location",
+        mobile: "detail",
+        hideBelowMd: true,
+        cell: (society) =>
+          [society.city, society.state].filter(Boolean).join(", ") ||
+          "Location not set",
+      },
+      {
+        id: "badges",
+        header: "Status",
+        mobile: "detail",
+        cell: (society) => (
+          <div className="flex flex-wrap items-center gap-1.5">
+            {society.membershipRole ? (
+              <StatusBadge value={society.membershipRole} />
+            ) : null}
+            <StatusBadge value={society.status} />
+          </div>
+        ),
+      },
+    ],
+    [],
+  );
 
-  const data = query.data;
-  if (!data || data.items.length === 0) {
-    return (
-      <EmptyState
-        title={isPlatformOwner ? "No societies yet" : "No society assigned"}
-        description={
+  const summary =
+    query.data && !query.isLoading ? (
+      <p className="text-sm text-muted-foreground">
+        {query.data.total} · {query.data.activeCount} active ·{" "}
+        {query.data.archivedCount} archived
+      </p>
+    ) : null;
+
+  return (
+    <ResourceListPage
+      embedded
+      toolbarActions={() => (
+        <ResourceCrudActions
+          addHref={isPlatformOwner ? "/societies/new" : undefined}
+          addLabel="Create society"
+          canView={selection.hasSelection}
+          onView={() => {
+            if (!selection.selected) return;
+            router.push(`/societies/${selection.selected.id}`);
+          }}
+        />
+      )}
+      pagination={{
+        page: query.data?.page ?? page,
+        pageSize: query.data?.limit ?? PAGE_SIZE,
+        total: query.data?.total ?? 0,
+        disabled: query.isFetching,
+        onPage: (next) => {
+          setPage(next);
+          selection.clearSelection();
+        },
+      }}
+    >
+      {summary}
+      <DataGrid
+        rows={items}
+        columns={columns}
+        getRowId={getRowId}
+        selectedId={selection.selectedId}
+        onSelect={selection.setSelected}
+        loading={query.isLoading}
+        loadingLabel="Loading societies"
+        refreshing={query.isFetching && !query.isLoading}
+        emptyTitle={
+          isPlatformOwner ? "No societies yet" : "No society assigned"
+        }
+        emptyDescription={
           isPlatformOwner
             ? "Create a society and assign its first administrator to begin."
             : "An administrator needs to add you to a society before records appear here."
         }
-      />
-    );
-  }
-
-  const pageCount = Math.max(1, Math.ceil(data.total / data.limit));
-
-  return (
-    <div className="space-y-4">
-      <p className="text-sm text-muted-foreground">
-        {data.total} · {data.activeCount} active · {data.archivedCount} archived
-      </p>
-      <ul className="module-list">
-        {data.items.map((society) => (
-          <li key={society.id}>
-            <Link
-              href={`/societies/${society.id}`}
-              className="list-row group flex items-start justify-between gap-2.5 px-3 py-2.5 transition-colors hover:bg-muted/50 sm:px-3.5"
-            >
-              <div className="min-w-0 flex-1 space-y-1">
-                <h2 className="truncate text-sm font-semibold tracking-tight text-foreground sm:text-base">{society.name}</h2>
-                <p className="text-xs text-muted-foreground sm:text-sm">
-                  {[society.city, society.state].filter(Boolean).join(", ") || "Location not set"}
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-1.5">
-                {society.membershipRole ? <StatusBadge value={society.membershipRole} /> : null}
-                <StatusBadge value={society.status} />
-              </div>
+        emptyAction={
+          isPlatformOwner ? (
+            <Link href="/societies/new" className={primaryActionClassName}>
+              Create society
             </Link>
-          </li>
-        ))}
-      </ul>
-      {pageCount > 1 ? (
-        <div className="flex items-center justify-between gap-3">
-          <p className="text-sm text-muted-foreground">
-            Page {data.page} of {pageCount}
-          </p>
-          <div className="flex gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              disabled={page <= 1 || query.isFetching}
-              onClick={() => setPage((current) => Math.max(1, current - 1))}
-            >
-              Previous
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={page >= pageCount || query.isFetching}
-              onClick={() => setPage((current) => current + 1)}
-            >
-              Next
-            </Button>
-          </div>
-        </div>
-      ) : null}
-    </div>
+          ) : undefined
+        }
+        error={
+          query.isError ? (
+            <QueryError
+              message={
+                query.error instanceof ApiError
+                  ? query.error.message
+                  : "Unable to load societies."
+              }
+              onRetry={() => void query.refetch()}
+              retryLabel="Retry"
+            />
+          ) : undefined
+        }
+      />
+    </ResourceListPage>
   );
 }

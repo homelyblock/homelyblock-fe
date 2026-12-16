@@ -1,7 +1,6 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
+import { BackLink } from "@/components/layout/back-link";
 import { PageHeader } from "@/components/layout/page-header";
-import { buttonVariants } from "@/components/ui/button";
 import { ApiError } from "@/services/api-client";
 import { getSupabasePublicConfig } from "@/config/supabase-public-env";
 import {
@@ -61,17 +60,18 @@ export default async function EditThemePage({
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+      <BackLink
+        href="/themes"
+        labelKey="nav.themes"
+        title={`Edit ${themeName}`}
+      />
       <PageHeader
         title={`Edit ${themeName}`}
+        hideTitle
         description={
           description
             ? description
             : "Changes to the active theme apply globally as soon as you save."
-        }
-        actions={
-          <Link href="/themes" className={buttonVariants({ variant: "outline" })}>
-            Back to themes
-          </Link>
         }
       />
       <ThemeEditorForm

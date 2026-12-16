@@ -1,29 +1,28 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { Suspense, useEffect, useState } from "react";
-import { PageHeader } from "@/components/layout/page-header";
-import {
-  EmptyState,
-  LoadingSkeleton,
-  QueryError,
-} from "@/components/layout/status-views";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { LoadingSkeleton, QueryError } from "@/components/layout/status-views";
 import { Badge, StatusBadge } from "@/components/ui/badge";
+import { DataGrid, type DataGridColumn } from "@/components/ui/data-grid";
+import { primaryActionClassName } from "@/components/ui/control";
+import { ResourceCrudActions } from "@/components/ui/resource-crud-actions";
 import {
-  filterControlClassName,
-  primaryActionClassName,
-} from "@/components/ui/control";
-import { ListPager } from "@/components/ui/list-pager";
+  ResourceListPage,
+  toolbarControlClassName,
+} from "@/components/ui/resource-list-page";
+import { useResourceSelection } from "@/components/ui/use-resource-selection";
 import { getBrowserAccessToken } from "@/features/auth/browser-session";
 import { useI18n } from "@/i18n/provider";
 import { formatDateTime } from "@/lib/format-date";
 import { useListStatusParam } from "@/lib/use-list-status-param";
 import { ApiError } from "@/services/api-client";
 import { fetchNotices } from "../api";
-import type { NoticeStatus } from "../types";
+import type { Notice, NoticeStatus } from "../types";
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 10;
 const STATUSES: NoticeStatus[] = ["DRAFT", "PUBLISHED", "ARCHIVED"];
 
 type NoticesListProps = {
@@ -35,7 +34,9 @@ export function NoticesList(props: NoticesListProps) {
   const { t } = useI18n();
   return (
     <Suspense
-      fallback={<LoadingSkeleton label={t("work.loadingNotices")} variant="list" />}
+      fallback={
+        <LoadingSkeleton label={t("work.loadingNotices")} variant="list" />
+      }
     >
       <NoticesListInner {...props} />
     </Suspense>
@@ -44,8 +45,10 @@ export function NoticesList(props: NoticesListProps) {
 
 function NoticesListInner({ societyId, canManage }: NoticesListProps) {
   const { t, intl } = useI18n();
+  const router = useRouter();
   const { status, setStatus } = useListStatusParam(STATUSES);
   const [page, setPage] = useState(1);
+  const getRowId = useCallback((row: Notice) => row.id, []);
 
   useEffect(() => {
     setPage(1);
@@ -69,138 +72,176 @@ function NoticesListInner({ societyId, canManage }: NoticesListProps) {
   });
 
   const notices = query.data?.items ?? [];
+  const selection = useResourceSelection(notices, getRowId);
+  const addHref = canManage
+    ? `/societies/${societyId}/notices/new`
+    : undefined;
+
+  const columns = useMemo<DataGridColumn<Notice>[]>(
+    () => [
+      {
+        id: "title",
+        header: "Notice",
+        mobile: "primary",
+        cell: (row) => (
+          <div className="min-w-0">
+            <p className="truncate font-semibold text-foreground">{row.title}</p>
+            <p className="truncate text-xs text-muted-foreground md:hidden">
+              {t(`status.${row.category}`)}
+            </p>
+          </div>
+        ),
+      },
+      {
+        id: "category",
+        header: "Category",
+        mobile: "detail",
+        cell: (row) => t(`status.${row.category}`),
+      },
+      {
+        id: "audience",
+        header: "Audience",
+        mobile: "detail",
+        hideBelowMd: true,
+        cell: (row) => t(`status.${row.audienceType}`),
+      },
+      {
+        id: "status",
+        header: "Status",
+        mobile: "detail",
+        cell: (row) => (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <StatusBadge value={row.status} />
+            {row.isRead === false ? (
+              <Badge tone="info">{t("work.unread")}</Badge>
+            ) : null}
+            {row.isRead ? (
+              <Badge tone="neutral">{t("work.read")}</Badge>
+            ) : null}
+          </div>
+        ),
+      },
+      {
+        id: "when",
+        header: "When",
+        mobile: "detail",
+        hideBelowMd: true,
+        cell: (row) => {
+          const dateLabel =
+            row.status === "PUBLISHED" && row.publishedAt
+              ? formatDateTime(row.publishedAt, intl)
+              : row.status === "DRAFT"
+                ? t("status.DRAFT")
+                : formatDateTime(row.updatedAt ?? row.publishedAt, intl);
+          return (
+            <span className="text-muted-foreground">{dateLabel}</span>
+          );
+        },
+      },
+    ],
+    [intl, t],
+  );
 
   return (
-    <div className="module-stack">
-      <PageHeader
-        title={t("work.noticesTitle")}
-        description={
-          canManage ? t("work.noticesAdmin") : t("work.noticesResident")
+    <ResourceListPage
+      title={t("work.noticesTitle")}
+      description={
+        canManage ? t("work.noticesAdmin") : t("work.noticesResident")
+      }
+      filters={
+        canManage ? (
+          <select
+            aria-label={t("directory.status")}
+            value={status}
+            onChange={(event) => {
+              setStatus(event.target.value as NoticeStatus | "");
+              selection.clearSelection();
+            }}
+            className={toolbarControlClassName}
+          >
+            <option value="">{t("work.all")}</option>
+            {STATUSES.map((value) => (
+              <option key={value} value={value}>
+                {t(`status.${value}`)}
+              </option>
+            ))}
+          </select>
+        ) : undefined
+      }
+      toolbarActions={({ mobileFiltersButton }) => (
+        <ResourceCrudActions
+          addHref={addHref}
+          addLabel={t("work.createNotice")}
+          afterAdd={mobileFiltersButton}
+          canView={selection.hasSelection}
+          canEdit={canManage && selection.hasSelection}
+          onView={() => {
+            if (!selection.selected) return;
+            router.push(
+              `/societies/${societyId}/notices/${selection.selected.id}`,
+            );
+          }}
+          onEdit={
+            canManage
+              ? () => {
+                  if (!selection.selected) return;
+                  router.push(
+                    `/societies/${societyId}/notices/${selection.selected.id}/edit`,
+                  );
+                }
+              : undefined
+          }
+        />
+      )}
+      pagination={{
+        page: query.data?.page ?? page,
+        pageSize: query.data?.limit ?? PAGE_SIZE,
+        total: query.data?.total ?? 0,
+        disabled: query.isFetching,
+        onPage: (next) => {
+          setPage(next);
+          selection.clearSelection();
+        },
+      }}
+    >
+      <DataGrid
+        rows={notices}
+        columns={columns}
+        getRowId={getRowId}
+        selectedId={selection.selectedId}
+        onSelect={selection.setSelected}
+        loading={query.isLoading}
+        loadingLabel={t("work.loadingNotices")}
+        refreshing={query.isFetching && !query.isLoading}
+        emptyTitle={status ? t("work.noNoticesFilter") : t("work.noNotices")}
+        emptyDescription={
+          status
+            ? undefined
+            : canManage
+              ? t("work.noticesAdmin")
+              : t("work.noticesResident")
         }
-        actions={
-          canManage ? (
-            <Link
-              href={`/societies/${societyId}/notices/new`}
-              className={primaryActionClassName}
-            >
+        emptyAction={
+          addHref && !status ? (
+            <Link href={addHref} className={primaryActionClassName}>
               {t("work.createNotice")}
             </Link>
           ) : undefined
         }
+        error={
+          query.isError ? (
+            <QueryError
+              message={
+                query.error instanceof ApiError
+                  ? query.error.message
+                  : t("work.noticesFailed")
+              }
+              onRetry={() => void query.refetch()}
+              retryLabel={t("common.retry")}
+            />
+          ) : undefined
+        }
       />
-
-      {canManage ? (
-        <div className="flex flex-wrap items-end gap-3">
-          <div className="min-w-[10rem] flex-1 space-y-1.5 sm:max-w-xs sm:flex-none">
-            <label
-              htmlFor="notice-status-filter"
-              className="block text-sm font-medium text-foreground"
-            >
-              {t("directory.status")}
-            </label>
-            <select
-              id="notice-status-filter"
-              value={status}
-              onChange={(event) => {
-                setStatus(event.target.value as NoticeStatus | "");
-              }}
-              className={`${filterControlClassName} w-full`}
-            >
-              <option value="">{t("work.all")}</option>
-              {STATUSES.map((value) => (
-                <option key={value} value={value}>
-                  {t(`status.${value}`)}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-      ) : null}
-
-      {query.isLoading ? (
-        <LoadingSkeleton label={t("work.loadingNotices")} variant="list" />
-      ) : null}
-      {query.isError ? (
-        <QueryError
-          message={
-            query.error instanceof ApiError
-              ? query.error.message
-              : t("work.noticesFailed")
-          }
-          onRetry={() => void query.refetch()}
-          retryLabel={t("common.retry")}
-        />
-      ) : null}
-      {!query.isLoading && !query.isError && notices.length === 0 ? (
-        <EmptyState
-          title={status ? t("work.noNoticesFilter") : t("work.noNotices")}
-          description={
-            status
-              ? undefined
-              : canManage
-                ? t("work.noticesAdmin")
-                : t("work.noticesResident")
-          }
-          action={
-            canManage && !status ? (
-              <Link
-                href={`/societies/${societyId}/notices/new`}
-                className={primaryActionClassName}
-              >
-                {t("work.createNotice")}
-              </Link>
-            ) : undefined
-          }
-        />
-      ) : null}
-
-      {notices.length > 0 ? (
-        <ul className="module-list">
-          {notices.map((notice) => {
-            const dateLabel =
-              notice.status === "PUBLISHED" && notice.publishedAt
-                ? formatDateTime(notice.publishedAt, intl)
-                : notice.status === "DRAFT"
-                  ? t("status.DRAFT")
-                  : formatDateTime(notice.updatedAt ?? notice.publishedAt, intl);
-            return (
-              <li key={notice.id}>
-                <Link
-                  href={`/societies/${societyId}/notices/${notice.id}`}
-                  className="list-row group flex items-start justify-between gap-2.5 px-3 py-2.5 transition-colors hover:bg-muted/50 sm:px-3.5"
-                >
-                  <div className="min-w-0 flex-1 space-y-0.5">
-                    <div className="flex flex-wrap items-center gap-1">
-                      <p className="text-sm font-semibold tracking-tight text-foreground sm:text-base">
-                        {notice.title}
-                      </p>
-                      <StatusBadge value={notice.status} />
-                      {notice.isRead === false ? (
-                        <Badge tone="info">{t("work.unread")}</Badge>
-                      ) : null}
-                      {notice.isRead ? (
-                        <Badge tone="neutral">{t("work.read")}</Badge>
-                      ) : null}
-                    </div>
-                    <p className="text-xs text-muted-foreground sm:text-sm">
-                      {t(`status.${notice.category}`)} ·{" "}
-                      {t(`status.${notice.audienceType}`)}
-                    </p>
-                    <p className="text-xs text-muted-foreground">{dateLabel}</p>
-                  </div>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      ) : null}
-      <ListPager
-        page={query.data?.page ?? page}
-        pageSize={query.data?.limit ?? PAGE_SIZE}
-        total={query.data?.total ?? 0}
-        disabled={query.isFetching}
-        onPage={setPage}
-      />
-    </div>
+    </ResourceListPage>
   );
 }

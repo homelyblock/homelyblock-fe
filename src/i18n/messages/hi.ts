@@ -443,6 +443,28 @@ export const messages = {
     updated: "इमारत अपडेट हो गई।",
     failed: "इमारत सहेजी नहीं जा सकी।",
   },
+  structure: {
+    flowTitle: "सोसायटी सेटअप",
+    flowHelp:
+      "क्रम से सेट करें: पहले इमारतें, फिर फ्लैट, फिर लोग।",
+    stepBuildings: "इमारतें",
+    stepUnits: "फ्लैट",
+    stepMembers: "सदस्यता",
+    viewFlats: "फ्लैट देखें",
+    addFlatInBuilding: "इस इमारत में फ्लैट जोड़ें",
+    inviteToFlat: "इस फ्लैट में सदस्य आमंत्रित करें",
+    buildingsEmptyHint: "इमारत जोड़ें, फिर उसमें फ्लैट बनाएँ।",
+    unitsNeedBuilding: "फ्लैट बनाने से पहले इमारत जोड़ें।",
+    unitNumberHint: "इमारत के भीतर यूनिट नंबर अद्वितीय होने चाहिए।",
+    selectBuilding: "इमारत चुनें",
+    membersListHelp:
+      "निवासी और एडमिन आमंत्रित करें, फिर सूची से सदस्यता प्रबंधित करें।",
+    membersEmptyHint: "इस सोसायटी में निवासी या व्यवस्थापक आमंत्रित करें।",
+    membersNeedFlats: "पहले फ्लैट जोड़ें, फिर सदस्यों को उनके घर से जोड़ें।",
+    goToFlats: "फ्लैट पर जाएँ",
+    created: "बनाया गया",
+    invited: "आमंत्रित",
+  },
   members: {
     title: "सदस्य",
     empty: "अभी कोई सदस्यता नहीं है।",

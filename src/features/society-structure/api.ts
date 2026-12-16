@@ -56,6 +56,18 @@ export async function createBuilding(
   return response.data;
 }
 
+export async function fetchBuilding(
+  accessToken: string,
+  societyId: string,
+  buildingId: string,
+): Promise<Building> {
+  const response = await apiRequest<DataEnvelope<Building>>(
+    `/api/v1/societies/${societyId}/buildings/${buildingId}`,
+    { accessToken },
+  );
+  return response.data;
+}
+
 export async function updateBuilding(
   accessToken: string,
   societyId: string,
@@ -99,6 +111,18 @@ export async function createUnit(
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(input),
     },
+  );
+  return response.data;
+}
+
+export async function fetchUnit(
+  accessToken: string,
+  societyId: string,
+  unitId: string,
+): Promise<Unit> {
+  const response = await apiRequest<DataEnvelope<Unit>>(
+    `/api/v1/societies/${societyId}/units/${unitId}`,
+    { accessToken },
   );
   return response.data;
 }
@@ -148,6 +172,23 @@ export async function createMembership(
     },
   );
   return response.data;
+}
+
+/** No GET-by-id on the API; scan paged list until a match is found. */
+export async function fetchMembershipById(
+  accessToken: string,
+  societyId: string,
+  membershipId: string,
+): Promise<Membership | null> {
+  const limit = 100;
+  let page = 1;
+  for (;;) {
+    const result = await fetchMembers(accessToken, societyId, { page, limit });
+    const found = result.items.find((item) => item.id === membershipId);
+    if (found) return found;
+    if (page * result.limit >= result.total) return null;
+    page += 1;
+  }
 }
 
 export async function updateMembership(

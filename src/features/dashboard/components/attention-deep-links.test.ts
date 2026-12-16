@@ -66,6 +66,7 @@ describe("attention deep-link wiring", () => {
     assert.match(billing, /billingListOmitsPeriod/);
     assert.match(billing, /all-periods/);
     assert.match(billing, /all billing periods/);
-    assert.match(billing, /EmptyState/);
+    assert.match(billing, /DataGrid/);
+    assert.match(billing, /emptyTitle/);
   });
 });

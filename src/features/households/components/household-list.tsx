@@ -1,20 +1,22 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { PageHeader } from "@/components/layout/page-header";
-import {
-  EmptyState,
-  LoadingSkeleton,
-  QueryError,
-} from "@/components/layout/status-views";
-import { EntityIdentity } from "@/components/ui/entity-identity";
+import { useCallback, useMemo } from "react";
+import { QueryError } from "@/components/layout/status-views";
+import { DataGrid, type DataGridColumn } from "@/components/ui/data-grid";
 import { primaryActionClassName } from "@/components/ui/control";
+import { ResourceCrudActions } from "@/components/ui/resource-crud-actions";
+import { ResourceListPage } from "@/components/ui/resource-list-page";
+import { useResourceSelection } from "@/components/ui/use-resource-selection";
 import { getBrowserAccessToken } from "@/features/auth/browser-session";
 import { useI18n } from "@/i18n/provider";
-import { ApiError } from "@/services/api-client";
 import { formatIndianPhone } from "@/lib/indian-phone";
+import { userInitials } from "@/lib/user-initials";
+import { ApiError } from "@/services/api-client";
 import { fetchOwnHousehold } from "../api";
+import type { HouseholdMember } from "../types";
 
 type HouseholdListProps = {
   societyId: string;
@@ -22,6 +24,7 @@ type HouseholdListProps = {
 
 export function HouseholdList({ societyId }: HouseholdListProps) {
   const { t } = useI18n();
+  const router = useRouter();
   const query = useQuery({
     queryKey: ["household", societyId],
     queryFn: async () => {
@@ -31,89 +34,136 @@ export function HouseholdList({ societyId }: HouseholdListProps) {
     },
   });
 
-  return (
-    <div className="module-stack">
-      <PageHeader
-        title={t("work.myHousehold")}
-        description={t("work.householdIntro")}
-        actions={
-          query.data?.primaryUnitId ? (
-            <Link
-              href={`/societies/${societyId}/household/new`}
-              className={primaryActionClassName}
+  const members = query.data?.items ?? [];
+  const primaryUnitId = query.data?.primaryUnitId;
+  const getRowId = useCallback((row: HouseholdMember) => row.id, []);
+  const selection = useResourceSelection(members, getRowId);
+  const addHref = primaryUnitId
+    ? `/societies/${societyId}/household/new`
+    : undefined;
+
+  const columns = useMemo<DataGridColumn<HouseholdMember>[]>(
+    () => [
+      {
+        id: "name",
+        header: "Member",
+        mobile: "primary",
+        cell: (member) => (
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span
+              className="hidden size-8 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_oklch,var(--primary)_16%,transparent)] text-[11px] font-semibold tracking-wide text-foreground md:inline-flex"
+              aria-hidden
             >
+              {userInitials(member.name)}
+            </span>
+            <div className="min-w-0">
+              <p className="truncate font-semibold text-foreground">
+                {member.name}
+              </p>
+              <p className="truncate text-xs text-muted-foreground md:hidden">
+                {t(`status.${member.relationship}`)}
+                {!member.isActive ? ` · ${t("status.INACTIVE")}` : ""}
+              </p>
+            </div>
+          </div>
+        ),
+      },
+      {
+        id: "relationship",
+        header: "Relationship",
+        mobile: "detail",
+        cell: (member) => t(`status.${member.relationship}`),
+      },
+      {
+        id: "phone",
+        header: "Phone",
+        mobile: "omit",
+        hideBelowMd: true,
+        cell: (member) =>
+          member.phone ? (
+            <span className="tabular-nums text-muted-foreground">
+              {formatIndianPhone(member.phone)}
+            </span>
+          ) : (
+            "—"
+          ),
+      },
+      {
+        id: "status",
+        header: "Status",
+        mobile: "detail",
+        cell: (member) =>
+          member.isActive ? (
+            <span className="text-muted-foreground">{t("status.ACTIVE")}</span>
+          ) : (
+            <span className="text-muted-foreground">{t("status.INACTIVE")}</span>
+          ),
+      },
+    ],
+    [t],
+  );
+
+  const selectedActive = Boolean(
+    selection.selected?.isActive && selection.hasSelection,
+  );
+
+  return (
+    <ResourceListPage
+      title={t("work.myHousehold")}
+      description={t("work.householdIntro")}
+      toolbarActions={() => (
+        <ResourceCrudActions
+          addHref={addHref}
+          addLabel={t("work.addMember")}
+          canEdit={selectedActive}
+          onEdit={() => {
+            if (!selection.selected?.isActive) return;
+            router.push(
+              `/societies/${societyId}/household/${selection.selected.id}/edit`,
+            );
+          }}
+        />
+      )}
+    >
+      <DataGrid
+        rows={members}
+        columns={columns}
+        getRowId={getRowId}
+        selectedId={selection.selectedId}
+        onSelect={selection.setSelected}
+        mobileCallHref={(member) =>
+          member.phone ? `tel:${member.phone}` : undefined
+        }
+        loading={query.isLoading}
+        loadingLabel={t("work.loading")}
+        refreshing={query.isFetching && !query.isLoading}
+        emptyTitle={
+          primaryUnitId ? t("work.noHouseholdYet") : t("dashboard.noPrimaryUnit")
+        }
+        emptyDescription={
+          primaryUnitId ? t("work.noHouseholdHint") : undefined
+        }
+        emptyAction={
+          primaryUnitId && addHref ? (
+            <Link href={addHref} className={primaryActionClassName}>
               {t("work.addMember")}
             </Link>
-          ) : null
+          ) : undefined
+        }
+        error={
+          query.isError ? (
+            <QueryError
+              message={
+                query.error instanceof ApiError
+                  ? query.error.message
+                  : t("work.loadFailed")
+              }
+              onRetry={() => void query.refetch()}
+              retryLabel={t("common.retry")}
+            />
+          ) : undefined
         }
       />
-
-      {query.isLoading ? (
-        <LoadingSkeleton label={t("work.loading")} variant="list" />
-      ) : null}
-      {query.isError ? (
-        <QueryError
-          message={
-            query.error instanceof ApiError
-              ? query.error.message
-              : t("work.loadFailed")
-          }
-          onRetry={() => void query.refetch()}
-          retryLabel={t("common.retry")}
-        />
-      ) : null}
-      {!query.isLoading &&
-      !query.isError &&
-      (query.data?.items.length ?? 0) === 0 ? (
-        query.data?.primaryUnitId ? (
-          <EmptyState
-            title={t("work.noHouseholdYet")}
-            description={t("work.noHouseholdHint")}
-            action={
-              <Link
-                href={`/societies/${societyId}/household/new`}
-                className={primaryActionClassName}
-              >
-                {t("work.addMember")}
-              </Link>
-            }
-          />
-        ) : (
-          <EmptyState title={t("dashboard.noPrimaryUnit")} />
-        )
-      ) : null}
-
-      {(query.data?.items.length ?? 0) > 0 ? (
-        <ul className="module-list">
-          {query.data?.items.map((member) => (
-            <li key={member.id}>
-              <div className="list-row px-3 py-2.5 sm:px-3.5">
-                <EntityIdentity
-                  title={member.name}
-                  subtitle={
-                    <>
-                      {t(`status.${member.relationship}`)}
-                      {member.phone ? ` · ${formatIndianPhone(member.phone)}` : ""}
-                      {!member.isActive ? ` · ${t("status.INACTIVE")}` : ""}
-                    </>
-                  }
-                  showAvatar
-                  trailing={
-                    member.isActive ? (
-                      <Link
-                        href={`/societies/${societyId}/household/${member.id}/edit`}
-                        className="inline-flex h-9 items-center px-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
-                      >
-                        {t("common.edit")}
-                      </Link>
-                    ) : null
-                  }
-                />
-              </div>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-    </div>
+    </ResourceListPage>
   );
 }

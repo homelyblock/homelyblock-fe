@@ -24,21 +24,12 @@ const modules = [
 
 describe("Batch G module consistency", () => {
   for (const path of modules) {
-    it(`${path} uses PageHeader, EmptyState, LoadingSkeleton, and QueryError`, () => {
+    it(`${path} uses the shared directory list shell`, () => {
       const source = read(path);
-      assert.match(source, /PageHeader/);
-      assert.match(source, /EmptyState/);
-      assert.match(source, /LoadingSkeleton/);
+      assert.match(source, /ResourceListPage/);
+      assert.match(source, /DataGrid/);
       assert.match(source, /QueryError/);
-      assert.equal(source.includes('border-dashed border-input'), false);
-    });
-
-    it(`${path} uses shared list-row or module-list tokens`, () => {
-      const source = read(path);
-      assert.ok(
-        /list-row|module-list/.test(source),
-        `${path} should use list-row or module-list`,
-      );
+      assert.equal(source.includes("border-dashed border-input"), false);
       assert.equal(source.includes("divide-y divide-border"), false);
     });
   }

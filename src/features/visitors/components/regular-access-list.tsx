@@ -1,16 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { PageHeader } from "@/components/layout/page-header";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { useRouter } from "next/navigation";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useCallback, useMemo, useState } from "react";
+import { QueryError } from "@/components/layout/status-views";
+import { DataGrid, type DataGridColumn } from "@/components/ui/data-grid";
+import { primaryActionClassName, secondaryActionClassName } from "@/components/ui/control";
+import { ResourceCrudActions } from "@/components/ui/resource-crud-actions";
+import { ResourceListPage } from "@/components/ui/resource-list-page";
+import { formatStatus } from "@/components/ui/status-tone";
+import { useResourceSelection } from "@/components/ui/use-resource-selection";
 import { getBrowserAccessToken } from "@/features/auth/browser-session";
+import { useSubmitGuard } from "@/lib/use-submit-guard";
+import { formatDateTime } from "@/lib/format-date";
+import { useI18n } from "@/i18n/provider";
 import { ApiError } from "@/services/api-client";
-import {
-  checkInRegularAccess,
-  fetchRegularAccesses,
-} from "../api";
+import { checkInRegularAccess, fetchRegularAccesses } from "../api";
 import type { RegularVisitorAccess } from "../types";
+
+const PAGE_SIZE = 10;
 
 type Props = {
   societyId: string;
@@ -19,102 +28,188 @@ type Props = {
 };
 
 export function RegularAccessList({ societyId, canManage, canGate }: Props) {
-  const [items, setItems] = useState<RegularVisitorAccess[]>([]);
-  const [error, setError] = useState<string | null>(null);
-  const [busyId, setBusyId] = useState<string | null>(null);
+  const { intl } = useI18n();
+  const router = useRouter();
+  const { pending, guard } = useSubmitGuard();
+  const [page, setPage] = useState(1);
+  const [actionError, setActionError] = useState<string | null>(null);
 
-  async function load() {
-    try {
+  const listQuery = useQuery({
+    queryKey: ["regular-access", societyId, page],
+    placeholderData: keepPreviousData,
+    queryFn: async () => {
       const token = await getBrowserAccessToken();
       if (!token) throw new ApiError("Sign in required", 401, "UNAUTHORIZED");
-      const data = await fetchRegularAccesses(token, societyId);
-      setItems(data.items);
-      setError(null);
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Unable to load grants");
-    }
-  }
+      return fetchRegularAccesses(token, societyId, {
+        page,
+        limit: PAGE_SIZE,
+      });
+    },
+  });
 
-  useEffect(() => {
-    void load();
-  }, [societyId]);
+  const items = listQuery.data?.items ?? [];
+  const getRowId = useCallback((row: RegularVisitorAccess) => row.id, []);
+  const selection = useResourceSelection(items, getRowId);
 
-  async function onCheckIn(accessId: string) {
-    setBusyId(accessId);
-    try {
-      const token = await getBrowserAccessToken();
-      if (!token) throw new ApiError("Sign in required", 401, "UNAUTHORIZED");
-      const visit = await checkInRegularAccess(token, accessId);
-      window.location.href = `/societies/${societyId}/visitors/${visit.id}`;
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Check-in failed");
-    } finally {
-      setBusyId(null);
-    }
+  const canAdd = canManage || !canGate;
+  const addHref = canAdd
+    ? `/societies/${societyId}/visitors/regular/new`
+    : undefined;
+
+  const columns = useMemo<DataGridColumn<RegularVisitorAccess>[]>(
+    () => [
+      {
+        id: "staff",
+        header: "Staff",
+        mobile: "primary",
+        cell: (row) => (
+          <div className="min-w-0">
+            <p className="truncate font-semibold text-foreground">
+              {row.serviceProviderName ?? "Staff"}
+            </p>
+            <p className="truncate text-xs text-muted-foreground md:hidden">
+              {row.buildingCode}-{row.unitNumber} · {formatStatus(row.status)}
+            </p>
+          </div>
+        ),
+      },
+      {
+        id: "unit",
+        header: "Unit",
+        mobile: "detail",
+        cell: (row) => `${row.buildingCode ?? ""}-${row.unitNumber ?? ""}`,
+      },
+      {
+        id: "status",
+        header: "Status",
+        mobile: "detail",
+        cell: (row) => (
+          <span className="text-muted-foreground">{formatStatus(row.status)}</span>
+        ),
+      },
+      {
+        id: "valid",
+        header: "Valid until",
+        mobile: "detail",
+        hideBelowMd: true,
+        cell: (row) => (
+          <span className="text-muted-foreground">
+            {formatDateTime(row.validTo, intl)}
+          </span>
+        ),
+      },
+    ],
+    [intl],
+  );
+
+  function checkIn(accessId: string) {
+    setActionError(null);
+    guard(async () => {
+      try {
+        const token = await getBrowserAccessToken();
+        if (!token) throw new ApiError("Sign in required", 401, "UNAUTHORIZED");
+        const visit = await checkInRegularAccess(token, accessId);
+        router.push(`/societies/${societyId}/visitors/${visit.id}`);
+      } catch (err) {
+        setActionError(
+          err instanceof ApiError ? err.message : "Check-in failed",
+        );
+      }
+    });
   }
 
   return (
-    <div className="space-y-4">
-      <PageHeader
-        title="Regular visitors"
-        description="Approved household staff access with schedules and validity. Repeated visits never create permanent access by themselves."
-        actions={
-          <div className="flex flex-wrap gap-2">
-            <Link
-              href={`/societies/${societyId}/visitors`}
-              className={buttonVariants({ variant: "secondary" })}
-            >
-              All visitors
+    <ResourceListPage
+      title="Regular visitors"
+      description="Approved household staff access with schedules and validity. Repeated visits never create permanent access by themselves."
+      toolbarActions={({ mobileFiltersButton }) => (
+        <div className="flex shrink-0 items-center gap-1.5">
+          <Link
+            href={`/societies/${societyId}/visitors`}
+            className={`${secondaryActionClassName} hidden h-9 min-h-9 items-center md:inline-flex`}
+          >
+            All visitors
+          </Link>
+          <ResourceCrudActions
+            addHref={addHref}
+            addLabel="New regular access"
+            afterAdd={mobileFiltersButton}
+            canView={selection.hasSelection}
+            pending={pending}
+            onView={() => {
+              if (!selection.selected) return;
+              router.push(
+                `/societies/${societyId}/visitors/regular/${selection.selected.id}`,
+              );
+            }}
+          />
+        </div>
+      )}
+      pagination={{
+        page: listQuery.data?.page ?? page,
+        pageSize: listQuery.data?.limit ?? PAGE_SIZE,
+        total: listQuery.data?.total ?? 0,
+        disabled: listQuery.isFetching || pending,
+        onPage: (next) => {
+          setPage(next);
+          selection.clearSelection();
+        },
+      }}
+    >
+      {actionError ? (
+        <p className="text-sm text-destructive" role="alert">
+          {actionError}
+        </p>
+      ) : null}
+      <DataGrid
+        rows={items}
+        columns={columns}
+        getRowId={getRowId}
+        selectedId={selection.selectedId}
+        onSelect={selection.setSelected}
+        mobileCallHref={(row) =>
+          row.serviceProviderPhone
+            ? `tel:${row.serviceProviderPhone}`
+            : undefined
+        }
+        rowActions={(row) =>
+          canGate && row.status === "APPROVED"
+            ? [
+                {
+                  key: "check-in",
+                  label: pending ? "Checking in…" : "Check in",
+                  primary: true,
+                  disabled: pending,
+                  onClick: () => checkIn(row.id),
+                },
+              ]
+            : []
+        }
+        loading={listQuery.isLoading}
+        loadingLabel="Loading grants…"
+        refreshing={listQuery.isFetching && !listQuery.isLoading}
+        emptyTitle="No regular access grants yet."
+        emptyAction={
+          addHref ? (
+            <Link href={addHref} className={primaryActionClassName}>
+              New regular access
             </Link>
-            {(canManage || !canGate) && (
-              <Link
-                href={`/societies/${societyId}/visitors/regular/new`}
-                className={buttonVariants()}
-              >
-                New regular access
-              </Link>
-            )}
-          </div>
+          ) : undefined
+        }
+        error={
+          listQuery.isError ? (
+            <QueryError
+              message={
+                listQuery.error instanceof ApiError
+                  ? listQuery.error.message
+                  : "Unable to load grants"
+              }
+              onRetry={() => void listQuery.refetch()}
+              retryLabel="Retry"
+            />
+          ) : undefined
         }
       />
-      {error ? <p className="text-sm text-destructive">{error}</p> : null}
-      <ul className="divide-y divide-border/70 surface-card">
-        {items.length === 0 ? (
-          <li className="px-4 py-6 text-sm text-muted-foreground">
-            No regular access grants yet.
-          </li>
-        ) : (
-          items.map((item) => (
-            <li
-              key={item.id}
-              className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between"
-            >
-              <div className="space-y-1">
-                <Link
-                  href={`/societies/${societyId}/visitors/regular/${item.id}`}
-                  className="font-medium text-foreground underline-offset-2 hover:underline"
-                >
-                  {item.serviceProviderName ?? "Staff"} ·{" "}
-                  {item.buildingCode}-{item.unitNumber}
-                </Link>
-                <p className="text-sm text-muted-foreground">
-                  {item.status.replaceAll("_", " ")} · valid until{" "}
-                  {new Date(item.validTo).toLocaleString()}
-                </p>
-              </div>
-              {canGate && item.status === "APPROVED" ? (
-                <Button
-                  type="button"
-                  disabled={busyId === item.id}
-                  onClick={() => void onCheckIn(item.id)}
-                >
-                  {busyId === item.id ? "Checking in…" : "Check in"}
-                </Button>
-              ) : null}
-            </li>
-          ))
-        )}
-      </ul>
-    </div>
+    </ResourceListPage>
   );
 }

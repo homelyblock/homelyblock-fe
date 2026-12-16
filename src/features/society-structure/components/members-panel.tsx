@@ -1,50 +1,38 @@
 "use client";
 
-import { useSubmitGuard } from "@/lib/use-submit-guard";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { preservedSubmit } from "@/lib/form-submit";
-import { Suspense, useEffect, useRef, useState } from "react";
-import { Search } from "lucide-react";
-import { PageHeader } from "@/components/layout/page-header";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import {
-  EmptyState,
   LoadingSkeleton,
   QueryError,
 } from "@/components/layout/status-views";
 import { StatusBadge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { ActionMenu, type ActionMenuItem } from "@/components/ui/action-menu";
-import { EntityIdentity } from "@/components/ui/entity-identity";
-import { OptionSearch } from "@/components/ui/option-search";
-import { ListPager } from "@/components/ui/list-pager";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { DataGrid, type DataGridColumn } from "@/components/ui/data-grid";
+import { primaryActionClassName } from "@/components/ui/control";
+import { ResourceCrudActions } from "@/components/ui/resource-crud-actions";
 import {
-  controlClassName,
-  filterControlClassName,
-  searchIconButtonClassName,
-} from "@/components/ui/control";
-import { formatStatus } from "@/components/ui/status-tone";
+  ResourceListPage,
+  toolbarControlClassName,
+} from "@/components/ui/resource-list-page";
+import { useDebouncedValue } from "@/components/ui/use-debounced-value";
+import { useResourceSelection } from "@/components/ui/use-resource-selection";
 import { AuthStatus } from "@/features/auth/components/auth-status";
 import { getBrowserAccessToken } from "@/features/auth/browser-session";
-import { securityGuardInvitationsEnabled } from "@/config/security-guard-invitations";
 import { useI18n } from "@/i18n/provider";
-import { UserSearchSelector } from "@/features/societies/components/user-search-selector";
-import type { UserSearchItem } from "@/features/societies/types";
+import { userInitials } from "@/lib/user-initials";
+import { formatStatus } from "@/components/ui/status-tone";
 import { useListStatusParam } from "@/lib/use-list-status-param";
 import { ApiError } from "@/services/api-client";
-import {
-  createMembership,
-  fetchMembers,
-  fetchUnits,
-  updateMembership,
-} from "../api";
-import {
-  createMembershipSchema,
-  updateGuardMembershipSchema,
-  updateMembershipSchema,
-} from "../schemas";
-import type { AdminInvitableMembershipRole, Membership } from "../types";
-import { GuardProfilePanel } from "./guard-profile-panel";
+import { fetchMembers, fetchUnits } from "../api";
+import { buildMembershipRowActions } from "../membership-row-actions";
+import type { Membership } from "../types";
+import { useMembershipActions } from "../use-membership-actions";
+import { StructureFlowNav } from "./structure-flow-nav";
+
+const PAGE_SIZE = 10;
 
 const MEMBER_STATUSES: Membership["status"][] = [
   "INVITED",
@@ -71,39 +59,45 @@ export function MembersPanel(props: MembersPanelProps) {
 
 function MembersPanelInner({ societyId, canManage }: MembersPanelProps) {
   const { t, intl } = useI18n();
-  const queryClient = useQueryClient();
-  const { pending, guard } = useSubmitGuard();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const filterUnitId = searchParams.get("unitId") ?? "";
   const [status, setStatus] = useState<"idle" | "error" | "success">("idle");
   const [message, setMessage] = useState<string | undefined>();
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
-  const [selectedUser, setSelectedUser] = useState<UserSearchItem | null>(null);
-  const [editing, setEditing] = useState<Membership | null>(null);
-  const [suspendTarget, setSuspendTarget] = useState<Membership | null>(null);
-  const [suspendUpdate, setSuspendUpdate] = useState<{
-    role?: "SOCIETY_ADMIN" | "RESIDENT_USER";
-    status: "SUSPENDED";
-    primaryUnitId?: string | null;
-  } | null>(null);
-  const [suspendError, setSuspendError] = useState<string | undefined>();
-  const suspendLock = useRef(false);
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
-  const [submittedSearch, setSubmittedSearch] = useState("");
-  const [unitSearch, setUnitSearch] = useState("");
-  const [inviteRole, setInviteRole] =
-    useState<AdminInvitableMembershipRole>("RESIDENT_USER");
-  const guardInvitesEnabled = securityGuardInvitationsEnabled();
+  const debouncedSearch = useDebouncedValue(search.trim(), 300);
+  const submittedSearch =
+    debouncedSearch.length > 0 ? debouncedSearch : undefined;
   const { status: listStatus, setStatus: setListStatus } =
     useListStatusParam(MEMBER_STATUSES);
 
+  const actions = useMembershipActions({
+    societyId,
+    onSuccess: (text) => {
+      setStatus("success");
+      setMessage(text);
+    },
+    onError: (text) => {
+      setStatus("error");
+      setMessage(text);
+    },
+  });
+
   useEffect(() => {
     setPage(1);
-  }, [listStatus]);
+  }, [listStatus, submittedSearch, filterUnitId]);
 
   const membersQuery = useQuery({
-    queryKey: ["members", societyId, page, submittedSearch, listStatus || "all"],
+    queryKey: [
+      "members",
+      societyId,
+      page,
+      submittedSearch ?? "",
+      listStatus || "all",
+    ],
     enabled: canManage,
-    placeholderData: (previous) => previous,
+    placeholderData: keepPreviousData,
     queryFn: async () => {
       const token = await getBrowserAccessToken();
       if (!token) {
@@ -111,10 +105,20 @@ function MembersPanelInner({ societyId, canManage }: MembersPanelProps) {
       }
       return fetchMembers(token, societyId, {
         page,
-        limit: 25,
+        limit: PAGE_SIZE,
         ...(submittedSearch ? { q: submittedSearch } : {}),
         ...(listStatus ? { status: listStatus } : {}),
       });
+    },
+  });
+
+  const unitsLabelQuery = useQuery({
+    queryKey: ["units", societyId, "labels"],
+    enabled: canManage,
+    queryFn: async () => {
+      const token = await getBrowserAccessToken();
+      if (!token) throw new ApiError("Sign in required", 401, "UNAUTHORIZED");
+      return fetchUnits(token, societyId, { limit: 100 });
     },
   });
 
@@ -134,205 +138,147 @@ function MembersPanelInner({ societyId, canManage }: MembersPanelProps) {
     },
   });
 
-  const unitsQuery = useQuery({
-    queryKey: ["units", societyId, "options", unitSearch],
-    enabled: canManage,
-    queryFn: async () => {
-      const token = await getBrowserAccessToken();
-      if (!token) {
-        throw new ApiError("Sign in required", 401, "UNAUTHORIZED");
-      }
-      return fetchUnits(token, societyId, {
-        limit: 100,
-        ...(unitSearch.trim() ? { q: unitSearch.trim() } : {}),
-      });
-    },
-  });
-
-  function onCreate(formData: FormData, form: HTMLFormElement) {
-    const role = (formData.get("role") as string) || inviteRole;
-    // UX gate only — server rejects guard invite/activate/reissue when disabled.
-    if (role === "SECURITY_GUARD" && !guardInvitesEnabled) {
-      setStatus("error");
-      setMessage(t("directory.securityGuardInvitesDisabled"));
-      return;
+  const unitLabelById = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const unit of unitsLabelQuery.data?.items ?? []) {
+      map.set(unit.id, unit.unitNumber);
     }
-    const parsed = createMembershipSchema.safeParse({
-      userId: selectedUser?.id ?? "",
-      role,
-      status: "INVITED",
-      primaryUnitId:
-        role === "SECURITY_GUARD" ? "" : formData.get("primaryUnitId") || "",
-    });
+    return map;
+  }, [unitsLabelQuery.data]);
 
-    if (!parsed.success) {
-      const flattened = parsed.error.flatten().fieldErrors;
-      const next: Record<string, string[]> = {};
-      for (const [key, value] of Object.entries(flattened)) {
-        if (value && value.length > 0) {
-          next[key] = value;
-        }
-      }
-      setFieldErrors(next);
-      setStatus("error");
-        setMessage(t("common.checkFields"));
-      return;
-    }
-
-    setFieldErrors({});
-    guard(async () => {
-      try {
-        const token = await getBrowserAccessToken();
-        if (!token) {
-          throw new ApiError("Sign in required", 401, "UNAUTHORIZED");
-        }
-
-        const isGuard = parsed.data.role === "SECURITY_GUARD";
-        await createMembership(token, societyId, {
-          userId: parsed.data.userId,
-          role: parsed.data.role,
-          status: parsed.data.status,
-          ...(!isGuard && parsed.data.primaryUnitId
-            ? { primaryUnitId: parsed.data.primaryUnitId }
-            : {}),
-        });
-        setStatus("success");
-        setMessage(t("feedback.invitationCreated"));
-        setSelectedUser(null);
-        setInviteRole("RESIDENT_USER");
-        form.reset();
-        await queryClient.invalidateQueries({
-          queryKey: ["members", societyId],
-        });
-      } catch (error) {
-        setStatus("error");
-        setMessage(
-          error instanceof ApiError
-            ? error.message
-            : t("directory.createFailed"),
-        );
-      }
-    });
+  let members = membersQuery.data?.items ?? [];
+  if (filterUnitId) {
+    members = members.filter(
+      (member) => member.primaryUnitId === filterUnitId,
+    );
   }
 
-  function onUpdate(formData: FormData) {
-    if (!editing) {
-      return;
-    }
+  const getRowId = useCallback((row: Membership) => row.id, []);
+  const selection = useResourceSelection(members, getRowId);
 
-    const editingGuard = editing.role === "SECURITY_GUARD";
-    if (editingGuard) {
-      const parsed = updateGuardMembershipSchema.safeParse({
-        status: formData.get("status"),
-      });
-      if (!parsed.success) {
-        const flattened = parsed.error.flatten().fieldErrors;
-        const next: Record<string, string[]> = {};
-        for (const [key, value] of Object.entries(flattened)) {
-          if (value && value.length > 0) {
-            next[key] = value;
-          }
-        }
-        setFieldErrors(next);
-        setStatus("error");
-        setMessage(t("common.checkFields"));
-        return;
-      }
-      const payload = {
-        status: parsed.data.status,
-        primaryUnitId: null as string | null,
-      };
-      if (editing.status === "ACTIVE" && payload.status === "SUSPENDED") {
-        setFieldErrors({});
-        setSuspendError(undefined);
-        setSuspendUpdate({ ...payload, status: "SUSPENDED" });
-        setSuspendTarget(editing);
-        return;
-      }
-      setFieldErrors({});
-      guard(async () => {
-        try {
-          const token = await getBrowserAccessToken();
-          if (!token) {
-            throw new ApiError("Sign in required", 401, "UNAUTHORIZED");
-          }
-          await updateMembership(token, editing.id, payload);
-          setStatus("success");
-          setMessage(t("feedback.membershipUpdated"));
-          setEditing(null);
-          await queryClient.invalidateQueries({
-            queryKey: ["members", societyId],
-          });
-        } catch (error) {
-          setStatus("error");
-          setMessage(
-            error instanceof ApiError
-              ? error.message
-              : t("directory.updateFailed"),
-          );
-        }
-      });
-      return;
-    }
+  const inviteDate = useCallback(
+    (value?: string | null) => {
+      if (!value) return "";
+      return new Intl.DateTimeFormat(intl, { dateStyle: "medium" }).format(
+        new Date(value),
+      );
+    },
+    [intl],
+  );
 
-    const parsed = updateMembershipSchema.safeParse({
-      role: formData.get("role"),
-      status: formData.get("status"),
-      primaryUnitId: formData.get("primaryUnitId") || "",
-    });
+  const activeAdmins = activeMembersQuery.data?.items ?? [];
+  const activeAdminCount =
+    activeMembersQuery.data?.total ?? activeAdmins.length;
+  const soleAdminId =
+    activeAdminCount === 1
+      ? activeAdmins.find((member) => member.role === "SOCIETY_ADMIN")?.id
+      : undefined;
 
-    if (!parsed.success) {
-      const flattened = parsed.error.flatten().fieldErrors;
-      const next: Record<string, string[]> = {};
-      for (const [key, value] of Object.entries(flattened)) {
-        if (value && value.length > 0) {
-          next[key] = value;
-        }
-      }
-      setFieldErrors(next);
-      setStatus("error");
-        setMessage(t("common.checkFields"));
-      return;
-    }
+  const addHref = filterUnitId
+    ? `/societies/${societyId}/members/new?unitId=${encodeURIComponent(filterUnitId)}`
+    : `/societies/${societyId}/members/new`;
 
-    const payload = {
-      role: parsed.data.role,
-      status: parsed.data.status,
-      primaryUnitId: parsed.data.primaryUnitId
-        ? parsed.data.primaryUnitId
-        : null,
-    };
-    if (editing.status === "ACTIVE" && payload.status === "SUSPENDED") {
-      setFieldErrors({});
-      setSuspendError(undefined);
-      setSuspendUpdate({ ...payload, status: "SUSPENDED" });
-      setSuspendTarget(editing);
-      return;
-    }
+  const columns = useMemo<DataGridColumn<Membership>[]>(
+    () => [
+      {
+        id: "name",
+        header: "Member",
+        mobile: "primary",
+        cell: (member) => (
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span
+              className="hidden size-8 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_oklch,var(--primary)_16%,transparent)] text-[11px] font-semibold tracking-wide text-foreground md:inline-flex"
+              aria-hidden
+            >
+              {userInitials(member.displayName)}
+            </span>
+            <div className="min-w-0">
+              <p className="truncate font-semibold text-foreground">
+                {member.displayName}
+              </p>
+              <p className="truncate text-xs text-muted-foreground md:hidden">
+                {member.email ?? formatStatus(member.role)}
+              </p>
+            </div>
+          </div>
+        ),
+      },
+      {
+        id: "email",
+        header: "Email",
+        mobile: "omit",
+        hideBelowMd: true,
+        cell: (member) => (
+          <span className="truncate text-muted-foreground">
+            {member.email ?? "—"}
+          </span>
+        ),
+      },
+      {
+        id: "unit",
+        header: "Flat",
+        mobile: "detail",
+        hideBelowMd: true,
+        cell: (member) =>
+          member.primaryUnitId
+            ? (unitLabelById.get(member.primaryUnitId) ?? "—")
+            : "—",
+      },
+      {
+        id: "role",
+        header: "Role",
+        mobile: "detail",
+        cell: (member) => <StatusBadge value={member.role} />,
+      },
+      {
+        id: "status",
+        header: "Status",
+        mobile: "detail",
+        cell: (member) => (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <StatusBadge
+              value={
+                member.invitationState === "EXPIRED"
+                  ? "EXPIRED"
+                  : member.status
+              }
+            />
+            {member.invitationState === "EXPIRED" ? (
+              <span className="hidden text-xs text-muted-foreground lg:inline">
+                {t("directory.expiredOn", {
+                  date: inviteDate(member.invitationExpiresAt),
+                })}
+              </span>
+            ) : null}
+            {member.invitationState === "PENDING" ? (
+              <span className="hidden text-xs text-muted-foreground lg:inline">
+                {t("directory.expiresOn", {
+                  date: inviteDate(member.invitationExpiresAt),
+                })}
+              </span>
+            ) : null}
+          </div>
+        ),
+      },
+    ],
+    [inviteDate, t, unitLabelById],
+  );
 
-    setFieldErrors({});
-    guard(async () => {
-      try {
-        const token = await getBrowserAccessToken();
-        if (!token) {
-          throw new ApiError("Sign in required", 401, "UNAUTHORIZED");
-        }
+  function resetToFirstPage() {
+    setPage(1);
+    selection.clearSelection();
+  }
 
-        await updateMembership(token, editing.id, payload);
-        setStatus("success");
-        setMessage(t("feedback.membershipUpdated"));
-        setEditing(null);
-        await queryClient.invalidateQueries({
-          queryKey: ["members", societyId],
-        });
-      } catch (error) {
-        setStatus("error");
-        setMessage(
-          error instanceof ApiError
-            ? error.message
-            : t("directory.updateFailed"),
-        );
-      }
+  function memberRowActions(member: Membership) {
+    return buildMembershipRowActions({
+      member,
+      soleAdminId,
+      pending: actions.pending,
+      t,
+      changeStatus: actions.changeStatus,
+      reissue: actions.reissue,
+      revoke: actions.revoke,
+      requestSuspend: actions.requestSuspend,
     });
   }
 
@@ -340,626 +286,150 @@ function MembersPanelInner({ societyId, canManage }: MembersPanelProps) {
     return null;
   }
 
-  if (membersQuery.isLoading) {
-    return (
-      <div className="space-y-6">
-        <PageHeader title={t("members.title")} />
-        <LoadingSkeleton label={t("members.loading")} variant="list" />
-      </div>
-    );
-  }
-
-  if (membersQuery.isError) {
-    return (
-      <div className="space-y-6">
-        <PageHeader title={t("members.title")} />
-        <QueryError
-          message={
-            membersQuery.error instanceof ApiError
-              ? membersQuery.error.message
-              : t("members.loadError")
-          }
-          onRetry={() => void membersQuery.refetch()}
-          retryLabel={t("common.retry")}
-        />
-      </div>
-    );
-  }
-
-  const members = membersQuery.data?.items ?? [];
-  const units = unitsQuery.data?.items ?? [];
-  const activeAdmins = activeMembersQuery.data?.items ?? [];
-  const activeAdminCount = activeMembersQuery.data?.total ?? activeAdmins.length;
-  const protectsLastAdmin =
-    editing !== null &&
-    editing.role === "SOCIETY_ADMIN" &&
-    editing.status === "ACTIVE" &&
-    activeAdminCount <= 1;
-  const soleAdminId =
-    activeAdminCount === 1
-      ? activeAdmins.find((member) => member.role === "SOCIETY_ADMIN")?.id
-      : undefined;
-
-  function confirmSuspend() {
-    const member = suspendTarget;
-    if (!member || pending || suspendLock.current) return;
-    suspendLock.current = true;
-    setSuspendError(undefined);
-    const started = guard(async () => {
-      try {
-        const token = await getBrowserAccessToken();
-        if (!token) {
-          throw new ApiError("Sign in required", 401, "UNAUTHORIZED");
-        }
-        await updateMembership(
-          token,
-          member.id,
-          suspendUpdate ?? { status: "SUSPENDED" },
-        );
-        setSuspendTarget(null);
-        setSuspendUpdate(null);
-        setStatus("success");
-        setMessage(t("directory.suspended", { name: member.displayName }));
-        setEditing(null);
-        await queryClient.invalidateQueries({
-          queryKey: ["members", societyId],
-        });
-      } catch (error) {
-        setSuspendError(
-          error instanceof ApiError
-            ? error.message
-            : t("directory.suspendFailed"),
-        );
-      } finally {
-        suspendLock.current = false;
-      }
-    });
-    if (!started) suspendLock.current = false;
-  }
-
-  function changeStatus(memberId: string, status: "ACTIVE") {
-    setFieldErrors({});
-    guard(async () => {
-      try {
-        const token = await getBrowserAccessToken();
-        if (!token) {
-          throw new ApiError("Sign in required", 401, "UNAUTHORIZED");
-        }
-        await updateMembership(token, memberId, { status });
-        setStatus("success");
-        setMessage(t("directory.activated"));
-        setEditing(null);
-        await queryClient.invalidateQueries({
-          queryKey: ["members", societyId],
-        });
-      } catch (error) {
-        setStatus("error");
-        setMessage(
-          error instanceof ApiError
-            ? error.message
-            : t("directory.updateFailed"),
-        );
-      }
-    });
-  }
-
-  function reissue(memberId: string) {
-    guard(async () => {
-      try {
-        const token = await getBrowserAccessToken();
-        if (!token) {
-          throw new ApiError(t("common.signInRequired"), 401, "UNAUTHORIZED");
-        }
-        await updateMembership(token, memberId, { reissue: true });
-        setStatus("success");
-        setMessage(t("directory.reissued"));
-        await queryClient.invalidateQueries({ queryKey: ["members", societyId] });
-      } catch (error) {
-        setStatus("error");
-        setMessage(
-          error instanceof ApiError ? error.message : t("directory.updateFailed"),
-        );
-      }
-    });
-  }
-
-  function revoke(memberId: string) {
-    guard(async () => {
-      try {
-        const token = await getBrowserAccessToken();
-        if (!token) {
-          throw new ApiError(t("common.signInRequired"), 401, "UNAUTHORIZED");
-        }
-        await updateMembership(token, memberId, { status: "REMOVED" });
-        setStatus("success");
-        setMessage(t("directory.revoked"));
-        setEditing(null);
-        await queryClient.invalidateQueries({ queryKey: ["members", societyId] });
-      } catch (error) {
-        setStatus("error");
-        setMessage(
-          error instanceof ApiError ? error.message : t("directory.updateFailed"),
-        );
-      }
-    });
-  }
-
-  function inviteDate(value?: string | null) {
-    if (!value) return "";
-    return new Intl.DateTimeFormat(intl, { dateStyle: "medium" }).format(
-      new Date(value),
-    );
-  }
+  const hasUnits = (unitsLabelQuery.data?.total ?? 0) > 0;
 
   return (
-    <div className="module-stack">
+    <div className="module-stack space-y-4">
+      <StructureFlowNav
+        societyId={societyId}
+        step="members"
+        unitId={filterUnitId || undefined}
+      />
       <AuthStatus status={status} message={message} />
-      <div className="space-y-3">
-        <PageHeader
-          title={t("members.title")}
-          description={
-            canManage
-              ? "Invite residents and admins, then manage membership status from this list."
-              : undefined
+      <ResourceListPage
+        title={t("members.title")}
+        description={t("structure.membersListHelp")}
+        search={{
+          value: search,
+          onChange: (value) => {
+            setSearch(value);
+            resetToFirstPage();
+          },
+          placeholder: t("directory.searchMembers"),
+          label: t("directory.searchMembers"),
+        }}
+        filters={
+          <select
+            id="member-status-filter"
+            aria-label={t("directory.status")}
+            value={listStatus}
+            onChange={(event) => {
+              setListStatus(event.target.value as Membership["status"] | "");
+              resetToFirstPage();
+            }}
+            className={toolbarControlClassName}
+          >
+            <option value="">{t("work.allStatuses")}</option>
+            {MEMBER_STATUSES.map((value) => (
+              <option key={value} value={value}>
+                {formatStatus(value)}
+              </option>
+            ))}
+          </select>
+        }
+        toolbarActions={({ mobileFiltersButton }) => (
+          <ResourceCrudActions
+            addHref={addHref}
+            addLabel={t("members.add")}
+            afterAdd={mobileFiltersButton}
+            canView={selection.hasSelection}
+            canEdit={selection.hasSelection}
+            onView={() => {
+              if (!selection.selected) return;
+              router.push(
+                `/societies/${societyId}/members/${selection.selected.id}`,
+              );
+            }}
+            onEdit={() => {
+              if (!selection.selected) return;
+              router.push(
+                `/societies/${societyId}/members/${selection.selected.id}/edit`,
+              );
+            }}
+          />
+        )}
+        pagination={{
+          page: membersQuery.data?.page ?? page,
+          pageSize: membersQuery.data?.limit ?? PAGE_SIZE,
+          total: membersQuery.data?.total ?? 0,
+          disabled: membersQuery.isFetching || actions.pending,
+          onPage: (next) => {
+            setPage(next);
+            selection.clearSelection();
+          },
+        }}
+      >
+        <DataGrid
+          rows={members}
+          columns={columns}
+          getRowId={getRowId}
+          selectedId={selection.selectedId}
+          onSelect={selection.setSelected}
+          rowActions={memberRowActions}
+          loading={membersQuery.isLoading}
+          loadingLabel={t("members.loading")}
+          refreshing={membersQuery.isFetching && !membersQuery.isLoading}
+          emptyTitle={t("members.empty")}
+          emptyDescription={
+            listStatus
+              ? undefined
+              : hasUnits
+                ? t("structure.membersEmptyHint")
+                : t("structure.membersNeedFlats")
+          }
+          emptyAction={
+            hasUnits ? (
+              <Link href={addHref} className={primaryActionClassName}>
+                {t("members.invite")}
+              </Link>
+            ) : (
+              <Link
+                href={`/societies/${societyId}/units`}
+                className={primaryActionClassName}
+              >
+                {t("structure.goToFlats")}
+              </Link>
+            )
+          }
+          error={
+            membersQuery.isError ? (
+              <QueryError
+                message={
+                  membersQuery.error instanceof ApiError
+                    ? membersQuery.error.message
+                    : t("members.loadError")
+                }
+                onRetry={() => void membersQuery.refetch()}
+                retryLabel={t("common.retry")}
+              />
+            ) : undefined
           }
         />
-        <form
-          className="flex flex-wrap gap-2"
-          onSubmit={(event) => {
-            event.preventDefault();
-            setPage(1);
-            setSubmittedSearch(search.trim());
-          }}
-        >
-          <label className="sr-only" htmlFor="member-list-search">
-            {t("directory.searchMembers")}
-          </label>
-          <div className="flex min-w-0 flex-1 gap-2">
-            <input
-              id="member-list-search"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder={t("directory.searchMembers")}
-              className={`${controlClassName} min-w-0 flex-1`}
-            />
-            <button
-              type="submit"
-              aria-label={t("directory.search")}
-              title={t("directory.search")}
-              className={searchIconButtonClassName}
-            >
-              <Search aria-hidden className="size-4" strokeWidth={2} />
-            </button>
-          </div>
-          <div className="space-y-1.5">
-            <label htmlFor="member-status-filter" className="sr-only">
-              {t("directory.status")}
-            </label>
-            <select
-              id="member-status-filter"
-              value={listStatus}
-              onChange={(event) => {
-                setListStatus(
-                  event.target.value as Membership["status"] | "",
-                );
-              }}
-              className={filterControlClassName}
-              aria-label={t("directory.status")}
-            >
-              <option value="">{t("work.allStatuses")}</option>
-              {MEMBER_STATUSES.map((value) => (
-                <option key={value} value={value}>
-                  {formatStatus(value)}
-                </option>
-              ))}
-            </select>
-          </div>
-        </form>
-        {members.length === 0 ? (
-          <EmptyState
-            title={t("members.empty")}
-            description={
-              listStatus
-                ? undefined
-                : "Invite a resident or administrator to this society."
-            }
-          />
-        ) : (
-          <ul className="module-list">
-            {members.map((member) => {
-              const actions: ActionMenuItem[] = [];
-              if (canManage) {
-                if (member.invitationState === "PENDING") {
-                  actions.push({
-                    key: "activate",
-                    label: t("members.activate"),
-                    primary: true,
-                    disabled: pending,
-                    onClick: () => changeStatus(member.id, "ACTIVE"),
-                  });
-                  actions.push({
-                    key: "revoke",
-                    label: t("directory.revoke"),
-                    variant: "outline",
-                    disabled: pending,
-                    onClick: () => revoke(member.id),
-                  });
-                }
-                if (
-                  member.invitationState === "EXPIRED" ||
-                  member.status === "REMOVED"
-                ) {
-                  actions.push({
-                    key: "reissue",
-                    label: t("directory.reissue"),
-                    primary: true,
-                    disabled: pending,
-                    onClick: () => reissue(member.id),
-                  });
-                }
-                if (
-                  member.status === "SUSPENDED" ||
-                  member.status === "REMOVED"
-                ) {
-                  actions.push({
-                    key: "restore",
-                    label: t("members.restore"),
-                    primary: true,
-                    disabled: pending,
-                    onClick: () => changeStatus(member.id, "ACTIVE"),
-                  });
-                }
-                if (member.status === "ACTIVE" && member.id !== soleAdminId) {
-                  actions.push({
-                    key: "suspend",
-                    label: t("members.suspend"),
-                    variant: "outline",
-                    disabled: pending,
-                    onClick: () => {
-                      setSuspendError(undefined);
-                      setSuspendTarget(member);
-                    },
-                  });
-                }
-                actions.push({
-                  key: "edit",
-                  label: t("common.edit"),
-                  variant: "outline",
-                  // Keep Edit in the overflow when other actions exist so the
-                  // row stays a single compact line on phones.
-                  primary: actions.length === 0,
-                  disabled: pending,
-                  onClick: () => {
-                    setEditing(member);
-                    setStatus("idle");
-                    setMessage(undefined);
-                  },
-                });
-              }
+      </ResourceListPage>
 
-              return (
-                <li key={member.id} className="list-row px-3 py-2.5 sm:px-3.5">
-                  <EntityIdentity
-                    title={member.displayName}
-                    email={member.email}
-                    subtitle={
-                      member.email ? (
-                        <span className="block truncate">{member.email}</span>
-                      ) : null
-                    }
-                    meta={
-                      <>
-                        <StatusBadge value={member.role} />
-                        <StatusBadge
-                          value={
-                            member.invitationState === "EXPIRED"
-                              ? "EXPIRED"
-                              : member.status
-                          }
-                        />
-                        {member.invitationState === "EXPIRED" ? (
-                          <span className="text-xs text-muted-foreground">
-                            {t("directory.expiredOn", {
-                              date: inviteDate(member.invitationExpiresAt),
-                            })}
-                          </span>
-                        ) : null}
-                        {member.invitationState === "PENDING" ? (
-                          <span className="text-xs text-muted-foreground">
-                            {t("directory.expiresOn", {
-                              date: inviteDate(member.invitationExpiresAt),
-                            })}
-                          </span>
-                        ) : null}
-                      </>
-                    }
-                    trailing={
-                      canManage ? <ActionMenu actions={actions} /> : null
-                    }
-                  />
-                </li>
-              );
-            })}
-          </ul>
-        )}
-        <ListPager
-          page={page}
-          pageSize={membersQuery.data?.limit ?? 25}
-          total={membersQuery.data?.total ?? 0}
-          disabled={membersQuery.isFetching}
-          onPage={setPage}
-        />
-      </div>
-
-      {canManage && !editing ? (
-        <form
-          noValidate onSubmit={preservedSubmit(onCreate)}
-          className="surface-card space-y-4 px-4 py-4 sm:px-5 sm:py-5"
-        >
-          <div>
-            <h3 className="text-base font-semibold text-foreground">
-              {t("members.add")}
-            </h3>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {t("directory.inviteHelp", {
-                days: membersQuery.data?.invitationTtlDays ?? 14,
-              })}
-            </p>
-          </div>
-
-          <UserSearchSelector
-            label={t("forms.registeredUser")}
-            inputId="member-search"
-            societyId={societyId}
-            canSearch={canManage}
-            selected={selectedUser}
-            onSelect={setSelectedUser}
-            error={fieldErrors.userId}
-          />
-
-          <div className="space-y-1.5">
-            <label
-              htmlFor="member-role"
-              className="block text-sm font-medium text-foreground"
-            >
-              {t("members.role")}
-            </label>
-            <select
-              id="member-role"
-              name="role"
-              value={inviteRole}
-              onChange={(event) =>
-                setInviteRole(
-                  event.target.value as AdminInvitableMembershipRole,
-                )
-              }
-              className={controlClassName}
-            >
-              <option value="RESIDENT_USER">{t("members.resident")}</option>
-              <option value="SOCIETY_ADMIN">{t("members.admin")}</option>
-              {guardInvitesEnabled ? (
-                <option value="SECURITY_GUARD">
-                  {t("members.securityGuard")}
-                </option>
-              ) : null}
-            </select>
-            <p className="text-xs text-muted-foreground">
-              {guardInvitesEnabled && inviteRole === "SECURITY_GUARD"
-                ? t("directory.securityGuardHint")
-                : t("directory.roleHint")}
-            </p>
-          </div>
-
-          {guardInvitesEnabled && inviteRole === "SECURITY_GUARD" ? (
-            <p className="text-sm text-muted-foreground">
-              {t("directory.securityGuardNoUnit")}
-            </p>
-          ) : (
-            <div className="space-y-1.5">
-              <label
-                htmlFor="member-unit"
-                className="block text-sm font-medium text-foreground"
-              >
-                {t("directory.primaryUnitOptional")}
-              </label>
-              <OptionSearch
-                id="member-unit-search"
-                label={t("work.findUnit")}
-                value={unitSearch}
-                onChange={setUnitSearch}
-                total={unitsQuery.data?.total}
-                shown={units.length}
-                requireSubmit
-              />
-              <select
-                id="member-unit"
-                name="primaryUnitId"
-                defaultValue=""
-                className={controlClassName}
-              >
-                <option value="">{t("directory.none")}</option>
-                {units.map((unit) => (
-                  <option key={unit.id} value={unit.id}>
-                    {unit.unitNumber}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-
-          <Button type="submit" disabled={pending}>
-            {pending ? t("members.inviting") : t("members.invite")}
-          </Button>
-        </form>
-      ) : null}
-
-      {canManage && editing ? (
-        <form
-          noValidate onSubmit={preservedSubmit(onUpdate)}
-          className="surface-card space-y-4 px-4 py-4 sm:px-5 sm:py-5"
-          key={editing.id}
-        >
-          <div>
-            <h3 className="text-base font-semibold text-foreground">
-              {t("directory.editMembership")}
-            </h3>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {editing.displayName}
-              {editing.email ? ` · ${editing.email}` : ""}
-            </p>
-            {protectsLastAdmin ? (
-              <p className="mt-2 text-sm text-muted-foreground">
-                {t("directory.lastAdmin")}
-              </p>
-            ) : null}
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <label
-                htmlFor="edit-member-role"
-                className="block text-sm font-medium text-foreground"
-              >
-                {t("members.role")}
-              </label>
-              {editing.role === "SECURITY_GUARD" ? (
-                <>
-                  <input
-                    id="edit-member-role"
-                    type="text"
-                    readOnly
-                    value={t("members.securityGuard")}
-                    className={controlClassName}
-                  />
-                  <p className="text-xs text-muted-foreground">
-                    {t("directory.securityGuardRoleLocked")}
-                  </p>
-                </>
-              ) : (
-                <select
-                  id="edit-member-role"
-                  name="role"
-                  defaultValue={editing.role}
-                  className={controlClassName}
-                >
-                  <option value="RESIDENT_USER" disabled={protectsLastAdmin}>
-                    {t("members.resident")}
-                  </option>
-                  <option value="SOCIETY_ADMIN">{t("members.admin")}</option>
-                </select>
-              )}
-            </div>
-            <div className="space-y-1.5">
-              <label
-                htmlFor="edit-member-status"
-                className="block text-sm font-medium text-foreground"
-              >
-                {t("directory.status")}
-              </label>
-              <select
-                id="edit-member-status"
-                name="status"
-                defaultValue={editing.status}
-                className={controlClassName}
-              >
-                <option value="INVITED" disabled={protectsLastAdmin}>
-                  {t("status.INVITED")}
-                </option>
-                <option value="ACTIVE">{t("status.ACTIVE")}</option>
-                <option value="SUSPENDED" disabled={protectsLastAdmin}>
-                  {t("status.SUSPENDED")}
-                </option>
-                <option value="REMOVED" disabled={protectsLastAdmin}>
-                  {t("status.REMOVED")}
-                </option>
-              </select>
-            </div>
-          </div>
-
-          {editing.role === "SECURITY_GUARD" ? (
-            <p className="text-sm text-muted-foreground">
-              {t("directory.securityGuardNoUnit")}
-            </p>
-          ) : (
-            <div className="space-y-1.5">
-              <label
-                htmlFor="edit-member-unit"
-                className="block text-sm font-medium text-foreground"
-              >
-                {t("directory.primaryUnit")}
-              </label>
-              <OptionSearch
-                id="edit-member-unit-search"
-                label={t("work.findUnit")}
-                value={unitSearch}
-                onChange={setUnitSearch}
-                total={unitsQuery.data?.total}
-                shown={units.length}
-                requireSubmit
-              />
-              <select
-                id="edit-member-unit"
-                name="primaryUnitId"
-                defaultValue={editing.primaryUnitId ?? ""}
-                className={controlClassName}
-              >
-                <option value="">{t("directory.none")}</option>
-                {units.map((unit) => (
-                  <option key={unit.id} value={unit.id}>
-                    {unit.unitNumber}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-
-          <div className="flex flex-wrap gap-2">
-            <Button type="submit" disabled={pending}>
-              {pending ? t("common.saving") : t("directory.updateMembership")}
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              disabled={pending}
-              onClick={() => setEditing(null)}
-            >
-              {t("common.cancel")}
-            </Button>
-          </div>
-        </form>
-      ) : null}
-
-      {editing?.role === "SECURITY_GUARD" && canManage ? (
-        <GuardProfilePanel
-          societyId={societyId}
-          membershipId={editing.id}
-          canManage={canManage}
-        />
-      ) : null}
       <ConfirmDialog
-        open={suspendTarget !== null}
+        open={actions.suspendTarget !== null}
         title={
-          suspendTarget
-            ? t("directory.suspendTitle", { name: suspendTarget.displayName })
+          actions.suspendTarget
+            ? t("directory.suspendTitle", {
+                name: actions.suspendTarget.displayName,
+              })
             : t("directory.suspendConfirm")
         }
         description={
-          suspendTarget
+          actions.suspendTarget
             ? t("directory.suspendBody", {
-                who: suspendTarget.email ?? suspendTarget.displayName,
+                who:
+                  actions.suspendTarget.email ??
+                  actions.suspendTarget.displayName,
               })
             : undefined
         }
         confirmLabel={t("directory.suspendConfirm")}
-        pending={pending}
-        error={suspendError}
-        onCancel={() => {
-          if (pending) return;
-          setSuspendTarget(null);
-          setSuspendUpdate(null);
-          setSuspendError(undefined);
-        }}
-        onConfirm={confirmSuspend}
+        pending={actions.pending}
+        error={actions.suspendError}
+        onCancel={actions.cancelSuspend}
+        onConfirm={actions.confirmSuspend}
       />
     </div>
   );

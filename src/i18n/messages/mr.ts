@@ -443,6 +443,28 @@ export const messages = {
     updated: "इमारत अद्ययावत झाली.",
     failed: "इमारत जतन करता आली नाही.",
   },
+  structure: {
+    flowTitle: "सोसायटी सेटअप",
+    flowHelp:
+      "क्रमाने सेट करा: प्रथम इमारती, नंतर फ्लॅट, मग लोक.",
+    stepBuildings: "इमारती",
+    stepUnits: "फ्लॅट",
+    stepMembers: "सदस्यत्व",
+    viewFlats: "फ्लॅट पहा",
+    addFlatInBuilding: "या इमारतीत फ्लॅट जोडा",
+    inviteToFlat: "या फ्लॅटमध्ये सदस्य आमंत्रित करा",
+    buildingsEmptyHint: "इमारत जोडा, नंतर त्यात फ्लॅट तयार करा.",
+    unitsNeedBuilding: "फ्लॅट तयार करण्यापूर्वी इमारत जोडा.",
+    unitNumberHint: "इमारतीत युनिट क्रमांक अद्वितीय असावा.",
+    selectBuilding: "इमारत निवडा",
+    membersListHelp:
+      "रहिवाशी आणि प्रशासक आमंत्रित करा, नंतर यादीतून सदस्यत्व व्यवस्थापित करा.",
+    membersEmptyHint: "या सोसायटीत रहिवाशी किंवा प्रशासक आमंत्रित करा.",
+    membersNeedFlats: "प्रथम फ्लॅट जोडा, नंतर सदस्य त्यांच्या घरांशी जोडा.",
+    goToFlats: "फ्लॅटकडे जा",
+    created: "तयार केले",
+    invited: "आमंत्रित",
+  },
   members: {
     title: "सदस्य",
     empty: "अजून सदस्यत्व नाही.",

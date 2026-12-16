@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
+import { BackLink } from "@/components/layout/back-link";
 import { PageHeader } from "@/components/layout/page-header";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { getBrowserAccessToken } from "@/features/auth/browser-session";
 import { ApiError } from "@/services/api-client";
 import {
@@ -84,17 +84,15 @@ export function RegularAccessDetail({
 
   return (
     <div className="space-y-4">
+      <BackLink
+        href={`/societies/${societyId}/visitors/regular`}
+        labelKey="nav.regularVisitors"
+        title={item.serviceProviderName ?? "Regular access"}
+      />
       <PageHeader
         title={item.serviceProviderName ?? "Regular access"}
+        hideTitle
         description={`${item.buildingCode}-${item.unitNumber} · ${item.status.replaceAll("_", " ")}`}
-        actions={
-          <Link
-            href={`/societies/${societyId}/visitors/regular`}
-            className={buttonVariants({ variant: "secondary" })}
-          >
-            Back
-          </Link>
-        }
       />
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
       <div className="surface-card space-y-3 px-4 py-4 text-sm">

@@ -1,12 +1,18 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Alert } from "@/components/ui/alert";
-import { ActionMenu, type ActionMenuItem } from "@/components/ui/action-menu";
+import type { ActionMenuItem } from "@/components/ui/action-menu";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { EmptyState, LoadingSkeleton } from "@/components/layout/status-views";
+import { QueryError } from "@/components/layout/status-views";
+import { DataGrid, type DataGridColumn } from "@/components/ui/data-grid";
+import { primaryActionClassName } from "@/components/ui/control";
+import { ResourceCrudActions } from "@/components/ui/resource-crud-actions";
+import { ResourceListPage } from "@/components/ui/resource-list-page";
+import { useResourceSelection } from "@/components/ui/use-resource-selection";
 import { ApiError } from "@/services/api-client";
 import { getBrowserAccessToken } from "@/features/auth/browser-session";
 import { useI18n } from "@/i18n/provider";
@@ -45,6 +51,10 @@ export function ThemeList() {
     },
   });
 
+  const items = query.data?.items ?? [];
+  const getRowId = useCallback((row: PlatformTheme) => row.id, []);
+  const selection = useResourceSelection(items, getRowId);
+
   async function runAction(action: () => Promise<void>) {
     setActionError(null);
     setPending(true);
@@ -61,119 +71,165 @@ export function ThemeList() {
     }
   }
 
-  if (query.isLoading) {
-    return <LoadingSkeleton label="Loading themes" />;
+  const columns = useMemo<DataGridColumn<PlatformTheme>[]>(
+    () => [
+      {
+        id: "name",
+        header: "Theme",
+        mobile: "primary",
+        cell: (theme) => (
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <p className="truncate font-semibold text-foreground">
+                {theme.name}
+              </p>
+              {theme.isActive ? (
+                <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">
+                  Active
+                </span>
+              ) : null}
+              {theme.isSystem ? (
+                <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                  Built-in
+                </span>
+              ) : null}
+            </div>
+            {theme.description ? (
+              <p className="line-clamp-2 text-xs text-muted-foreground md:hidden">
+                {theme.description}
+              </p>
+            ) : null}
+          </div>
+        ),
+      },
+      {
+        id: "swatches",
+        header: "Colors",
+        mobile: "detail",
+        cell: (theme) => <ThemeSwatches colors={theme.colors} />,
+      },
+      {
+        id: "updated",
+        header: "Updated",
+        mobile: "detail",
+        hideBelowMd: true,
+        cell: (theme) => (
+          <span className="text-muted-foreground">
+            {formatDateTime(theme.updatedAt, intl)}
+          </span>
+        ),
+      },
+    ],
+    [intl],
+  );
+
+  function rowActions(theme: PlatformTheme): ActionMenuItem[] {
+    return [
+      {
+        key: "preview",
+        label: "Preview",
+        variant: "outline",
+        onClick: () => setPreviewTarget(theme),
+      },
+      {
+        key: "duplicate",
+        label: "Duplicate",
+        variant: "outline",
+        disabled: pending,
+        onClick: () => {
+          void runAction(async () => {
+            const token = await getBrowserAccessToken();
+            if (!token) throw new ApiError("Sign in required", 401);
+            const copy = await duplicateTheme(token, theme.id);
+            setBanner(`Duplicated as “${copy.name}”.`);
+          });
+        },
+      },
+      {
+        key: "apply",
+        label: theme.isActive ? "Applied" : "Apply",
+        primary: !theme.isActive,
+        disabled: pending || theme.isActive,
+        onClick: () => {
+          setActionError(null);
+          setApplyTarget(theme);
+        },
+      },
+      {
+        key: "delete",
+        label: "Delete",
+        variant: "destructive",
+        disabled: pending || theme.isActive,
+        onClick: () => {
+          setActionError(null);
+          setDeleteTarget(theme);
+        },
+      },
+    ];
   }
 
-  if (query.isError) {
-    const message =
-      query.error instanceof ApiError
-        ? query.error.message
-        : "Unable to load themes.";
-    return <Alert>{message}</Alert>;
-  }
-
-  const data = query.data;
-  if (!data || data.items.length === 0) {
-    return (
-      <EmptyState
-        title="No themes yet"
-        description="Create a theme to control HomelyBlock’s global appearance."
-      />
-    );
-  }
+  const canDeleteSelected = Boolean(
+    selection.selected && !selection.selected.isActive,
+  );
 
   return (
     <div className="space-y-4">
       {banner ? <Alert tone="success">{banner}</Alert> : null}
       {actionError ? <Alert>{actionError}</Alert> : null}
-      <ul className="module-list">
-        {data.items.map((theme) => {
-          const actions: ActionMenuItem[] = [
-            {
-              key: "preview",
-              label: "Preview",
-              variant: "outline",
-              onClick: () => setPreviewTarget(theme),
-            },
-            {
-              key: "edit",
-              label: "Edit",
-              variant: "outline",
-              href: `/themes/${theme.id}/edit`,
-            },
-            {
-              key: "duplicate",
-              label: "Duplicate",
-              variant: "outline",
-              disabled: pending,
-              onClick: () => {
-                void runAction(async () => {
-                  const token = await getBrowserAccessToken();
-                  if (!token) throw new ApiError("Sign in required", 401);
-                  const copy = await duplicateTheme(token, theme.id);
-                  setBanner(`Duplicated as “${copy.name}”.`);
-                });
-              },
-            },
-            {
-              key: "apply",
-              label: theme.isActive ? "Applied" : "Apply",
-              primary: !theme.isActive,
-              disabled: pending || theme.isActive,
-              onClick: () => {
-                setActionError(null);
-                setApplyTarget(theme);
-              },
-            },
-            {
-              key: "delete",
-              label: "Delete",
-              variant: "destructive",
-              disabled: pending || theme.isActive,
-              onClick: () => {
-                setActionError(null);
-                setDeleteTarget(theme);
-              },
-            },
-          ];
-          return (
-            <li key={theme.id} className="list-row px-3 py-2.5 sm:px-3.5">
-              <div className="flex items-start gap-2.5">
-                <div className="min-w-0 flex-1 space-y-0.5">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <h2 className="text-sm font-semibold tracking-tight text-foreground sm:text-base">
-                      {theme.name}
-                    </h2>
-                    {theme.isActive ? (
-                      <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">
-                        Active
-                      </span>
-                    ) : null}
-                    {theme.isSystem ? (
-                      <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
-                        Built-in
-                      </span>
-                    ) : null}
-                  </div>
-                  {theme.description ? (
-                    <p className="line-clamp-2 text-xs text-muted-foreground sm:text-sm">
-                      {theme.description}
-                    </p>
-                  ) : null}
-                  <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                    <ThemeSwatches colors={theme.colors} />
-                    <p className="text-xs text-muted-foreground">
-                      Updated {formatDateTime(theme.updatedAt, intl)}
-                    </p>
-                  </div>
-                </div>
-                <ActionMenu actions={actions} />
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+
+      <ResourceListPage
+        embedded
+        toolbarActions={() => (
+          <ResourceCrudActions
+            addHref="/themes/new"
+            addLabel="Create theme"
+            canEdit={selection.hasSelection}
+            canDelete={canDeleteSelected}
+            pending={pending}
+            onEdit={() => {
+              if (!selection.selected) return;
+              router.push(`/themes/${selection.selected.id}/edit`);
+            }}
+            onDelete={() => {
+              if (!selection.selected || selection.selected.isActive) return;
+              setActionError(null);
+              setDeleteTarget(selection.selected);
+            }}
+          />
+        )}
+      >
+        <DataGrid
+          rows={items}
+          columns={columns}
+          getRowId={getRowId}
+          selectedId={selection.selectedId}
+          onSelect={selection.setSelected}
+          rowActions={rowActions}
+          loading={query.isLoading}
+          loadingLabel="Loading themes"
+          refreshing={query.isFetching && !query.isLoading}
+          emptyTitle="No themes yet"
+          emptyDescription="Create a theme to control HomelyBlock’s global appearance."
+          emptyAction={
+            <Link href="/themes/new" className={primaryActionClassName}>
+              Create theme
+            </Link>
+          }
+          error={
+            query.isError ? (
+              <QueryError
+                message={
+                  query.error instanceof ApiError
+                    ? query.error.message
+                    : "Unable to load themes."
+                }
+                onRetry={() => void query.refetch()}
+                retryLabel="Retry"
+              />
+            ) : undefined
+          }
+        />
+      </ResourceListPage>
 
       <ConfirmDialog
         open={Boolean(applyTarget)}
@@ -237,6 +293,7 @@ export function ThemeList() {
             await deleteTheme(token, deleteTarget.id);
             setBanner(`Deleted “${deleteTarget.name}”.`);
             setDeleteTarget(null);
+            selection.clearSelection();
           });
         }}
       />

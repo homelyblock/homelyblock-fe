@@ -35,19 +35,19 @@ describe("SECURITY_GUARD invitation (Phase 2B.1 Batch B)", () => {
     );
   });
 
-  it("members panel gates SECURITY_GUARD invite behind the public flag", () => {
-    const panel = read(
-      "features/society-structure/components/members-panel.tsx",
+  it("membership form gates SECURITY_GUARD invite behind the public flag", () => {
+    const form = read(
+      "features/society-structure/components/membership-form.tsx",
     );
-    assert.match(panel, /securityGuardInvitationsEnabled/);
-    assert.match(panel, /guardInvitesEnabled/);
-    assert.match(panel, /option value="SECURITY_GUARD"/);
-    assert.match(panel, /directory\.securityGuardHint/);
-    assert.match(panel, /directory\.securityGuardRoleLocked/);
-    assert.match(panel, /directory\.securityGuardNoUnit/);
-    assert.match(panel, /updateGuardMembershipSchema/);
+    assert.match(form, /securityGuardInvitationsEnabled/);
+    assert.match(form, /guardInvitesEnabled/);
+    assert.match(form, /option value="SECURITY_GUARD"/);
+    assert.match(form, /directory\.securityGuardHint/);
+    assert.match(form, /directory\.securityGuardRoleLocked/);
+    assert.match(form, /directory\.securityGuardNoUnit/);
+    assert.match(form, /updateGuardMembershipSchema/);
     assert.doesNotMatch(
-      panel,
+      form,
       /edit-member-role[\s\S]*option value="SECURITY_GUARD"/,
     );
   });
