@@ -12,7 +12,11 @@ export const instant = false;
 
 export default function AcceptableUsePage() {
   return (
-    <PublicPage title="Acceptable use" description="Use HomelyBlock for genuine society operations.">
+    <PublicPage
+      visual="billing"
+      title="Acceptable use"
+      description="Use HomelyBlock for genuine society operations."
+    >
       <AcceptableUseBody />
     </PublicPage>
   );

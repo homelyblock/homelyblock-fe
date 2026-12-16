@@ -11,7 +11,11 @@ export const instant = false;
 
 export default function SecurityPage() {
   return (
-    <PublicPage title={<Tx k="legalPages.securityTitle" />} description={<Tx k="legalPages.securityLead" />}>
+    <PublicPage
+      visual="visitors"
+      title={<Tx k="legalPages.securityTitle" />}
+      description={<Tx k="legalPages.securityLead" />}
+    >
       <SecurityBody />
     </PublicPage>
   );

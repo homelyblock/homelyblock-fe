@@ -1,14 +1,16 @@
 export const productNav = [
-  { href: "/features", label: "Features" },
-  { href: "/#solutions", label: "Solutions" },
-  { href: "/how-it-works", label: "How it works" },
-  { href: "/faq", label: "FAQ" },
+  { href: "/#tour", label: "Product" },
+  { href: "/#stats", label: "Platform" },
+  { href: "/#how", label: "How it works" },
+  { href: "/#faq", label: "FAQ" },
+  { href: "/contact", label: "Contact" },
 ] as const;
 
 export const footerProductLinks = [
+  { href: "/#tour", label: "Product" },
   { href: "/features", label: "Features" },
-  { href: "/#solutions", label: "Solutions" },
   { href: "/how-it-works", label: "How it works" },
+  { href: "/#visitors", label: "Visitors" },
 ] as const;
 
 export const footerCompanyLinks = [

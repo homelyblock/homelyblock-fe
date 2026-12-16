@@ -11,7 +11,11 @@ export const instant = false;
 
 export default function AccessibilityPage() {
   return (
-    <PublicPage title={<Tx k="legalPages.accessTitle" />} description={<Tx k="legalPages.accessLead" />}>
+    <PublicPage
+      visual="notices"
+      title={<Tx k="legalPages.accessTitle" />}
+      description={<Tx k="legalPages.accessLead" />}
+    >
       <AccessibilityBody />
     </PublicPage>
   );

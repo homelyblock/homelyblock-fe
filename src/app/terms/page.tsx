@@ -11,7 +11,11 @@ export const instant = false;
 
 export default function TermsPage() {
   return (
-    <PublicPage title={<Tx k="legalPages.termsTitle" />} description={<Tx k="legalPages.termsLead" />}>
+    <PublicPage
+      visual="auth"
+      title={<Tx k="legalPages.termsTitle" />}
+      description={<Tx k="legalPages.termsLead" />}
+    >
       <TermsBody />
     </PublicPage>
   );

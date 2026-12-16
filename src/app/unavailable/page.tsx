@@ -3,7 +3,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { StatusPage } from "@/components/layout/status-views";
 
 export const metadata = {
-  title: "Unavailable — HomelyBlock",
+  title: { absolute: "HomelyBlock" },
 };
 
 export const instant = false;

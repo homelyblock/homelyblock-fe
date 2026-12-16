@@ -100,6 +100,8 @@ export const messages = {
     platformMemberships: "Memberships",
     platformActivity: "Notices, visitors, complaints, and payments",
     platformNewSocieties: "Societies added",
+    platformVolume: "Recorded volume",
+    platformVolumeHelp: "Notices, visitors, and payments across societies.",
   },
   forbidden: {
     code: "No access",
@@ -241,6 +243,8 @@ export const messages = {
     panelPoint2: "Each society stays in its own workspace",
     panelPoint3: "Usable from a phone or a desktop browser",
     panelFoot: "Residential society management",
+    panelImageAlt:
+      "Courtyard view of a calm residential society with buildings, trees, and a gate entrance",
     backHome: "Back to home",
   },
   actions: {
@@ -302,6 +306,12 @@ export const messages = {
     chartCollected: "Collected",
     chartOpened: "Complaints opened",
     chartEmpty: "Nothing recorded in this range yet.",
+    residentChartsTitle: "Your snapshot",
+    residentChartsHelp: "Outstanding dues and items waiting on you.",
+    residentClear: "Nothing outstanding",
+    residentClearShort: "Clear",
+    residentAttentionHelp: "Unread notices, open complaints, visitors, and bills.",
+    residentOpenBills: "Open bills",
     latest: "Latest",
     latestHelp: "Select a row, then open it. Switch tabs for other updates.",
     visitors: "Visitors",
@@ -567,6 +577,76 @@ export const messages = {
     invite: "Create invitation",
     inviting: "Saving…",
   },
+  featuresPage: {
+    residentsTitle: "Residents",
+    residentsBody:
+      "Connect an account, set the role, and activate membership before society records open.",
+    structureTitle: "Buildings & flats",
+    structureBody:
+      "Record the society, buildings, and units, then link a membership to a home.",
+    billingTitle: "Maintenance bills",
+    billingBody:
+      "Configure charges, generate bills for a period, and publish them for residents.",
+    paymentsTitle: "Payment records",
+    paymentsBody:
+      "Record a payment collected outside HomelyBlock. Reverse it if needed. No payment gateway.",
+    noticesTitle: "Notices",
+    noticesBody:
+      "Draft and publish for the society, a building, or a home. Residents read what applies.",
+    complaintsTitle: "Complaints",
+    complaintsBody:
+      "Residents raise a complaint. Admins follow status and comments on the society.",
+    visitorsTitle: "Visitors",
+    visitorsBody:
+      "Expected visitors, walk-ins, approval, check-in, and check-out—without gate hardware.",
+    householdsTitle: "Households",
+    householdsBody:
+      "List people who live in the home. They do not get separate logins.",
+    householdsAlt: "Quiet residential home interior with soft daylight",
+    servicesTitle: "Services",
+    servicesBody:
+      "Admins publish local service contacts. Residents look them up in the directory.",
+    adminTitle: "Administration",
+    adminBody:
+      "Each society stays separate. A platform owner account is provisioned outside public sign-up.",
+    limits:
+      "HomelyBlock does not include gate hardware, WhatsApp or SMS alerts, online collections, or a public pricing plan.",
+  },
+  contactPage: {
+    platformTitle: "Platform",
+    platformBody:
+      "Questions about HomelyBlock itself—deployment, access, or how the product works.",
+    societyTitle: "Society issue",
+    societyBody:
+      "A leaking pipe, visitor, or bill belongs with your society administrator—not this form.",
+    societyAction: "Open the help center",
+    societyHint:
+      "Sign in to your society workspace, or ask your administrator. Platform contact is for the product only.",
+    securityTitle: "Security report",
+    securityBody:
+      "Describe impact without a working exploit. Use subject “Security report” in the form below.",
+    securityAction: "Read the security page",
+    deskAlt: "Quiet writing desk by a window for sending a message",
+    noPhone: "HomelyBlock does not publish a phone number. For account access, use",
+    passwordReset: "password reset",
+    formTitle: "Send a platform message",
+    formHelp:
+      "If a support email is configured, the operator is notified. Otherwise the message is stored for the operator.",
+    securityFormTitle: "Send a security report",
+    securityFormHelp:
+      "Set the subject to “Security report” and describe impact without sharing a working exploit.",
+  },
+  publicVisuals: {
+    societyCaption: "Courtyard view of a residential society",
+    lobbyCaption: "Lobby desk and notice board",
+    buildingsCaption: "Buildings and unit directory",
+    billingCaption: "Maintenance billing workspace",
+    noticesCaption: "Society notices in the corridor",
+    visitorsCaption: "Visitor entry at the gate desk",
+    householdCaption: "Quiet home interior",
+    contactCaption: "Desk for platform messages",
+    authCaption: "Society panel for sign-in",
+  },
   marketing: {
     home: "Home",
     features: "Features",
@@ -593,6 +673,8 @@ export const messages = {
     closeMenu: "Close menu",
     menu: "Menu",
     product: "Product",
+    platform: "Platform",
+    visitors: "Visitors",
     legal: "Legal",
     blurb: "Residential society management for residents and administrators.",
     operatorMissing: "The operating organisation’s legal name and address are not published yet.",
@@ -602,12 +684,105 @@ export const messages = {
   landing: {
     brand: "HomelyBlock",
     eyebrow: "Residential society management",
-    title: "Your society, managed in one place.",
+    heroImageAlt:
+      "Residential society courtyard with apartment wings, trees, and morning light",
+    productImageAlt:
+      "Society lobby with a notice board and visitor desk in soft daylight",
+    productImageCaption:
+      "Notices, visitors, and everyday society work—kept in one place.",
+    title: "Complete society operations—in one calm workspace.",
     subtitle:
-      "Residents, homes, maintenance, visitors, complaints, and notices—kept together, with access limited to each person’s role.",
+      "HomelyBlock helps committees, administrators, and residents run homes, maintenance bills, visitors, notices, and complaints together—with access limited by role.",
+    subtitleShort:
+      "Homes, bills, visitors, notices, and complaints—together, with access by role.",
     openSocieties: "Open your societies",
     getStarted: "Get started",
-    secondaryCta: "How it works",
+    secondaryCta: "See how it works",
+    exploreProduct: "Explore the product",
+    heroEyebrow: "Society ERP for residential communities",
+    tourEyebrow: "Product tour",
+    tourTitle: "Tap a module. See what HomelyBlock covers.",
+    tourBody: "Short facts. Real society workflows. Nothing invented.",
+    tourHomesTitle: "Homes",
+    tourHomesBody:
+      "Buildings, flats, memberships, and household lists—kept on the society.",
+    tourHomesAlt: "Residential society building lobby and directory area",
+    tourBillsTitle: "Bills",
+    tourBillsBody:
+      "Configure charges, generate bills, publish them, and record payments collected outside HomelyBlock.",
+    tourBillsAlt: "Maintenance billing desk with paperwork in soft daylight",
+    tourVisitorsTitle: "Visitors",
+    tourVisitorsBody:
+      "Expected guests, walk-ins, approvals, and check-in / check-out—without gate hardware.",
+    tourNoticesTitle: "Notices",
+    tourNoticesBody:
+      "Publish for the society, a building, or a home. Residents read what applies to them.",
+    tourNoticesAlt: "Society lobby notice board in a quiet corridor",
+    tourComplaintsTitle: "Complaints",
+    tourComplaintsBody:
+      "Residents raise a complaint. Admins follow status and comments on the society.",
+    ecosystemEyebrow: "Full-stack HomelyBlock",
+    ecosystemTitle: "Everything a society runs on, connected.",
+    ecosystemTitleShort: "Admin. Billing. Residents.",
+    ecosystemBody:
+      "Administration, billing records, and the resident experience—built as one product, not a pile of spreadsheets.",
+    ecoAdminTitle: "Society administration",
+    ecoAdminBody:
+      "Buildings, flats, memberships, notices, complaints, services, and an overview that shows what needs attention.",
+    ecoFinanceTitle: "Billing and operations",
+    ecoFinanceBody:
+      "Configure maintenance charges, generate and publish bills, and record payments collected outside HomelyBlock. No payment gateway.",
+    ecoResidentTitle: "Resident experience",
+    ecoResidentBody:
+      "Residents view bills, read notices, raise complaints, register visitors, manage the household list, and look up local services.",
+    pillarAdminShort: "Structure, memberships, notices, complaints, and overview.",
+    pillarFinanceShort: "Charges, invoices, and recorded payments—no payment gateway.",
+    pillarResidentShort: "Bills, notices, complaints, visitors, household, and services.",
+    statsEyebrow: "Live on this platform",
+    statsTitle: "Real activity—not marketing claims.",
+    statsTitleShort: "Live platform totals",
+    statsBody:
+      "Totals refresh from HomelyBlock itself: societies, homes, memberships, and work recorded this month.",
+    statsBodyShort: "Pulled from HomelyBlock—not invented marketing numbers.",
+    statsUnavailable: "Live totals could not be loaded right now.",
+    visitorsEyebrow: "Visitors and the gate",
+    visitorsTitle: "Expected guests and walk-ins, without gate hardware.",
+    visitorsTitleShort: "Visitors, handled calmly.",
+    visitorsBody:
+      "Residents register expected visitors. Guards and administrators can record walk-ins, then check people in and out. Approvals stay with the home.",
+    visitorsBodyShort:
+      "Expected guests, walk-ins, and check-in / check-out—approvals stay with the home.",
+    visitorsPoint1: "Expected visitor requests with approval",
+    visitorsPoint2: "Walk-ins for authorised staff",
+    visitorsPoint3: "Check-in and check-out status on each visit",
+    visitorsCta: "Explore visitor flows",
+    visitorsImageAlt:
+      "Residential society entrance and gate house in soft daylight",
+    trustEyebrow: "Who it is for",
+    trustTitle: "Trusted by the people who keep a society running.",
+    trustTitleShort: "Built for committees, residents, and the gate.",
+    trustBody:
+      "Built for society committees, RWA administrators, residents, and gate staff—each with the access their role allows.",
+    roleAdminShort: "Run the society day to day—homes, bills, notices, and more.",
+    roleResidentShort: "See your home’s bills, notices, visitors, and complaints.",
+    roleGateShort: "Record walk-ins and check visitors in and out.",
+    step1Short: "Create the society, buildings, and flats.",
+    step2Short: "Connect resident logins and activate memberships.",
+    step3Short: "Run notices, bills, visitors, and complaints from one place.",
+    updatesEyebrow: "Stay in touch",
+    updatesTitle: "Product news and help when you need it.",
+    updatesBody:
+      "Read how HomelyBlock works, browse the FAQ, or contact the operator for deployment questions.",
+    updatesHow: "How it works",
+    updatesFaq: "FAQ",
+    updatesContact: "Contact",
+    updatesHelp: "Help center",
+    finalCtaTitle: "Bring your society onto HomelyBlock.",
+    finalCtaBody:
+      "Create an administrator account, set up the society, then connect residents. Start when you are ready.",
+    finalCtaBodyShort: "Set up the society, connect residents, start when ready.",
+    finalCtaPrimary: "Get started free",
+    finalCtaSecondary: "Talk to us",
     proofEyebrow: "Live on HomelyBlock right now",
     proofSocieties: "Active societies",
     proofMemberships: "Active memberships",
@@ -631,10 +806,10 @@ export const messages = {
     pulseVisitorsHint: "approved or checked through",
     pulsePayments: "Payments",
     pulsePaymentsHint: "maintenance records entered",
-    pulseActivityTrend: "Activity by month",
-    pulseActivityTrendHint: "Notices, visitors, payments, and complaints",
-    pulseGrowth: "Societies and buildings added",
-    pulseGrowthHint: "Combined growth over six months",
+    pulseActivityTrend: "Activity",
+    pulseActivityTrendHint: "Notices, visitors, payments, and complaints by month",
+    pulseGrowth: "Growth",
+    pulseGrowthHint: "Societies and buildings added over six months",
     pulseHomesLive: "{count} active homes recorded across societies",
     example: "Example",
     previewCaption: "Example of the society workspace. This follows the product layout. It is not a live society.",
@@ -647,6 +822,7 @@ export const messages = {
     previewComplaint: "Complaint",
     previewComplaintDetail: "Open on a home",
     previewDisclaimer: "Example layout of the society overview. These figures are not from a real society.",
+    previewTrend: "Example activity trend",
     valueEyebrow: "What you gain",
     valueTitle: "A calmer way to run the society.",
     value1Title: "Maintenance you can follow",
@@ -680,6 +856,9 @@ export const messages = {
     problem6Before: "Few people can see what the society has already decided.",
     problem6After: "The overview shows occupancy, bills, complaints, and visitors to people with access.",
     featuresEyebrow: "Features",
+    leanFeaturesTitle: "Everything the society runs on—tap to explore.",
+    leanFeaturesBody:
+      "Homes, bills, visitors, complaints, and notices. Open each area to see what HomelyBlock covers today.",
     featuresTitle: "The work the product actually does.",
     featuresBody: "Grouped by the jobs a society already has. The features page lists every workflow that exists today.",
     seeAll: "See all features",

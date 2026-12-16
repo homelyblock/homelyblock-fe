@@ -1,12 +1,20 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Activity, Building2, TrendingUp, Users } from "lucide-react";
+import {
+  Activity,
+  Building2,
+  CircleDollarSign,
+  TrendingUp,
+  Users,
+} from "lucide-react";
 import {
   AreaChart,
   ChartCard,
   ColumnChart,
+  DonutChart,
   DualColumnChart,
+  HorizontalBars,
   SparkStat,
 } from "@/components/ui/charts";
 import { LoadingSkeleton } from "@/components/layout/status-views";
@@ -38,6 +46,27 @@ export function PlatformOverview() {
       </section>
     );
   }
+
+  const volumeSlices = [
+    {
+      key: "notices",
+      label: t("landing.pulseNotices"),
+      value: stats?.noticesPublished ?? 0,
+      display: String(stats?.noticesPublished ?? 0),
+    },
+    {
+      key: "visitors",
+      label: t("landing.pulseVisitors"),
+      value: stats?.visitorsHandled ?? 0,
+      display: String(stats?.visitorsHandled ?? 0),
+    },
+    {
+      key: "payments",
+      label: t("landing.pulsePayments"),
+      value: stats?.paymentsRecorded ?? 0,
+      display: String(stats?.paymentsRecorded ?? 0),
+    },
+  ].filter((item) => item.value > 0);
 
   return (
     <section className="min-w-0 space-y-4" aria-busy={query.isFetching}>
@@ -82,17 +111,19 @@ export function PlatformOverview() {
             />
           </div>
 
-          <div className="grid min-w-0 gap-4 lg:grid-cols-2">
+          <div className="grid min-w-0 gap-4 md:grid-cols-2 xl:grid-cols-4">
             <ChartCard
               title={t("shell.platformActivity")}
               icon={<Activity aria-hidden strokeWidth={2.25} />}
               accent="info"
+              className="h-full"
             >
               <AreaChart
                 caption={t("shell.platformActivity")}
                 locale={intl}
                 emptyLabel={t("dashboard.chartEmpty")}
                 toneIndex={2}
+                height={140}
                 points={monthly.map((point) => ({
                   key: point.month,
                   month: point.month,
@@ -105,12 +136,14 @@ export function PlatformOverview() {
               title={t("shell.platformNewSocieties")}
               icon={<Building2 aria-hidden strokeWidth={2.25} />}
               accent="primary"
+              className="h-full"
             >
               <ColumnChart
                 caption={t("shell.platformNewSocieties")}
                 locale={intl}
                 emptyLabel={t("dashboard.chartEmpty")}
                 toneIndex={0}
+                height={140}
                 points={monthly.map((point) => ({
                   key: point.month,
                   month: point.month,
@@ -120,10 +153,40 @@ export function PlatformOverview() {
             </ChartCard>
 
             <ChartCard
+              title={t("shell.platformVolume")}
+              description={t("shell.platformVolumeHelp")}
+              icon={<CircleDollarSign aria-hidden strokeWidth={2.25} />}
+              accent="success"
+              className="h-full"
+            >
+              {volumeSlices.length > 0 ? (
+                <div className="space-y-3">
+                  <DonutChart
+                    compact
+                    size={140}
+                    caption={t("shell.platformVolume")}
+                    centerLabel={t("landing.pulseActivityMonth")}
+                    centerValue={String(stats?.activityThisMonth ?? 0)}
+                    items={volumeSlices}
+                  />
+                  <HorizontalBars
+                    caption={t("shell.platformVolume")}
+                    items={volumeSlices}
+                  />
+                </div>
+              ) : (
+                <p className="py-6 text-sm text-muted-foreground">
+                  {t("dashboard.chartEmpty")}
+                </p>
+              )}
+            </ChartCard>
+
+            <ChartCard
               title={t("shell.platformPeople")}
               description={t("dashboard.chartMonths")}
               icon={<Users aria-hidden strokeWidth={2.25} />}
-              accent="success"
+              accent="warning"
+              className="h-full"
             >
               <DualColumnChart
                 caption={t("shell.platformPeople")}
@@ -140,29 +203,29 @@ export function PlatformOverview() {
                 }))}
               />
             </ChartCard>
-
-            <ChartCard
-              title={t("shell.platformHomes")}
-              description={t("dashboard.chartMonths")}
-              icon={<TrendingUp aria-hidden strokeWidth={2.25} />}
-              accent="warning"
-            >
-              <DualColumnChart
-                caption={t("shell.platformHomes")}
-                locale={intl}
-                emptyLabel={t("dashboard.chartEmpty")}
-                primaryLabel={t("shell.platformActivity")}
-                secondaryLabel={t("shell.platformHomes")}
-                height={160}
-                points={monthly.map((point) => ({
-                  key: point.month,
-                  month: point.month,
-                  primary: point.activity,
-                  secondary: point.buildings,
-                }))}
-              />
-            </ChartCard>
           </div>
+
+          <ChartCard
+            title={t("shell.platformHomes")}
+            description={t("dashboard.chartMonths")}
+            icon={<TrendingUp aria-hidden strokeWidth={2.25} />}
+            accent="info"
+          >
+            <DualColumnChart
+              caption={t("shell.platformHomes")}
+              locale={intl}
+              emptyLabel={t("dashboard.chartEmpty")}
+              primaryLabel={t("shell.platformActivity")}
+              secondaryLabel={t("shell.platformHomes")}
+              height={160}
+              points={monthly.map((point) => ({
+                key: point.month,
+                month: point.month,
+                primary: point.activity,
+                secondary: point.buildings,
+              }))}
+            />
+          </ChartCard>
         </>
       )}
     </section>

@@ -1,122 +1,212 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import {
-  ChevronDown,
+  Building2,
+  Check,
+  ClipboardList,
   IdCard,
-  KeyRound,
-  LayoutDashboard,
   Megaphone,
   MessageSquareWarning,
   Receipt,
+  ShieldCheck,
   Users,
   type LucideIcon,
 } from "lucide-react";
-import { StatusBadge } from "@/components/ui/badge";
-import { Metric } from "@/features/dashboard/components/metric";
 import { HeroLivePulse } from "@/features/marketing/hero-live-pulse";
-// import { PlatformProofStrip } from "@/features/marketing/platform-proof-strip";
+import { fetchPlatformStats } from "@/features/marketing/platform-stats";
 import { useI18n } from "@/i18n/provider";
 
-const primaryLink =
-  "inline-flex h-12 shrink-0 items-center justify-center whitespace-nowrap rounded-lg bg-primary px-5 text-base font-medium text-primary-foreground hover:bg-[var(--theme-primary-hover)]";
-const secondaryLink =
-  "inline-flex h-12 shrink-0 items-center justify-center whitespace-nowrap rounded-lg border border-border bg-muted px-5 text-base font-medium text-foreground hover:bg-accent";
-const textLink = "inline-flex text-base font-medium text-accent-strong underline-offset-4 hover:underline";
+const primaryCta =
+  "landing-cta-primary inline-flex h-12 shrink-0 items-center justify-center whitespace-nowrap rounded-lg bg-primary px-6 text-base font-medium text-primary-foreground";
+const secondaryCta =
+  "inline-flex h-12 shrink-0 items-center justify-center whitespace-nowrap rounded-lg border border-border/70 bg-background/85 px-5 text-base font-medium text-foreground backdrop-blur-sm transition-colors hover:bg-muted/60";
+const textLink =
+  "inline-flex text-sm font-semibold text-accent-strong underline-offset-4 hover:underline";
 
-const PREVIEW_NAV: { key: string; icon: LucideIcon }[] = [
-  { key: "overview", icon: LayoutDashboard },
-  { key: "residents", icon: Users },
-  { key: "notices", icon: Megaphone },
-  { key: "visitors", icon: IdCard },
-  { key: "billing", icon: Receipt },
-  { key: "complaints", icon: MessageSquareWarning },
+type TourKey = "homes" | "bills" | "visitors" | "notices" | "complaints";
+
+const TOUR: {
+  key: TourKey;
+  icon: LucideIcon;
+  titleKey: string;
+  bodyKey: string;
+  image: string;
+  imageAltKey: string;
+}[] = [
+  {
+    key: "homes",
+    icon: Building2,
+    titleKey: "landing.tourHomesTitle",
+    bodyKey: "landing.tourHomesBody",
+    image: "/marketing/landing-buildings.jpg",
+    imageAltKey: "landing.tourHomesAlt",
+  },
+  {
+    key: "bills",
+    icon: Receipt,
+    titleKey: "landing.tourBillsTitle",
+    bodyKey: "landing.tourBillsBody",
+    image: "/marketing/landing-billing.jpg",
+    imageAltKey: "landing.tourBillsAlt",
+  },
+  {
+    key: "visitors",
+    icon: IdCard,
+    titleKey: "landing.tourVisitorsTitle",
+    bodyKey: "landing.tourVisitorsBody",
+    image: "/marketing/landing-visitors-gate.jpg",
+    imageAltKey: "landing.visitorsImageAlt",
+  },
+  {
+    key: "notices",
+    icon: Megaphone,
+    titleKey: "landing.tourNoticesTitle",
+    bodyKey: "landing.tourNoticesBody",
+    image: "/marketing/landing-notices.jpg",
+    imageAltKey: "landing.tourNoticesAlt",
+  },
+  {
+    key: "complaints",
+    icon: MessageSquareWarning,
+    titleKey: "landing.tourComplaintsTitle",
+    bodyKey: "landing.tourComplaintsBody",
+    image: "/marketing/landing-product-lobby.jpg",
+    imageAltKey: "landing.productImageAlt",
+  },
 ];
 
 export function LandingContent({ signedIn }: { signedIn: boolean }) {
   const { t } = useI18n();
+  const [tourKey, setTourKey] = useState<TourKey>("homes");
   const primaryHref = signedIn ? "/societies" : "/sign-up";
-  const primaryLabel = signedIn ? t("landing.openSocieties") : t("landing.getStarted");
+  const primaryLabel = signedIn
+    ? t("landing.openSocieties")
+    : t("landing.finalCtaPrimary");
 
-  const values: { title: string; body: string; icon: LucideIcon }[] = [
-    { title: t("landing.value1Title"), body: t("landing.value1Body"), icon: Receipt },
-    { title: t("landing.value2Title"), body: t("landing.value2Body"), icon: Users },
-    { title: t("landing.value3Title"), body: t("landing.value3Body"), icon: KeyRound },
-    { title: t("landing.value4Title"), body: t("landing.value4Body"), icon: Megaphone },
+  const statsQuery = useQuery({
+    queryKey: ["platform-stats"],
+    queryFn: fetchPlatformStats,
+    staleTime: 60_000,
+    refetchOnWindowFocus: false,
+  });
+  const stats = statsQuery.data;
+  const activeTour = TOUR.find((item) => item.key === tourKey) ?? TOUR[0]!;
+  const ActiveIcon = activeTour.icon;
+
+  const liveStats = [
+    {
+      label: t("landing.proofSocieties"),
+      value: statsQuery.isLoading ? "…" : String(stats?.societies ?? "—"),
+    },
+    {
+      label: t("landing.proofHomes"),
+      value: statsQuery.isLoading ? "…" : String(stats?.units ?? "—"),
+    },
+    {
+      label: t("landing.proofMemberships"),
+      value: statsQuery.isLoading ? "…" : String(stats?.memberships ?? "—"),
+    },
+    {
+      label: t("landing.pulseActivityMonth"),
+      value: statsQuery.isLoading
+        ? "…"
+        : String(stats?.activityThisMonth ?? "—"),
+    },
   ];
 
-  const problems = [
-    [t("landing.problem1Before"), t("landing.problem1After")],
-    [t("landing.problem2Before"), t("landing.problem2After")],
-    [t("landing.problem3Before"), t("landing.problem3After")],
-    [t("landing.problem4Before"), t("landing.problem4After")],
-    [t("landing.problem5Before"), t("landing.problem5After")],
-    [t("landing.problem6Before"), t("landing.problem6After")],
+  const pillars: { icon: LucideIcon; titleKey: string; bodyKey: string }[] = [
+    {
+      icon: Building2,
+      titleKey: "landing.ecoAdminTitle",
+      bodyKey: "landing.pillarAdminShort",
+    },
+    {
+      icon: Receipt,
+      titleKey: "landing.ecoFinanceTitle",
+      bodyKey: "landing.pillarFinanceShort",
+    },
+    {
+      icon: Users,
+      titleKey: "landing.ecoResidentTitle",
+      bodyKey: "landing.pillarResidentShort",
+    },
   ];
 
-  const features: { title: string; body: string; icon: LucideIcon }[] = [
-    { title: t("landing.group1Title"), body: t("landing.group1Body"), icon: Users },
-    { title: t("landing.group2Title"), body: t("landing.group2Body"), icon: Receipt },
-    { title: t("landing.group3Title"), body: t("landing.group3Body"), icon: IdCard },
-    { title: t("landing.group4Title"), body: t("landing.group4Body"), icon: MessageSquareWarning },
-    { title: t("landing.group5Title"), body: t("landing.group5Body"), icon: Megaphone },
-    { title: t("landing.group6Title"), body: t("landing.group6Body"), icon: LayoutDashboard },
+  const roles: { icon: LucideIcon; titleKey: string; bodyKey: string }[] = [
+    {
+      icon: ClipboardList,
+      titleKey: "landing.adminTitle",
+      bodyKey: "landing.roleAdminShort",
+    },
+    {
+      icon: Users,
+      titleKey: "landing.residentTitle",
+      bodyKey: "landing.roleResidentShort",
+    },
+    {
+      icon: ShieldCheck,
+      titleKey: "landing.gateTitle",
+      bodyKey: "landing.roleGateShort",
+    },
   ];
 
   const steps = [
-    [t("landing.step1Title"), t("landing.step1Body")],
-    [t("landing.step2Title"), t("landing.step2Body")],
-    [t("landing.step3Title"), t("landing.step3Body")],
-  ];
-
-  const audiences = [
-    [t("landing.adminTitle"), t("landing.adminBody")],
-    [t("landing.residentTitle"), t("landing.residentBody")],
-    [t("landing.gateTitle"), t("landing.gateBody")],
-  ];
-
-  const safeguards = [
-    [t("landing.security1Title"), t("landing.security1Body")],
-    [t("landing.security2Title"), t("landing.security2Body")],
-    [t("landing.security3Title"), t("landing.security3Body")],
-    [t("landing.security4Title"), t("landing.security4Body")],
+    [t("landing.step1Title"), t("landing.step1Short")],
+    [t("landing.step2Title"), t("landing.step2Short")],
+    [t("landing.step3Title"), t("landing.step3Short")],
   ];
 
   const questions = [
     [t("landing.q1"), t("landing.a1")],
     [t("landing.q2"), t("landing.a2")],
-    [t("landing.q3"), t("landing.a3")],
     [t("landing.q4"), t("landing.a4")],
-    [t("landing.q5"), t("landing.a5")],
-    [t("landing.q6"), t("landing.a6")],
+    [t("landing.q3"), t("landing.a3")],
   ];
 
   return (
     <>
-      <section className="relative isolate overflow-hidden border-b border-border">
-        <div aria-hidden className="hero-atmosphere absolute inset-0" />
-        <div aria-hidden className="hero-grid absolute inset-0 opacity-70" />
-        <div className="relative mx-auto grid min-h-[min(36rem,88dvh)] w-full max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-8 lg:py-20">
+      {/* Hero */}
+      <section className="relative isolate min-h-[min(42rem,94dvh)] overflow-hidden">
+        <Image
+          src="/marketing/landing-hero-society.jpg"
+          alt={t("landing.heroImageAlt")}
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-[center_38%]"
+        />
+        <div
+          aria-hidden
+          className="absolute inset-0 bg-gradient-to-r from-[color-mix(in_srgb,var(--theme-bg)_96%,transparent)] via-[color-mix(in_srgb,var(--theme-bg)_84%,transparent)] to-[color-mix(in_srgb,var(--theme-bg)_30%,transparent)]"
+        />
+        <div
+          aria-hidden
+          className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-[color-mix(in_srgb,var(--theme-bg)_30%,transparent)]"
+        />
+        <div className="relative mx-auto grid min-h-[min(42rem,94dvh)] w-full max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-12 lg:py-16">
           <div className="motion-hero-copy max-w-xl">
-            <p className="text-[0.7rem] font-semibold tracking-[0.22em] text-primary uppercase">
-              {t("landing.eyebrow")}
+            <p className="text-sm font-semibold tracking-wide text-primary">
+              {t("landing.heroEyebrow")}
             </p>
-            <p className="mt-5 text-4xl font-semibold tracking-[-0.04em] text-foreground sm:text-5xl lg:text-[3.25rem]">
+            <p className="mt-4 text-5xl font-semibold tracking-[-0.05em] text-foreground sm:text-6xl lg:text-[4rem] lg:leading-[0.95]">
               {t("landing.brand")}
             </p>
-            <h1 className="mt-4 text-2xl font-semibold tracking-tight text-balance text-foreground sm:text-3xl sm:leading-snug">
+            <h1 className="mt-5 max-w-[20ch] text-2xl font-semibold tracking-tight text-balance text-foreground sm:text-3xl sm:leading-snug">
               {t("landing.title")}
             </h1>
-            <p className="mt-4 max-w-md text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
-              {t("landing.subtitle")}
+            <p className="mt-4 max-w-md text-base leading-7 text-muted-foreground sm:text-lg">
+              {t("landing.subtitleShort")}
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <Link href={primaryHref} className={primaryLink}>
+              <Link href={primaryHref} className={primaryCta}>
                 {primaryLabel}
               </Link>
-              <Link href="/how-it-works" className={secondaryLink}>
-                {t("landing.secondaryCta")}
+              <Link href="/#tour" className={secondaryCta}>
+                {t("landing.exploreProduct")}
               </Link>
             </div>
           </div>
@@ -126,273 +216,323 @@ export function LandingContent({ signedIn }: { signedIn: boolean }) {
         </div>
       </section>
 
-      {/* <PlatformProofStrip /> */}
+      {/* Interactive product tour */}
+      <section
+        id="tour"
+        className="scroll-mt-20 border-y border-border bg-[color-mix(in_srgb,var(--theme-sage)_18%,var(--theme-bg))]"
+      >
+        <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 lg:py-16">
+          <div className="max-w-2xl">
+            <p className="text-sm font-semibold text-primary">
+              {t("landing.tourEyebrow")}
+            </p>
+            <h2 className="mt-3 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+              {t("landing.tourTitle")}
+            </h2>
+            <p className="mt-3 text-base leading-7 text-muted-foreground">
+              {t("landing.tourBody")}
+            </p>
+          </div>
 
-      <Section>
-        <SectionIntro eyebrow={t("landing.valueEyebrow")} title={t("landing.valueTitle")} />
-        <ul className="mt-12 grid gap-4 sm:grid-cols-2">
-          {values.map((item) => (
-            <li key={item.title} className="rounded-xl border border-border bg-card p-6">
-              <span className="flex size-11 items-center justify-center rounded-lg bg-accent text-accent-foreground">
-                <item.icon aria-hidden className="size-5" />
+          <div className="mt-8 flex gap-2 overflow-x-auto pb-1 lg:flex-wrap">
+            {TOUR.map((item) => {
+              const selected = item.key === tourKey;
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => setTourKey(item.key)}
+                  className={
+                    selected
+                      ? "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground"
+                      : "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-border/80 bg-background/70 px-4 text-sm font-medium text-muted-foreground transition-colors hover:border-border hover:text-foreground"
+                  }
+                >
+                  <Icon aria-hidden className="size-4" strokeWidth={2.25} />
+                  {t(item.titleKey)}
+                </button>
+              );
+            })}
+          </div>
+
+          <div
+            key={activeTour.key}
+            className="landing-module-panel mt-8 grid overflow-hidden rounded-2xl border border-border/70 bg-background shadow-[var(--theme-shadow)] lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]"
+          >
+            <div className="relative aspect-[16/11] w-full lg:aspect-auto lg:min-h-[22rem]">
+              <Image
+                src={activeTour.image}
+                alt={t(activeTour.imageAltKey)}
+                fill
+                sizes="(min-width: 1024px) 55vw, 100vw"
+                className="object-cover"
+                priority={activeTour.key === "homes"}
+              />
+            </div>
+            <div className="flex flex-col justify-center p-6 sm:p-8 lg:p-10">
+              <span className="flex size-12 items-center justify-center rounded-xl bg-accent text-accent-foreground">
+                <ActiveIcon aria-hidden className="size-6" strokeWidth={2.25} />
               </span>
-              <h3 className="mt-4 text-lg font-semibold tracking-tight">{item.title}</h3>
-              <p className="mt-2 text-base leading-7 text-muted-foreground">{item.body}</p>
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      <Section id="solutions" tone="surface">
-        <SectionIntro
-          eyebrow={t("landing.problemEyebrow")}
-          title={t("landing.problemTitle")}
-          description={t("landing.problemBody")}
-        />
-        <ol className="mt-12 divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
-          {problems.map(([before, after], index) => (
-            <li key={before} className="grid gap-5 px-5 py-6 sm:px-6 lg:grid-cols-[3rem_minmax(0,1fr)_minmax(0,1fr)] lg:gap-8">
-              <span className="text-sm font-semibold tabular-nums text-primary">{String(index + 1).padStart(2, "0")}</span>
-              <div>
-                <p className="text-sm font-semibold text-muted-foreground">{t("landing.problemToday")}</p>
-                <p className="mt-2 text-base leading-7">{before}</p>
+              <h3 className="mt-5 text-2xl font-semibold tracking-tight">
+                {t(activeTour.titleKey)}
+              </h3>
+              <p className="mt-3 text-base leading-7 text-muted-foreground">
+                {t(activeTour.bodyKey)}
+              </p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Link href={primaryHref} className={primaryCta}>
+                  {primaryLabel}
+                </Link>
+                <Link href="/features" className={textLink}>
+                  {t("landing.seeAll")}
+                </Link>
               </div>
-              <div>
-                <p className="text-sm font-semibold text-primary">{t("landing.problemInstead")}</p>
-                <p className="mt-2 text-base leading-7">{after}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </Section>
-
-      <Section id="features">
-        <SectionIntro
-          eyebrow={t("landing.featuresEyebrow")}
-          title={t("landing.featuresTitle")}
-          description={t("landing.featuresBody")}
-        />
-        <ul className="mt-12 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {features.map((feature) => (
-            <li key={feature.title} className="rounded-xl border border-border bg-card p-6">
-              <span className="flex size-11 items-center justify-center rounded-lg bg-accent text-accent-foreground">
-                <feature.icon aria-hidden className="size-5" />
-              </span>
-              <h3 className="mt-4 text-lg font-semibold tracking-tight">{feature.title}</h3>
-              <p className="mt-2 text-base leading-7 text-muted-foreground">{feature.body}</p>
-            </li>
-          ))}
-        </ul>
-        <Link href="/features" className={`${textLink} mt-8`}>
-          {t("landing.seeAll")}
-        </Link>
-      </Section>
-
-      <Section id="workspace" tone="surface">
-        <SectionIntro
-          eyebrow={t("landing.workspaceEyebrow")}
-          title={t("landing.workspaceTitle")}
-          description={t("landing.workspaceBody")}
-        />
-        <div className="mt-12">
-          <WorkspacePreview variant="overview" />
+            </div>
+          </div>
         </div>
-      </Section>
+      </section>
 
-      <Section id="how">
-        <SectionIntro eyebrow={t("landing.howEyebrow")} title={t("landing.howTitle")} />
-        <ol className="mt-12 grid gap-10 lg:grid-cols-3">
-          {steps.map(([title, body], index) => (
-            <li key={title}>
-              <span className="flex size-11 items-center justify-center rounded-full bg-accent text-base font-semibold text-accent-foreground">
-                {index + 1}
-              </span>
-              <h3 className="mt-4 text-lg font-semibold tracking-tight">{title}</h3>
-              <p className="mt-2 text-base leading-7 text-muted-foreground">{body}</p>
-            </li>
-          ))}
-        </ol>
-        <Link href="/how-it-works" className={`${textLink} mt-8`}>
-          {t("landing.fullSteps")}
-        </Link>
-      </Section>
-
-      <Section id="audiences" tone="surface">
-        <SectionIntro eyebrow={t("landing.audienceEyebrow")} title={t("landing.audienceTitle")} />
-        <ul className="mt-12 grid gap-4 lg:grid-cols-3">
-          {audiences.map(([title, body]) => (
-            <li key={title} className="rounded-xl border border-border bg-card p-6">
-              <h3 className="text-lg font-semibold tracking-tight">{title}</h3>
-              <p className="mt-3 text-base leading-7 text-muted-foreground">{body}</p>
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      <Section id="security">
-        <SectionIntro
-          eyebrow={t("landing.securityEyebrow")}
-          title={t("landing.securityTitle")}
-          description={t("landing.securityBody")}
-        />
-        <ul className="mt-12 grid gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-2">
-          {safeguards.map(([title, body]) => (
-            <li key={title} className="bg-card p-6">
-              <h3 className="text-lg font-semibold tracking-tight">{title}</h3>
-              <p className="mt-2 text-base leading-7 text-muted-foreground">{body}</p>
-            </li>
-          ))}
-        </ul>
-        <Link href="/security" className={`${textLink} mt-8`}>
-          {t("landing.securityLink")}
-        </Link>
-      </Section>
-
-      <Section id="faq" tone="surface">
-        <SectionIntro eyebrow={t("landing.questionsEyebrow")} title={t("landing.questionsTitle")} />
-        <div className="mt-12 divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
-          {questions.map(([question, answer]) => (
-            <details key={question} className="group">
-              <summary className="flex cursor-pointer list-none items-start justify-between gap-4 px-5 py-5 text-base font-semibold marker:content-none sm:px-6 [&::-webkit-details-marker]:hidden">
-                <h3 className="text-base font-semibold leading-7">{question}</h3>
-                <ChevronDown
-                  aria-hidden
-                  className="mt-1 size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
-                />
-              </summary>
-              <p className="px-5 pb-5 text-base leading-7 text-muted-foreground sm:px-6">{answer}</p>
-            </details>
-          ))}
+      {/* Ecosystem pillars */}
+      <section id="ecosystem" className="scroll-mt-20">
+        <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 lg:py-16">
+          <div className="max-w-2xl">
+            <p className="text-sm font-semibold text-primary">
+              {t("landing.ecosystemEyebrow")}
+            </p>
+            <h2 className="mt-3 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+              {t("landing.ecosystemTitleShort")}
+            </h2>
+          </div>
+          <ul className="mt-10 grid gap-8 sm:grid-cols-3">
+            {pillars.map((pillar) => (
+              <li key={pillar.titleKey} className="landing-step">
+                <span className="flex size-11 items-center justify-center rounded-xl bg-accent text-accent-foreground">
+                  <pillar.icon aria-hidden className="size-5" strokeWidth={2.25} />
+                </span>
+                <h3 className="mt-4 text-lg font-semibold tracking-tight">
+                  {t(pillar.titleKey)}
+                </h3>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                  {t(pillar.bodyKey)}
+                </p>
+              </li>
+            ))}
+          </ul>
         </div>
-        <Link href="/faq" className={`${textLink} mt-8`}>
-          {t("landing.fullFaq")}
-        </Link>
-      </Section>
+      </section>
 
-      <section className="bg-forest text-forest-foreground">
-        <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 lg:py-24">
-          <h2 className="max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">{t("landing.ctaTitle")}</h2>
-          <p className="mt-4 max-w-2xl text-base leading-7">{t("landing.ctaBody")}</p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+      {/* Live stats */}
+      <section
+        id="stats"
+        className="scroll-mt-20 border-y border-border bg-card"
+      >
+        <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 lg:py-16">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="text-sm font-semibold text-primary">
+                {t("landing.statsEyebrow")}
+              </p>
+              <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
+                {t("landing.statsTitleShort")}
+              </h2>
+            </div>
+            <p className="max-w-md text-sm leading-6 text-muted-foreground">
+              {t("landing.statsBodyShort")}
+            </p>
+          </div>
+          {statsQuery.isError ? (
+            <p className="mt-8 text-sm text-muted-foreground">
+              {t("landing.statsUnavailable")}
+            </p>
+          ) : (
+            <ul className="mt-10 grid grid-cols-2 gap-6 lg:grid-cols-4">
+              {liveStats.map((item) => (
+                <li key={item.label} className="border-t border-border pt-4">
+                  <p className="text-3xl font-semibold tracking-tight tabular-nums text-foreground sm:text-4xl">
+                    {item.value}
+                  </p>
+                  <p className="mt-2 text-sm text-muted-foreground">{item.label}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
+
+      {/* How it works */}
+      <section id="how" className="scroll-mt-20">
+        <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 lg:py-16">
+          <div className="max-w-2xl">
+            <p className="text-sm font-semibold text-primary">
+              {t("landing.howEyebrow")}
+            </p>
+            <h2 className="mt-3 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+              {t("landing.howTitle")}
+            </h2>
+          </div>
+          <ol className="mt-10 grid gap-8 lg:grid-cols-3">
+            {steps.map(([title, body], index) => (
+              <li key={title} className="landing-step">
+                <span className="flex size-11 items-center justify-center rounded-full bg-accent text-base font-semibold tabular-nums text-accent-foreground">
+                  {index + 1}
+                </span>
+                <h3 className="mt-4 text-lg font-semibold tracking-tight">
+                  {title}
+                </h3>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                  {body}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* Visitors highlight */}
+      <section
+        id="visitors"
+        className="scroll-mt-20 border-y border-border bg-[color-mix(in_srgb,var(--theme-sage)_16%,var(--theme-bg))]"
+      >
+        <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:gap-12 lg:py-16">
+          <div>
+            <p className="text-sm font-semibold text-primary">
+              {t("landing.visitorsEyebrow")}
+            </p>
+            <h2 className="mt-3 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+              {t("landing.visitorsTitleShort")}
+            </h2>
+            <p className="mt-4 text-base leading-7 text-muted-foreground">
+              {t("landing.visitorsBodyShort")}
+            </p>
+            <ul className="mt-6 space-y-3">
+              {[
+                t("landing.visitorsPoint1"),
+                t("landing.visitorsPoint2"),
+                t("landing.visitorsPoint3"),
+              ].map((point) => (
+                <li
+                  key={point}
+                  className="flex items-start gap-3 text-sm leading-6 text-foreground"
+                >
+                  <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground">
+                    <Check aria-hidden className="size-3.5" strokeWidth={2.5} />
+                  </span>
+                  {point}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <figure className="relative overflow-hidden rounded-2xl border border-border/70 shadow-[var(--theme-shadow-raised)]">
+            <div className="relative aspect-[16/11] w-full">
+              <Image
+                src="/marketing/landing-visitors-gate.jpg"
+                alt={t("landing.visitorsImageAlt")}
+                fill
+                sizes="(min-width: 1024px) 45vw, 100vw"
+                className="object-cover"
+              />
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      {/* Who it's for */}
+      <section id="audience" className="scroll-mt-20">
+        <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 lg:py-16">
+          <div className="max-w-2xl">
+            <p className="text-sm font-semibold text-primary">
+              {t("landing.trustEyebrow")}
+            </p>
+            <h2 className="mt-3 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+              {t("landing.trustTitleShort")}
+            </h2>
+          </div>
+          <ul className="mt-10 grid gap-8 sm:grid-cols-3">
+            {roles.map((role) => (
+              <li key={role.titleKey}>
+                <span className="flex size-11 items-center justify-center rounded-xl bg-accent text-accent-foreground">
+                  <role.icon aria-hidden className="size-5" strokeWidth={2.25} />
+                </span>
+                <h3 className="mt-4 text-lg font-semibold tracking-tight">
+                  {t(role.titleKey)}
+                </h3>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                  {t(role.bodyKey)}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* Final CTA */}
+      <section className="relative overflow-hidden bg-forest text-forest-foreground">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -right-16 -top-20 size-72 rounded-full bg-forest-foreground/10 blur-2xl"
+        />
+        <div className="relative mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-14 sm:px-6 lg:flex-row lg:items-end lg:justify-between lg:py-16">
+          <div className="max-w-xl">
+            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+              {t("landing.finalCtaTitle")}
+            </h2>
+            <p className="mt-4 text-base leading-7 text-forest-foreground/85">
+              {t("landing.finalCtaBodyShort")}
+            </p>
+          </div>
+          <div className="flex flex-col gap-3 sm:flex-row">
             <Link
               href={primaryHref}
-              className="inline-flex h-12 shrink-0 items-center justify-center whitespace-nowrap rounded-lg bg-forest-foreground px-5 text-base font-medium text-forest hover:bg-forest-foreground/90"
+              className="inline-flex h-12 items-center justify-center rounded-lg bg-forest-foreground px-6 text-base font-medium text-forest transition-transform hover:scale-[1.02]"
             >
               {primaryLabel}
             </Link>
             <Link
               href="/contact"
-              className="inline-flex h-12 shrink-0 items-center justify-center whitespace-nowrap rounded-lg border border-forest-foreground/40 px-5 text-base font-medium text-forest-foreground hover:bg-forest-foreground/10"
+              className="inline-flex h-12 items-center justify-center rounded-lg border border-forest-foreground/35 px-5 text-base font-medium text-forest-foreground hover:bg-forest-foreground/10"
             >
-              {t("marketing.contact")}
+              {t("landing.finalCtaSecondary")}
             </Link>
           </div>
         </div>
       </section>
-    </>
-  );
-}
 
-function Section({
-  id,
-  tone = "plain",
-  children,
-}: {
-  id?: string;
-  tone?: "plain" | "surface";
-  children: ReactNode;
-}) {
-  return (
-    <section id={id} className={tone === "surface" ? "scroll-mt-20 border-y border-border bg-card" : "scroll-mt-20"}>
-      <div className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 lg:py-24">{children}</div>
-    </section>
-  );
-}
-
-function SectionIntro({
-  eyebrow,
-  title,
-  description,
-}: {
-  eyebrow: string;
-  title: string;
-  description?: string;
-}) {
-  return (
-    <div className="max-w-2xl">
-      <p className="text-sm font-semibold text-primary">{eyebrow}</p>
-      <h2 className="mt-3 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{title}</h2>
-      {description ? <p className="mt-4 text-base leading-7 text-muted-foreground">{description}</p> : null}
-    </div>
-  );
-}
-
-function WorkspacePreview({ variant }: { variant: "list" | "overview" }) {
-  const { t } = useI18n();
-  const rows: { title: string; detail: string; status: string }[] = [
-    { title: t("landing.previewNotice"), detail: t("landing.previewNoticeDetail"), status: "PUBLISHED" },
-    { title: t("landing.previewVisitor"), detail: t("landing.previewVisitorDetail"), status: "PENDING" },
-    { title: t("landing.previewBill"), detail: t("landing.previewBillDetail"), status: "UNPAID" },
-    { title: t("landing.previewComplaint"), detail: t("landing.previewComplaintDetail"), status: "OPEN" },
-  ];
-
-  return (
-    <figure className="overflow-hidden rounded-xl border border-border bg-card text-foreground shadow-[var(--theme-shadow)]">
-      <figcaption className="border-b border-border px-4 py-3 text-sm leading-6 text-muted-foreground">
-        {variant === "overview" ? t("landing.previewDisclaimer") : t("landing.previewCaption")}
-      </figcaption>
-      <div className="grid sm:grid-cols-[11.5rem_minmax(0,1fr)]">
-        <div className="hidden border-r border-sidebar-border bg-sidebar p-3 sm:block">
-          <p className="px-3 pb-2 text-xs font-medium text-muted-foreground">{t("common.society")}</p>
-          <ul className="space-y-0.5">
-            {PREVIEW_NAV.map((item) => {
-              const active = item.key === "overview";
-              const Icon = item.icon;
-              return (
-                <li key={item.key}>
-                  <div
-                    className={
-                      active
-                        ? "flex min-h-10 items-center gap-2.5 rounded-lg bg-sidebar-accent px-3 text-sm font-semibold text-sidebar-accent-foreground shadow-[inset_2px_0_0_var(--theme-nav-indicator)]"
-                        : "flex min-h-10 items-center gap-2.5 px-3 text-sm font-medium text-sidebar-foreground"
-                    }
-                  >
-                    <Icon aria-hidden className="size-4 shrink-0" />
-                    <span className="truncate">{t(`nav.${item.key}`)}</span>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-        <div className="space-y-3 bg-background p-3 sm:p-4">
-          <div className="flex items-center justify-between gap-3">
-            <p className="text-sm font-semibold">{t("nav.overview")}</p>
-            <span className="rounded-md bg-accent px-2 py-0.5 text-xs font-semibold text-accent-foreground">
-              {t("landing.example")}
-            </span>
+      {/* FAQ */}
+      <section id="faq" className="scroll-mt-20">
+        <div className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 lg:py-16">
+          <div className="max-w-2xl">
+            <p className="text-sm font-semibold text-primary">
+              {t("landing.questionsEyebrow")}
+            </p>
+            <h2 className="mt-3 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+              {t("landing.questionsTitle")}
+            </h2>
           </div>
-          {variant === "overview" ? (
-            <div className="grid grid-cols-2 gap-3">
-              <Metric label={t("dashboard.buildings")} value={3} />
-              <Metric label={t("dashboard.units")} value={48} />
-              <Metric label={t("dashboard.occupied")} value={41} />
-              <Metric label={t("dashboard.vacant")} value={7} />
-            </div>
-          ) : null}
-          <ul className="space-y-2">
-            {rows.map((row) => (
-              <li key={row.title} className="rounded-lg border border-border bg-card px-3 py-3">
-                <div className="flex items-start justify-between gap-3">
-                  <p className="text-sm font-medium">{row.title}</p>
-                  <StatusBadge value={row.status} />
-                </div>
-                <p className="mt-1 text-sm leading-6 text-muted-foreground">{row.detail}</p>
-              </li>
+          <div className="mt-8 divide-y divide-border border-y border-border">
+            {questions.map(([question, answer]) => (
+              <details key={question} className="group">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-base font-semibold marker:content-none [&::-webkit-details-marker]:hidden">
+                  <span>{question}</span>
+                  <span
+                    aria-hidden
+                    className="flex size-8 shrink-0 items-center justify-center rounded-full border border-border text-muted-foreground transition-transform group-open:rotate-45"
+                  >
+                    +
+                  </span>
+                </summary>
+                <p className="pb-5 text-base leading-7 text-muted-foreground">
+                  {answer}
+                </p>
+              </details>
             ))}
-          </ul>
+          </div>
+          <Link href="/faq" className={`${textLink} mt-6`}>
+            {t("landing.fullFaq")}
+          </Link>
         </div>
-      </div>
-    </figure>
+      </section>
+    </>
   );
 }

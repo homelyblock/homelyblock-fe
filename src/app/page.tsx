@@ -10,16 +10,14 @@ import { fetchMe } from "@/features/societies/api";
 import { rethrowIfNavigation } from "@/features/shell/navigation";
 
 export const metadata: Metadata = {
-  title: {
-    absolute: "HomelyBlock — Your Society. Better Managed.",
-  },
+  title: { absolute: "HomelyBlock" },
   description:
-    "Keep residents, homes, maintenance bills, visitors, complaints, and notices together. People see only the societies their role allows.",
+    "Society ERP for committees, administrators, and residents: homes, maintenance bills, visitors, notices, and complaints—with access limited by role.",
   alternates: { canonical: "/" },
   openGraph: {
-    title: "HomelyBlock — Your Society. Better Managed.",
+    title: "HomelyBlock — Complete society operations in one place",
     description:
-      "Keep residents, homes, maintenance bills, visitors, complaints, and notices together. People see only the societies their role allows.",
+      "Society ERP for committees, administrators, and residents: homes, maintenance bills, visitors, notices, and complaints—with access limited by role.",
     locale: "en_IN",
     type: "website",
   },

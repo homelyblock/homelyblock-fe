@@ -31,7 +31,12 @@ export const instant = false;
 
 export default function FaqPage() {
   return (
-    <PublicPage layout="wide" title="Frequently asked questions" description="Answers match the product as it works today.">
+    <PublicPage
+      layout="wide"
+      visual="notices"
+      title="Frequently asked questions"
+      description="Answers match the product as it works today."
+    >
       <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
         {faqs.map(([question, answer]) => (
           <details key={question} className="px-5 py-4">
@@ -41,7 +46,8 @@ export default function FaqPage() {
         ))}
       </div>
       <p className="mt-6 text-sm leading-6 text-muted-foreground [&_a]:font-medium [&_a]:text-foreground [&_a]:underline [&_a]:underline-offset-4">
-        Still stuck? Read the <Link href="/help">Help Center</Link> or <Link href="/contact">contact the platform</Link>.
+        Still stuck? Read the <Link href="/help">Help Center</Link> or{" "}
+        <Link href="/contact">contact the platform</Link>.
       </p>
     </PublicPage>
   );

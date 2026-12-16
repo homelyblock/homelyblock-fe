@@ -18,6 +18,7 @@ import { ActivityList } from "./activity-list";
 import { DashboardSection, LinkMetric, RecordLink } from "./metric";
 import { MobileCollapsible } from "./mobile-collapsible";
 import { QuickActions } from "./quick-actions";
+import { ResidentCharts } from "./resident-charts";
 
 type ResidentDashboardProps = {
   societyId: string;
@@ -153,6 +154,8 @@ export function ResidentDashboardPanel({ societyId }: ResidentDashboardProps) {
         actions={data.quickActions}
         catalog={RESIDENT_ACTION_LINKS}
       />
+
+      <ResidentCharts data={data} />
 
       <DashboardSection
         title={t("dashboard.maintenance")}

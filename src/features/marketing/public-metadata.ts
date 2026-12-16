@@ -21,7 +21,8 @@ export function publicPageMetadata(input: {
   const site = getSiteUrl();
   const canonical = site ? new URL(input.path, site).toString() : input.path;
   return {
-    title: input.title,
+    // Keep the browser tab / favicon label stable across routes.
+    title: { absolute: "HomelyBlock" },
     description: input.description,
     alternates: { canonical },
     openGraph: {

@@ -43,7 +43,10 @@ const appDescription =
 
 export const metadata: Metadata = {
   ...(siteUrl ? { metadataBase: siteUrl } : {}),
-  title: "HomelyBlock",
+  title: {
+    default: "HomelyBlock",
+    template: "HomelyBlock",
+  },
   description: appDescription,
   applicationName: "HomelyBlock",
   appleWebApp: {

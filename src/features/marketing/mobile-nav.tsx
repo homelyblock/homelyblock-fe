@@ -10,9 +10,16 @@ import { useI18n } from "@/i18n/provider";
 
 const LINK_KEYS: Record<string, string> = {
   "/features": "marketing.features",
-  "/#solutions": "marketing.solutions",
+  "/#tour": "marketing.product",
+  "/#ecosystem": "marketing.product",
+  "/#product": "marketing.product",
+  "/#stats": "marketing.platform",
+  "/#visitors": "marketing.visitors",
+  "/#how": "marketing.how",
+  "/#solutions": "marketing.product",
   "/how-it-works": "marketing.how",
   "/faq": "marketing.faq",
+  "/#faq": "marketing.faq",
   "/contact": "marketing.contact",
 };
 

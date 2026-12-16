@@ -20,6 +20,7 @@ describe("compact mobile dashboards", () => {
   it("keeps resident attention and bills above the fold and drops duplicate household blocks", () => {
     assert.match(resident, /dashboard\.attention/);
     assert.match(resident, /dashboard\.maintenance/);
+    assert.match(resident, /ResidentCharts/);
     assert.match(resident, /MobileCollapsible/);
     assert.match(resident, /dashboard\.moreAtHome/);
     assert.equal(resident.includes("fetchOwnHousehold"), false);

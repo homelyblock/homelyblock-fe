@@ -4,7 +4,7 @@ import { privateRobots } from "@/features/marketing/public-metadata";
 
 export const metadata = {
   ...privateRobots,
-  title: "Themes · HomelyBlock",
+  title: { absolute: "HomelyBlock" },
 };
 
 export const instant = false;

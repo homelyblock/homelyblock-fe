@@ -15,7 +15,11 @@ export const instant = false;
 
 export default function PrivacyPolicyPage() {
   return (
-    <PublicPage title={<Tx k="legalPages.privacyTitle" />} description={<Tx k="legalPages.privacyLead" />}>
+    <PublicPage
+      visual="household"
+      title={<Tx k="legalPages.privacyTitle" />}
+      description={<Tx k="legalPages.privacyLead" />}
+    >
       <PrivacyPolicyBody />
     </PublicPage>
   );

@@ -23,9 +23,16 @@ type SiteHeaderProps = {
 
 const MARKETING_KEYS: Record<string, string> = {
   "/features": "marketing.features",
-  "/#solutions": "marketing.solutions",
+  "/#tour": "marketing.product",
+  "/#ecosystem": "marketing.product",
+  "/#product": "marketing.product",
+  "/#stats": "marketing.platform",
+  "/#visitors": "marketing.visitors",
+  "/#how": "marketing.how",
+  "/#solutions": "marketing.product",
   "/how-it-works": "marketing.how",
   "/faq": "marketing.faq",
+  "/#faq": "marketing.faq",
   "/contact": "marketing.contact",
   "/about": "marketing.about",
   "/help": "marketing.help",
@@ -92,7 +99,7 @@ export function SiteHeader({ signedIn }: SiteHeaderProps) {
                 href="/sign-up"
                 className="inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-[var(--theme-primary-hover)]"
               >
-                {t("marketing.getStarted")}
+                {t("landing.getStarted")}
               </Link>
             </>
           )}

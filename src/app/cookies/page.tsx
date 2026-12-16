@@ -11,7 +11,11 @@ export const instant = false;
 
 export default function CookiesPage() {
   return (
-    <PublicPage title={<Tx k="legalPages.cookiesTitle" />} description={<Tx k="legalPages.cookiesLead" />}>
+    <PublicPage
+      visual="lobby"
+      title={<Tx k="legalPages.cookiesTitle" />}
+      description={<Tx k="legalPages.cookiesLead" />}
+    >
       <CookiesBody />
     </PublicPage>
   );
