@@ -1,5 +1,10 @@
 import { apiRequest } from "@/services/api-client";
-import type { AdminDashboard, Attention, ResidentDashboard } from "./types";
+import type {
+  AdminDashboard,
+  Attention,
+  DashboardActivityItem,
+  ResidentDashboard,
+} from "./types";
 
 type DataEnvelope<T> = { data: T };
 
@@ -39,4 +44,21 @@ export async function fetchAttention(
     { accessToken },
   );
   return response.data;
+}
+
+export async function fetchDashboardActivity(
+  accessToken: string,
+  societyId: string,
+  limit = 30,
+): Promise<DashboardActivityItem[]> {
+  const params = new URLSearchParams({
+    limit: String(Math.min(30, Math.max(1, limit))),
+  });
+  const response = await apiRequest<
+    DataEnvelope<{ items: DashboardActivityItem[]; role: "ADMIN" | "RESIDENT" }>
+  >(
+    `/api/v1/societies/${societyId}/dashboard/activity?${params.toString()}`,
+    { accessToken },
+  );
+  return response.data.items;
 }

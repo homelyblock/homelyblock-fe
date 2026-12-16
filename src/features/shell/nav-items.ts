@@ -19,6 +19,15 @@ export const SOCIETY_NAV_ITEMS = [
     group: "overview",
   },
   {
+    key: "settings",
+    href: (id: string) => `/societies/${id}/settings`,
+    label: "Society settings",
+    adminOnly: true,
+    communityOnly: false,
+    gateAccessible: false,
+    group: "overview",
+  },
+  {
     key: "buildings",
     href: (id: string) => `/societies/${id}/buildings`,
     label: "Buildings",

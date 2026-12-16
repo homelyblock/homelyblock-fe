@@ -35,6 +35,7 @@ export const messages = {
   },
   nav: {
     overview: "Home",
+    settings: "Society settings",
     buildings: "Buildings",
     units: "Flats",
     members: "Memberships",
@@ -67,6 +68,7 @@ export const messages = {
   /** Shorter labels for phone bottom tabs where space is tight. */
   navTab: {
     overview: "Home",
+    settings: "Settings",
     buildings: "Buildings",
     units: "Flats",
     members: "Members",
@@ -300,6 +302,7 @@ export const messages = {
     chartCollected: "Collected",
     chartOpened: "Complaints opened",
     chartEmpty: "Nothing recorded in this range yet.",
+    latest: "Latest",
     visitors: "Visitors",
     viewVisitors: "View visitors",
     pendingApprovals: "Awaiting approval",

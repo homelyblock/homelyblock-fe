@@ -79,7 +79,7 @@ export function ActivityList({
   );
 }
 
-function activityTitle(
+export function activityTitle(
   item: DashboardActivityItem,
   t: (key: string, vars?: Record<string, string | number>) => string,
 ): string {

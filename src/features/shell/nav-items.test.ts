@@ -22,9 +22,17 @@ describe("societyNavKey", () => {
       "services",
     ]);
     const admin = visibleSocietyNav(true).map((item) => item.key);
+    assert.ok(admin.includes("settings"));
     assert.ok(admin.includes("buildings"));
     assert.ok(admin.includes("members"));
     assert.ok(admin.includes("residents"));
+  });
+
+  it("marks society settings routes", () => {
+    assert.equal(
+      societyNavKey(`/societies/${societyId}/settings`, societyId),
+      "settings",
+    );
   });
 
   it("limits security guards to overview and visitors", () => {

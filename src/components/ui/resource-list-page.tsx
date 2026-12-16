@@ -30,8 +30,10 @@ export type ResourceListToolbarHelpers = {
 };
 
 export type ResourceListPageProps = {
-  title: string;
+  title?: string;
   description?: string;
+  /** Skip page hero — for embedding inside dashboards / tabs. */
+  embedded?: boolean;
   search?: ResourceListSearch;
   /** Compact filters in the sticky toolbar row (selects, etc.). */
   filters?: ReactNode;
@@ -50,6 +52,7 @@ export type ResourceListPageProps = {
 export function ResourceListPage({
   title,
   description,
+  embedded = false,
   search,
   filters,
   toolbarActions,
@@ -58,6 +61,7 @@ export function ResourceListPage({
   className,
 }: ResourceListPageProps) {
   const showToolbar = Boolean(search || filters || toolbarActions);
+  const showHeader = Boolean(title) && !embedded;
   const filtersId = useId();
   const filtersRef = useRef<HTMLDivElement>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -105,15 +109,18 @@ export function ResourceListPage({
       : toolbarActions;
 
   return (
-    <div className={cn("module-stack", className)}>
-      <PageHeader title={title} description={description} />
+    <div className={cn(embedded ? "space-y-3" : "module-stack", className)}>
+      {showHeader && title ? (
+        <PageHeader title={title} description={description} />
+      ) : null}
 
       {showToolbar ? (
         <div
           ref={filtersRef}
           className={cn(
-            "sticky top-14 z-20 -mx-1 border-b border-border/60 bg-background/95 px-1 py-2 backdrop-blur",
+            "z-20 -mx-1 border-b border-border/60 bg-background/95 px-1 py-2 backdrop-blur",
             "supports-[backdrop-filter]:bg-background/85",
+            embedded ? "sticky top-0" : "sticky top-14",
           )}
         >
           <div className="flex items-center gap-1.5 sm:gap-2">

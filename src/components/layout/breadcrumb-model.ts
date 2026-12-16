@@ -16,6 +16,7 @@ const LABEL_KEYS: Record<string, string> = {
   bills: "crumb.bills",
   complaints: "nav.complaints",
   services: "nav.services",
+  settings: "nav.settings",
   config: "crumb.config",
   generate: "crumb.generate",
   expected: "crumb.expected",

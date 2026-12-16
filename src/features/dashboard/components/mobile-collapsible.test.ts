@@ -27,14 +27,17 @@ describe("compact mobile dashboards", () => {
     assert.match(resident, /\.filter\(\(item\) => item\.show\)/);
   });
 
-  it("keeps admin attention, actions, and ops lists visible while collapsing snapshots", () => {
+  it("keeps admin attention and live feeds above charts", () => {
     assert.match(admin, /AttentionPanel/);
-    assert.match(admin, /QuickActions/);
-    assert.match(admin, /dashboard\.complaints/);
-    assert.match(admin, /dashboard\.visitors/);
-    assert.match(admin, /MobileCollapsible/);
-    assert.match(admin, /dashboard\.moreSocietyDetails/);
-    assert.match(admin, /dashboard\.communitySnapshot/);
-    assert.match(admin, /dashboard\.financeSnapshot/);
+    assert.match(admin, /AdminCharts/);
+    assert.match(admin, /AdminOpsFeeds/);
+    assert.ok(
+      admin.indexOf("<AdminOpsFeeds") < admin.indexOf("<AdminCharts"),
+      "live feeds should render before charts",
+    );
+    assert.equal(admin.includes("QuickActions"), false);
+    assert.equal(admin.includes("MobileCollapsible"), false);
+    assert.equal(admin.includes("dashboard.communitySnapshot"), false);
+    assert.equal(admin.includes("dashboard.financeSnapshot"), false);
   });
 });

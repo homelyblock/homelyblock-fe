@@ -613,11 +613,74 @@
 
   .chart-card {
     min-width: 0;
-    padding: 0.9rem 1rem 1rem;
+    padding: 0.95rem 1rem 1.05rem;
     background: var(--theme-surface);
     border: 1px solid var(--theme-border);
     border-radius: var(--radius-xl);
     box-shadow: var(--theme-shadow);
+  }
+
+  .chart-card-interactive {
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  .chart-card-interactive:hover {
+    border-color: color-mix(in oklch, var(--theme-primary) 24%, var(--theme-border));
+    box-shadow:
+      var(--theme-shadow),
+      0 14px 32px oklch(0 0 0 / 0.06);
+    transform: translateY(-1px);
+  }
+
+  .chart-bar-fill {
+    transform-origin: left center;
+    animation: chart-grow-x 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .chart-bar-rise {
+    transform-origin: bottom center;
+    animation: chart-grow-y 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .chart-draw {
+    animation: chart-fade 0.55s ease both;
+  }
+
+  .chart-tooltip {
+    animation: chart-tooltip-in 0.16s ease both;
+  }
+
+  .chart-spark-pulse {
+    transform-origin: center;
+    animation: chart-spark-pulse 1.8s ease-in-out infinite;
+  }
+
+  .chart-slice:focus-visible {
+    outline: 2px solid color-mix(in oklch, var(--theme-primary) 55%, transparent);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chart-bar-fill,
+    .chart-bar-rise,
+    .chart-draw,
+    .chart-tooltip,
+    .chart-spark-pulse {
+      animation: none;
+    }
+
+    .chart-card-interactive,
+    .chart-spark-stat {
+      transition: none;
+    }
+
+    .chart-card-interactive:hover,
+    .chart-spark-stat:hover {
+      transform: none;
+    }
   }
 
   .inline-alert {
@@ -632,6 +695,56 @@
   .app-chrome {
     background: color-mix(in srgb, var(--theme-top-nav) 92%, transparent);
     backdrop-filter: blur(12px);
+  }
+}
+
+@keyframes chart-grow-x {
+  from {
+    transform: scaleX(0);
+    opacity: 0.4;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes chart-grow-y {
+  from {
+    transform: scaleY(0);
+    opacity: 0.35;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes chart-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes chart-tooltip-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes chart-spark-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
   }
 }
 

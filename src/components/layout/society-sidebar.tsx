@@ -16,6 +16,7 @@ import {
   MessageSquareWarning,
   PanelLeft,
   Receipt,
+  Settings,
   UserRound,
   Users,
   Wrench,
@@ -56,6 +57,7 @@ function sidebarCollapsed() {
 
 const ICONS: Record<SocietyNavKey, typeof LayoutDashboard> = {
   overview: LayoutDashboard,
+  settings: Settings,
   buildings: Building2,
   units: DoorOpen,
   members: Users,

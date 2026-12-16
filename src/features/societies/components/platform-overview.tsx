@@ -1,7 +1,15 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { MonthColumns } from "@/components/ui/meter-chart";
+import { Activity, Building2, TrendingUp, Users } from "lucide-react";
+import {
+  AreaChart,
+  ChartCard,
+  ColumnChart,
+  DualColumnChart,
+  SparkStat,
+} from "@/components/ui/charts";
+import { LoadingSkeleton } from "@/components/layout/status-views";
 import { fetchPlatformStats } from "@/features/marketing/platform-stats";
 import { useI18n } from "@/i18n/provider";
 
@@ -15,64 +23,148 @@ export function PlatformOverview() {
   const monthly = query.data?.monthly ?? [];
   const stats = query.data;
 
+  if (query.isLoading) {
+    return (
+      <section className="min-w-0 space-y-3" aria-busy>
+        <div className="min-w-0">
+          <h2 className="text-base font-semibold tracking-tight text-foreground">
+            {t("shell.platformCharts")}
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {t("shell.platformChartsBody")}
+          </p>
+        </div>
+        <LoadingSkeleton label={t("common.loading")} variant="dashboard" />
+      </section>
+    );
+  }
+
   return (
-    <section className="min-w-0 space-y-3" aria-busy={query.isLoading}>
+    <section className="min-w-0 space-y-4" aria-busy={query.isFetching}>
       <div className="min-w-0">
         <h2 className="text-base font-semibold tracking-tight text-foreground">
           {t("shell.platformCharts")}
         </h2>
-        <p className="mt-1 text-sm text-muted-foreground">{t("shell.platformChartsBody")}</p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {t("shell.platformChartsBody")}
+        </p>
       </div>
       {query.isError ? (
-        <p className="text-sm text-muted-foreground">{t("shell.platformChartsUnavailable")}</p>
+        <p className="text-sm text-muted-foreground">
+          {t("shell.platformChartsUnavailable")}
+        </p>
       ) : (
         <>
-          <dl className="grid min-w-0 grid-cols-2 gap-3 sm:grid-cols-4">
-            <Stat label={t("shell.platformSocieties")} value={stats?.societies} />
-            <Stat label={t("shell.platformPeople")} value={stats?.profiles} />
-            <Stat label={t("shell.platformHomes")} value={stats?.units} />
-            <Stat label={t("shell.platformMemberships")} value={stats?.memberships} />
-          </dl>
-          <div className="grid min-w-0 gap-4 md:grid-cols-2">
-            <div className="chart-card">
-              <MonthColumns
+          <div className="grid min-w-0 grid-cols-2 gap-3 lg:grid-cols-4">
+            <SparkStat
+              label={t("shell.platformSocieties")}
+              value={stats?.societies ?? "…"}
+              values={monthly.map((point) => point.societies)}
+              toneIndex={0}
+            />
+            <SparkStat
+              label={t("shell.platformPeople")}
+              value={stats?.profiles ?? "…"}
+              values={monthly.map((point) => point.profiles)}
+              toneIndex={2}
+            />
+            <SparkStat
+              label={t("shell.platformHomes")}
+              value={stats?.units ?? "…"}
+              values={monthly.map((point) => point.buildings)}
+              toneIndex={3}
+            />
+            <SparkStat
+              label={t("shell.platformMemberships")}
+              value={stats?.memberships ?? "…"}
+              values={monthly.map((point) => point.activity)}
+              toneIndex={1}
+            />
+          </div>
+
+          <div className="grid min-w-0 gap-4 lg:grid-cols-2">
+            <ChartCard
+              title={t("shell.platformActivity")}
+              icon={<Activity aria-hidden strokeWidth={2.25} />}
+              accent="info"
+            >
+              <AreaChart
                 caption={t("shell.platformActivity")}
-                seriesLabel={t("shell.platformActivity")}
-                emptyLabel={t("dashboard.chartEmpty")}
-                tone="accent"
                 locale={intl}
+                emptyLabel={t("dashboard.chartEmpty")}
+                toneIndex={2}
                 points={monthly.map((point) => ({
+                  key: point.month,
                   month: point.month,
                   value: point.activity,
                 }))}
               />
-            </div>
-            <div className="chart-card">
-              <MonthColumns
+            </ChartCard>
+
+            <ChartCard
+              title={t("shell.platformNewSocieties")}
+              icon={<Building2 aria-hidden strokeWidth={2.25} />}
+              accent="primary"
+            >
+              <ColumnChart
                 caption={t("shell.platformNewSocieties")}
-                seriesLabel={t("shell.platformNewSocieties")}
-                emptyLabel={t("dashboard.chartEmpty")}
                 locale={intl}
+                emptyLabel={t("dashboard.chartEmpty")}
+                toneIndex={0}
                 points={monthly.map((point) => ({
+                  key: point.month,
                   month: point.month,
                   value: point.societies,
                 }))}
               />
-            </div>
+            </ChartCard>
+
+            <ChartCard
+              title={t("shell.platformPeople")}
+              description={t("dashboard.chartMonths")}
+              icon={<Users aria-hidden strokeWidth={2.25} />}
+              accent="success"
+            >
+              <DualColumnChart
+                caption={t("shell.platformPeople")}
+                locale={intl}
+                emptyLabel={t("dashboard.chartEmpty")}
+                primaryLabel={t("shell.platformPeople")}
+                secondaryLabel={t("shell.platformNewSocieties")}
+                height={160}
+                points={monthly.map((point) => ({
+                  key: point.month,
+                  month: point.month,
+                  primary: point.profiles,
+                  secondary: point.societies,
+                }))}
+              />
+            </ChartCard>
+
+            <ChartCard
+              title={t("shell.platformHomes")}
+              description={t("dashboard.chartMonths")}
+              icon={<TrendingUp aria-hidden strokeWidth={2.25} />}
+              accent="warning"
+            >
+              <DualColumnChart
+                caption={t("shell.platformHomes")}
+                locale={intl}
+                emptyLabel={t("dashboard.chartEmpty")}
+                primaryLabel={t("shell.platformActivity")}
+                secondaryLabel={t("shell.platformHomes")}
+                height={160}
+                points={monthly.map((point) => ({
+                  key: point.month,
+                  month: point.month,
+                  primary: point.activity,
+                  secondary: point.buildings,
+                }))}
+              />
+            </ChartCard>
           </div>
         </>
       )}
     </section>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: number | undefined }) {
-  return (
-    <div className="metric-tile min-w-0">
-      <dt className="type-caption text-muted-foreground">{label}</dt>
-      <dd className="type-metric mt-1 text-foreground">
-        {value === undefined ? "…" : value}
-      </dd>
-    </div>
   );
 }

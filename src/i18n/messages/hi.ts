@@ -36,6 +36,7 @@ export const messages = {
   },
   nav: {
     overview: "होम",
+    settings: "सोसायटी सेटिंग",
     buildings: "इमारतें",
     units: "फ्लैट",
     members: "सदस्यताएँ",
@@ -67,6 +68,7 @@ export const messages = {
   },
   navTab: {
     overview: "होम",
+    settings: "सेटिंग",
     buildings: "इमारतें",
     units: "फ्लैट",
     members: "सदस्यता",
@@ -300,6 +302,7 @@ export const messages = {
     chartCollected: "प्राप्त",
     chartOpened: "नई शिकायतें",
     chartEmpty: "इस अवधि में अभी कुछ दर्ज नहीं है।",
+    latest: "ताज़ा",
     visitors: "आगंतुक",
     viewVisitors: "आगंतुक देखें",
     pendingApprovals: "स्वीकृति बाकी",
