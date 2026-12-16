@@ -174,21 +174,26 @@ export async function createMembership(
   return response.data;
 }
 
-/** No GET-by-id on the API; scan paged list until a match is found. */
+/**
+ * No GET-by-id on the API; scan paged list until a match is found.
+ * Hard-capped to avoid unbounded requests on large societies.
+ */
 export async function fetchMembershipById(
   accessToken: string,
   societyId: string,
   membershipId: string,
 ): Promise<Membership | null> {
   const limit = 100;
+  const maxPages = 20;
   let page = 1;
-  for (;;) {
+  while (page <= maxPages) {
     const result = await fetchMembers(accessToken, societyId, { page, limit });
     const found = result.items.find((item) => item.id === membershipId);
     if (found) return found;
     if (page * result.limit >= result.total) return null;
     page += 1;
   }
+  return null;
 }
 
 export async function updateMembership(

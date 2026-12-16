@@ -65,7 +65,7 @@ describe("attention deep-link wiring", () => {
   it("omits billing period for OVERDUE lists so deep-links span all periods", () => {
     assert.match(billing, /billingListOmitsPeriod/);
     assert.match(billing, /all-periods/);
-    assert.match(billing, /all billing periods/);
+    assert.match(billing, /billing\.overdueAllHint/);
     assert.match(billing, /DataGrid/);
     assert.match(billing, /emptyTitle/);
   });

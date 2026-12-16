@@ -12,7 +12,6 @@ import {
   DonutChart,
   DualColumnChart,
   HorizontalBars,
-  SparkStat,
 } from "@/components/ui/charts";
 import { useI18n } from "@/i18n/provider";
 import { formatMoney } from "../links";
@@ -80,55 +79,16 @@ export function AdminCharts({ data }: { data: AdminDashboard }) {
   ];
 
   const categories = data.complaints.byCategory.filter((item) => item.count > 0);
-  const collectedTrend = data.trends.map((point) => asAmount(point.collected));
-  const complaintTrend = data.trends.map((point) => point.complaints);
-  const visitorTrend = data.trends.map((point) => point.visitors);
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-end justify-between gap-3">
-        <div className="min-w-0">
-          <h2 className="type-section text-foreground">
-            {t("dashboard.chartMonths")}
-          </h2>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            {t("dashboard.chartCollected")} · {t("dashboard.chartOpened")}
-          </p>
-        </div>
-      </div>
-
-      <div className="grid min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <SparkStat
-          label={t("dashboard.occupied")}
-          value={`${occupancyPct}%`}
-          hint={`${data.occupancy.occupiedUnits} / ${occupancyTotal}`}
-          toneIndex={0}
-        />
-        <SparkStat
-          label={t("dashboard.collected")}
-          value={formatMoney(data.maintenance.totalCollected)}
-          hint={`${collectionPct}% ${t("dashboard.billed").toLowerCase()}`}
-          values={collectedTrend}
-          toneIndex={3}
-        />
-        <SparkStat
-          label={t("dashboard.chartOpened")}
-          value={data.complaints.open + data.complaints.inProgress}
-          hint={t("dashboard.highOrUrgent") + ` ${data.complaints.highOrUrgent}`}
-          values={complaintTrend}
-          toneIndex={2}
-        />
-        <SparkStat
-          label={t("dashboard.visitors")}
-          value={data.visitors.checkedIn}
-          hint={
-            data.visitors.pendingApprovals > 0
-              ? `${data.visitors.pendingApprovals} pending`
-              : undefined
-          }
-          values={visitorTrend}
-          toneIndex={1}
-        />
+    <div className="space-y-3">
+      <div className="min-w-0">
+        <h2 className="type-section text-foreground">
+          {t("dashboard.chartMonths")}
+        </h2>
+        <p className="mt-0.5 text-xs text-muted-foreground">
+          {t("dashboard.chartCollected")} · {t("dashboard.chartOpened")}
+        </p>
       </div>
 
       <div className="grid min-w-0 grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">

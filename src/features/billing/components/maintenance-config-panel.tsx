@@ -5,10 +5,12 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { preservedSubmit } from "@/lib/form-submit";
 import { useState } from "react";
 import { PageHeader } from "@/components/layout/page-header";
+import { StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AuthStatus } from "@/features/auth/components/auth-status";
 import { Field } from "@/features/auth/components/field";
 import { getBrowserAccessToken } from "@/features/auth/browser-session";
+import { useI18n } from "@/i18n/provider";
 import { ApiError } from "@/services/api-client";
 import {
   createMaintenanceConfig,
@@ -24,6 +26,7 @@ type MaintenanceConfigPanelProps = {
 export function MaintenanceConfigPanel({
   societyId,
 }: MaintenanceConfigPanelProps) {
+  const { t } = useI18n();
   const queryClient = useQueryClient();
   const { pending, guard } = useSubmitGuard();
   const [status, setStatus] = useState<"idle" | "error" | "success">("idle");
@@ -54,24 +57,25 @@ export function MaintenanceConfigPanel({
     ).trim();
 
     const nextErrors: Record<string, string[]> = {};
-    if (!name) nextErrors.name = ["Name is required."];
+    if (!name) nextErrors.name = [t("billing.configNameRequired")];
     if (!/^\d+(\.\d{1,2})?$/.test(monthlyAmount)) {
-      nextErrors.monthlyAmount = ["Enter a valid amount (e.g. 1500.00)."];
-    }
-    if (!Number.isInteger(dueDayOfMonth) || dueDayOfMonth < 1 || dueDayOfMonth > 28) {
-      nextErrors.dueDayOfMonth = ["Due day must be between 1 and 28."];
+      nextErrors.monthlyAmount = [t("billing.configAmountInvalid")];
     }
     if (
-      additionalAmount &&
-      !/^\d+(\.\d{1,2})?$/.test(additionalAmount)
+      !Number.isInteger(dueDayOfMonth) ||
+      dueDayOfMonth < 1 ||
+      dueDayOfMonth > 28
     ) {
-      nextErrors.additionalAmount = ["Enter a valid amount."];
+      nextErrors.dueDayOfMonth = [t("billing.configDueDayInvalid")];
+    }
+    if (additionalAmount && !/^\d+(\.\d{1,2})?$/.test(additionalAmount)) {
+      nextErrors.additionalAmount = [t("billing.configAmountInvalid")];
     }
 
     if (Object.keys(nextErrors).length > 0) {
       setFieldErrors(nextErrors);
       setStatus("error");
-      setMessage("Check the highlighted fields.");
+      setMessage(t("billing.configCheckFields"));
       return;
     }
 
@@ -91,7 +95,7 @@ export function MaintenanceConfigPanel({
           additionalDescription: additionalDescription || undefined,
         });
         setStatus("success");
-        setMessage("Maintenance configuration saved.");
+        setMessage(t("billing.configSaved"));
         form.reset();
         await queryClient.invalidateQueries({
           queryKey: ["maintenance-configs", societyId],
@@ -101,7 +105,7 @@ export function MaintenanceConfigPanel({
         setMessage(
           error instanceof ApiError
             ? error.message
-            : "Unable to save configuration.",
+            : t("billing.configSaveFailed"),
         );
       }
     });
@@ -118,8 +122,8 @@ export function MaintenanceConfigPanel({
         setStatus("success");
         setMessage(
           next === "ACTIVE"
-            ? "Configuration activated."
-            : "Configuration deactivated.",
+            ? t("billing.configActivated")
+            : t("billing.configDeactivated"),
         );
         await queryClient.invalidateQueries({
           queryKey: ["maintenance-configs", societyId],
@@ -129,7 +133,7 @@ export function MaintenanceConfigPanel({
         setMessage(
           error instanceof ApiError
             ? error.message
-            : "Unable to update configuration.",
+            : t("billing.configUpdateFailed"),
         );
       }
     });
@@ -138,8 +142,8 @@ export function MaintenanceConfigPanel({
   return (
     <div className="module-stack">
       <PageHeader
-        title="Maintenance configuration"
-        description="Monthly amount, due day, and optional additional charges for this society. Changes do not recalculate historical invoices."
+        title={t("billing.configTitle")}
+        description={t("billing.configHelp")}
       />
 
       <AuthStatus status={status} message={message} />
@@ -149,18 +153,23 @@ export function MaintenanceConfigPanel({
         onSubmit={preservedSubmit(onCreate)}
         className="surface-card space-y-4 px-4 py-4 sm:px-5 sm:py-5"
       >
-        <Field id="name" name="name" label="Name" error={fieldErrors.name} />
+        <Field
+          id="name"
+          name="name"
+          label={t("billing.configName")}
+          error={fieldErrors.name}
+        />
         <Field
           id="description"
           name="description"
-          label="Billing description"
+          label={t("billing.configDescription")}
           error={fieldErrors.description}
         />
         <div className="grid gap-4 sm:grid-cols-2">
           <Field
             id="monthlyAmount"
             name="monthlyAmount"
-            label="Monthly amount (INR)"
+            label={t("billing.configMonthlyAmount")}
             inputMode="decimal"
             placeholder="1500.00"
             error={fieldErrors.monthlyAmount}
@@ -168,7 +177,7 @@ export function MaintenanceConfigPanel({
           <Field
             id="dueDayOfMonth"
             name="dueDayOfMonth"
-            label="Due day of month"
+            label={t("billing.configDueDay")}
             type="number"
             min={1}
             max={28}
@@ -180,7 +189,7 @@ export function MaintenanceConfigPanel({
           <Field
             id="additionalAmount"
             name="additionalAmount"
-            label="Additional charge (optional)"
+            label={t("billing.configAdditionalAmount")}
             inputMode="decimal"
             placeholder="0.00"
             error={fieldErrors.additionalAmount}
@@ -188,43 +197,38 @@ export function MaintenanceConfigPanel({
           <Field
             id="additionalDescription"
             name="additionalDescription"
-            label="Additional charge description"
+            label={t("billing.configAdditionalDescription")}
             error={fieldErrors.additionalDescription}
           />
         </div>
         <p className="text-xs text-muted-foreground">
-          Billing cycle is monthly. Scope defaults to the whole society.
+          {t("billing.configCycleHint")}
         </p>
         <Button type="submit" disabled={pending}>
-          {pending ? "Saving…" : "Save configuration"}
+          {pending ? t("common.saving") : t("billing.configSave")}
         </Button>
       </form>
 
       <section className="space-y-3">
         <h3 className="text-base font-semibold text-foreground">
-          Existing configurations
+          {t("billing.configExisting")}
         </h3>
         {configsQuery.isLoading ? (
           <p className="text-sm text-muted-foreground" role="status">
-            Loading configurations…
+            {t("common.loading")}
           </p>
         ) : null}
         {configsQuery.isError ? (
-          <p
-            role="alert"
-            className="inline-alert"
-          >
+          <p role="alert" className="inline-alert">
             {configsQuery.error instanceof ApiError
               ? configsQuery.error.message
-              : "Unable to load configurations."}
+              : t("billing.generateConfigsFailed")}
           </p>
         ) : null}
         {!configsQuery.isLoading &&
         !configsQuery.isError &&
         (configsQuery.data?.length ?? 0) === 0 ? (
-          <p className="empty-hint">
-            No maintenance configurations yet.
-          </p>
+          <p className="empty-hint">{t("billing.configEmpty")}</p>
         ) : null}
         <ul className="module-list">
           {(configsQuery.data ?? []).map((config) => (
@@ -232,22 +236,24 @@ export function MaintenanceConfigPanel({
               key={config.id}
               className="list-row flex flex-wrap items-start justify-between gap-3 px-3.5 py-3 sm:px-4"
             >
-              <div>
-                <p className="text-sm font-medium text-foreground">
-                  {config.name}{" "}
-                  <span className="text-xs font-normal text-muted-foreground">
-                    ({config.status})
-                  </span>
-                </p>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {formatMoney(config.monthlyAmount)} / month · due day{" "}
-                  {config.dueDayOfMonth}
+              <div className="min-w-0 space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-sm font-semibold text-foreground">
+                    {config.name}
+                  </p>
+                  <StatusBadge value={config.status} />
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  {formatMoney(config.monthlyAmount)} / {t("billing.configPerMonth")} ·{" "}
+                  {t("billing.configDueDayShort", {
+                    day: config.dueDayOfMonth,
+                  })}
                   {Number(config.additionalAmount) > 0
                     ? ` · +${formatMoney(config.additionalAmount)}`
                     : ""}
                 </p>
                 {config.description ? (
-                  <p className="mt-1 text-xs text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     {config.description}
                   </p>
                 ) : null}
@@ -263,7 +269,9 @@ export function MaintenanceConfigPanel({
                   )
                 }
               >
-                {config.status === "ACTIVE" ? "Deactivate" : "Activate"}
+                {config.status === "ACTIVE"
+                  ? t("billing.configDeactivate")
+                  : t("billing.configActivate")}
               </Button>
             </li>
           ))}

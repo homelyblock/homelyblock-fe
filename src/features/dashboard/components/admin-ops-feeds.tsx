@@ -71,13 +71,22 @@ export function AdminOpsFeeds({ societyId }: AdminOpsFeedsProps) {
   ];
 
   return (
-    <section className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="type-section text-foreground">{t("dashboard.latest")}</h2>
+    <section className="surface-card space-y-3 px-3 py-3 sm:px-4 sm:py-4">
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div className="min-w-0">
+            <h2 className="type-section text-foreground">
+              {t("dashboard.latest")}
+            </h2>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              {t("dashboard.latestHelp")}
+            </p>
+          </div>
+        </div>
         <div
           role="tablist"
           aria-label={t("dashboard.latest")}
-          className="flex flex-wrap gap-1 rounded-xl border border-border/70 bg-muted/20 p-1"
+          className="flex w-full gap-1 overflow-x-auto rounded-xl border border-border/70 bg-muted/20 p-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {tabs.map((tab) => (
             <button
@@ -86,7 +95,7 @@ export function AdminOpsFeeds({ societyId }: AdminOpsFeedsProps) {
               role="tab"
               aria-selected={feed === tab.key}
               className={cn(
-                "h-8 rounded-lg px-2.5 text-xs font-medium transition-colors sm:text-sm",
+                "h-9 min-h-9 shrink-0 flex-1 rounded-lg px-2.5 text-xs font-medium transition-colors sm:text-sm",
                 feed === tab.key
                   ? "bg-card text-foreground shadow-sm"
                   : "text-muted-foreground hover:text-foreground",
@@ -210,12 +219,16 @@ function ComplaintsFeed({ societyId }: { societyId: string }) {
           addLabel={t("common.new")}
           afterAdd={mobileFiltersButton}
           canView={selection.hasSelection}
-          onView={() => {
-            if (!selection.selected) return;
-            router.push(
-              `/societies/${societyId}/complaints/${selection.selected.id}`,
-            );
-          }}
+          onView={
+            selection.hasSelection
+              ? () => {
+                  if (!selection.selected) return;
+                  router.push(
+                    `/societies/${societyId}/complaints/${selection.selected.id}`,
+                  );
+                }
+              : undefined
+          }
         />
       )}
       pagination={{
@@ -365,12 +378,16 @@ function VisitorsFeed({ societyId }: { societyId: string }) {
           addLabel={t("common.new")}
           afterAdd={mobileFiltersButton}
           canView={selection.hasSelection}
-          onView={() => {
-            if (!selection.selected) return;
-            router.push(
-              `/societies/${societyId}/visitors/${selection.selected.id}`,
-            );
-          }}
+          onView={
+            selection.hasSelection
+              ? () => {
+                  if (!selection.selected) return;
+                  router.push(
+                    `/societies/${societyId}/visitors/${selection.selected.id}`,
+                  );
+                }
+              : undefined
+          }
         />
       )}
       pagination={{
@@ -518,18 +535,26 @@ function NoticesFeed({ societyId }: { societyId: string }) {
           afterAdd={mobileFiltersButton}
           canView={selection.hasSelection}
           canEdit={selection.hasSelection}
-          onView={() => {
-            if (!selection.selected) return;
-            router.push(
-              `/societies/${societyId}/notices/${selection.selected.id}`,
-            );
-          }}
-          onEdit={() => {
-            if (!selection.selected) return;
-            router.push(
-              `/societies/${societyId}/notices/${selection.selected.id}/edit`,
-            );
-          }}
+          onView={
+            selection.hasSelection
+              ? () => {
+                  if (!selection.selected) return;
+                  router.push(
+                    `/societies/${societyId}/notices/${selection.selected.id}`,
+                  );
+                }
+              : undefined
+          }
+          onEdit={
+            selection.hasSelection
+              ? () => {
+                  if (!selection.selected) return;
+                  router.push(
+                    `/societies/${societyId}/notices/${selection.selected.id}/edit`,
+                  );
+                }
+              : undefined
+          }
         />
       )}
       pagination={{
@@ -630,14 +655,16 @@ function ActivityFeed({ societyId }: { societyId: string }) {
     <ResourceListPage
       embedded
       toolbarActions={
-        <ResourceCrudActions
-          canView={selection.hasSelection}
-          onView={() => {
-            if (!selection.selected) return;
-            const href = activityHref(societyId, selection.selected);
-            if (href) router.push(href);
-          }}
-        />
+        selection.hasSelection ? (
+          <ResourceCrudActions
+            canView
+            onView={() => {
+              if (!selection.selected) return;
+              const href = activityHref(societyId, selection.selected);
+              if (href) router.push(href);
+            }}
+          />
+        ) : null
       }
       pagination={{
         page,

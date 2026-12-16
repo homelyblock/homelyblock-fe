@@ -161,17 +161,19 @@ export function ResourceCrudActions({
 
       {/* Desktop: full labeled actions */}
       <div className="hidden items-center gap-1.5 md:flex">
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          className={viewTone}
-          disabled={!canView || pending}
-          onClick={onView}
-        >
-          <Eye aria-hidden strokeWidth={2.25} />
-          <span>View</span>
-        </Button>
+        {onView ? (
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            className={viewTone}
+            disabled={!canView || pending}
+            onClick={onView}
+          >
+            <Eye aria-hidden strokeWidth={2.25} />
+            <span>View</span>
+          </Button>
+        ) : null}
         {onEdit ? (
           <Button
             type="button"

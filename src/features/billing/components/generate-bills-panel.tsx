@@ -6,7 +6,10 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
-import { controlClassName } from "@/components/ui/control";
+import {
+  controlClassName,
+  primaryActionClassName,
+} from "@/components/ui/control";
 import { AuthStatus } from "@/features/auth/components/auth-status";
 import { Field } from "@/features/auth/components/field";
 import { getBrowserAccessToken } from "@/features/auth/browser-session";
@@ -25,8 +28,10 @@ type GenerateBillsPanelProps = {
   societyId: string;
 };
 
+const MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as const;
+
 export function GenerateBillsPanel({ societyId }: GenerateBillsPanelProps) {
-  const { t } = useI18n();
+  const { t, intl } = useI18n();
   const now = useMemo(() => new Date(), []);
   const { pending, guard } = useSubmitGuard();
   const [status, setStatus] = useState<"idle" | "error" | "success">("idle");
@@ -34,6 +39,10 @@ export function GenerateBillsPanel({ societyId }: GenerateBillsPanelProps) {
   const [preview, setPreview] = useState<GenerateBillsResult | null>(null);
   const [generated, setGenerated] = useState<GenerateBillsResult | null>(null);
   const [configId, setConfigId] = useState("");
+  const [lastPeriod, setLastPeriod] = useState<{
+    year: number;
+    month: number;
+  } | null>(null);
 
   const configsQuery = useQuery({
     queryKey: ["maintenance-configs", societyId],
@@ -58,14 +67,14 @@ export function GenerateBillsPanel({ societyId }: GenerateBillsPanelProps) {
     mode: "preview" | "generate" | "publish",
     formData: FormData,
   ) {
-    const configId = String(formData.get("configId") ?? "");
+    const nextConfigId = String(formData.get("configId") ?? "");
     const periodYear = Number(formData.get("periodYear"));
     const periodMonth = Number(formData.get("periodMonth"));
     const discountAmount = String(formData.get("discountAmount") ?? "").trim();
 
-    if (mode !== "publish" && !configId) {
+    if (mode !== "publish" && !nextConfigId) {
       setStatus("error");
-      setMessage("Select an active maintenance configuration.");
+      setMessage(t("billing.generateNeedConfig"));
       return;
     }
     if (
@@ -75,12 +84,12 @@ export function GenerateBillsPanel({ societyId }: GenerateBillsPanelProps) {
       periodMonth > 12
     ) {
       setStatus("error");
-      setMessage("Enter a valid billing period.");
+      setMessage(t("billing.generateNeedPeriod"));
       return;
     }
     if (discountAmount && !/^\d+(\.\d{1,2})?$/.test(discountAmount)) {
       setStatus("error");
-      setMessage("Discount must be a valid amount.");
+      setMessage(t("billing.generateNeedDiscount"));
       return;
     }
 
@@ -91,6 +100,8 @@ export function GenerateBillsPanel({ societyId }: GenerateBillsPanelProps) {
           throw new ApiError("Sign in required", 401, "UNAUTHORIZED");
         }
 
+        setLastPeriod({ year: periodYear, month: periodMonth });
+
         if (mode === "publish") {
           const result = await publishPeriod(
             token,
@@ -100,13 +111,16 @@ export function GenerateBillsPanel({ societyId }: GenerateBillsPanelProps) {
           );
           setStatus("success");
           setMessage(
-            `Published ${result.publishedCount} draft invoice${result.publishedCount === 1 ? "" : "s"} for ${formatPeriod(periodYear, periodMonth)}.`,
+            t("billing.generatePublished", {
+              count: result.publishedCount,
+              period: formatPeriod(periodYear, periodMonth),
+            }),
           );
           return;
         }
 
         const payload = {
-          configId,
+          configId: nextConfigId,
           periodYear,
           periodMonth,
           discountAmount: discountAmount || undefined,
@@ -118,14 +132,11 @@ export function GenerateBillsPanel({ societyId }: GenerateBillsPanelProps) {
           setGenerated(null);
           setStatus("success");
           setMessage(
-            `Preview ready: ${result.createdCount} bill${result.createdCount === 1 ? "" : "s"} would be created` +
-              (result.alreadyExisting
-                ? `, ${result.alreadyExisting} already exist`
-                : "") +
-              (result.skippedIneligible
-                ? `, ${result.skippedIneligible} ineligible`
-                : "") +
-              ".",
+            t("billing.generatePreviewReady", {
+              created: result.createdCount,
+              existing: result.alreadyExisting ?? 0,
+              skipped: result.skippedIneligible ?? 0,
+            }),
           );
           return;
         }
@@ -135,61 +146,72 @@ export function GenerateBillsPanel({ societyId }: GenerateBillsPanelProps) {
         setPreview(null);
         setStatus("success");
         setMessage(
-          `Generated ${result.createdCount} draft invoice${result.createdCount === 1 ? "" : "s"}` +
-            (result.alreadyExisting
-              ? `, ${result.alreadyExisting} already existed`
-              : "") +
-            (result.skippedIneligible
-              ? `, ${result.skippedIneligible} ineligible`
-              : "") +
-            (result.failed.length
-              ? `, ${result.failed.length} failed`
-              : "") +
-            ".",
+          t("billing.generateCreated", {
+            created: result.createdCount,
+            existing: result.alreadyExisting ?? 0,
+            skipped: result.skippedIneligible ?? 0,
+            failed: result.failed.length,
+          }),
         );
       } catch (error) {
         setStatus("error");
         setMessage(
           error instanceof ApiError
             ? error.message
-            : "Unable to complete billing action.",
+            : t("billing.generateFailed"),
         );
       }
     });
   }
 
+  const resultItems = preview ?? generated;
+  const invoicesHref = `/societies/${societyId}/billing`;
+  const showInvoicesCta = Boolean(generated) || (status === "success" && lastPeriod);
+
   return (
     <div className="module-stack">
       <PageHeader
         title={t("work.generateBills")}
-        description="Preview eligible units, generate draft invoices in a transaction, then publish for the billing period."
+        description={t("billing.generateHelp")}
       />
+
+      <ol className="surface-card grid gap-2 px-3 py-3 text-sm text-muted-foreground sm:grid-cols-3 sm:px-4 sm:py-3.5">
+        <li>
+          <span className="font-semibold text-foreground">1. </span>
+          {t("billing.generateStepPreview")}
+        </li>
+        <li>
+          <span className="font-semibold text-foreground">2. </span>
+          {t("billing.generateStepDrafts")}
+        </li>
+        <li>
+          <span className="font-semibold text-foreground">3. </span>
+          {t("billing.generateStepPublish")}
+        </li>
+      </ol>
 
       <AuthStatus status={status} message={message} />
 
       {configsQuery.isLoading ? (
         <p className="text-sm text-muted-foreground" role="status">
-          Loading configurations…
+          {t("common.loading")}
         </p>
       ) : null}
       {configsQuery.isError ? (
-        <p
-          role="alert"
-          className="inline-alert"
-        >
+        <p role="alert" className="inline-alert">
           {configsQuery.error instanceof ApiError
             ? configsQuery.error.message
-            : "Unable to load configurations."}
+            : t("billing.generateConfigsFailed")}
         </p>
       ) : null}
       {!configsQuery.isLoading && activeConfigs.length === 0 ? (
         <p className="empty-hint">
-          Create an active maintenance configuration before generating bills.{" "}
+          {t("billing.generateNoConfig")}{" "}
           <Link
             href={`/societies/${societyId}/billing/config`}
             className="font-medium text-foreground underline-offset-4 hover:underline"
           >
-            Open configuration
+            {t("billing.flowConfig")}
           </Link>
         </p>
       ) : null}
@@ -203,7 +225,7 @@ export function GenerateBillsPanel({ societyId }: GenerateBillsPanelProps) {
             htmlFor="configId"
             className="block text-sm font-medium text-foreground"
           >
-            Configuration
+            {t("billing.flowConfig")}
           </label>
           <select
             id="configId"
@@ -213,7 +235,7 @@ export function GenerateBillsPanel({ societyId }: GenerateBillsPanelProps) {
             onChange={(event) => setConfigId(event.target.value)}
           >
             <option value="" disabled>
-              Select configuration
+              {t("billing.generateSelectConfig")}
             </option>
             {activeConfigs.map((config) => (
               <option key={config.id} value={config.id}>
@@ -226,7 +248,7 @@ export function GenerateBillsPanel({ societyId }: GenerateBillsPanelProps) {
           <Field
             id="periodYear"
             name="periodYear"
-            label="Year"
+            label={t("billing.generateYear")}
             type="number"
             defaultValue={now.getFullYear()}
           />
@@ -235,7 +257,7 @@ export function GenerateBillsPanel({ societyId }: GenerateBillsPanelProps) {
               htmlFor="periodMonth"
               className="block text-sm font-medium text-foreground"
             >
-              Month
+              {t("billing.generateMonth")}
             </label>
             <select
               id="periodMonth"
@@ -243,19 +265,20 @@ export function GenerateBillsPanel({ societyId }: GenerateBillsPanelProps) {
               defaultValue={now.getMonth() + 1}
               className={controlClassName}
             >
-              {Array.from({ length: 12 }, (_, index) => index + 1).map(
-                (month) => (
-                  <option key={month} value={month}>
-                    {month}
-                  </option>
-                ),
-              )}
+              {MONTHS.map((month) => (
+                <option key={month} value={month}>
+                  {new Date(Date.UTC(2000, month - 1, 1)).toLocaleString(
+                    intl,
+                    { month: "long", timeZone: "UTC" },
+                  )}
+                </option>
+              ))}
             </select>
           </div>
           <Field
             id="discountAmount"
             name="discountAmount"
-            label="Discount (optional)"
+            label={t("billing.generateDiscount")}
             inputMode="decimal"
             placeholder="0.00"
           />
@@ -272,7 +295,7 @@ export function GenerateBillsPanel({ societyId }: GenerateBillsPanelProps) {
               run("preview", new FormData(form));
             }}
           >
-            Preview
+            {t("billing.generatePreview")}
           </Button>
           <Button
             type="button"
@@ -284,7 +307,7 @@ export function GenerateBillsPanel({ societyId }: GenerateBillsPanelProps) {
               run("generate", new FormData(form));
             }}
           >
-            Generate drafts
+            {t("billing.generateDrafts")}
           </Button>
           <Button
             type="button"
@@ -297,30 +320,52 @@ export function GenerateBillsPanel({ societyId }: GenerateBillsPanelProps) {
               run("publish", new FormData(form));
             }}
           >
-            Publish period
+            {t("billing.generatePublish")}
           </Button>
         </div>
       </form>
 
-      {(preview || generated) && (
+      {showInvoicesCta && !resultItems ? (
+        <div className="flex justify-end">
+          <Link href={invoicesHref} className={primaryActionClassName}>
+            {t("billing.generateViewInvoices")}
+          </Link>
+        </div>
+      ) : null}
+
+      {resultItems ? (
         <section className="space-y-3">
-          <h3 className="text-base font-semibold text-foreground">
-            {preview ? "Preview" : "Generated drafts"}
-          </h3>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-base font-semibold text-foreground">
+              {preview
+                ? t("billing.generatePreviewTitle")
+                : t("billing.generateDraftsTitle")}
+            </h3>
+            {showInvoicesCta ? (
+              <Link href={invoicesHref} className={primaryActionClassName}>
+                {t("billing.generateViewInvoices")}
+              </Link>
+            ) : null}
+          </div>
           <ul className="module-list">
-            {(preview ?? generated)?.items.map((bill, index) => (
+            {resultItems.items.map((bill, index) => (
               <li
                 key={bill.id || `${bill.unitId}-${index}`}
                 className="list-row px-3.5 py-3 text-sm text-foreground sm:px-4"
               >
-                {bill.buildingCode ?? "—"}-{bill.unitNumber ?? "—"} · total{" "}
-                {formatMoney(bill.totalAmount)}
-                {bill.invoiceNumber ? ` · ${bill.invoiceNumber}` : ""}
+                <span className="font-medium">
+                  {bill.buildingCode ?? "—"}-{bill.unitNumber ?? "—"}
+                </span>
+                <span className="text-muted-foreground">
+                  {" "}
+                  · {formatMoney(bill.totalAmount)}
+                  {bill.invoiceNumber ? ` · ${bill.invoiceNumber}` : ""}
+                </span>
               </li>
             ))}
           </ul>
         </section>
-      )}
+      ) : null}
     </div>
   );
 }
