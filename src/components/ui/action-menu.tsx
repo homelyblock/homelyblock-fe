@@ -124,6 +124,10 @@ export function ActionMenu({ actions, label }: ActionMenuProps) {
   );
 }
 
+function isAppPath(href: string) {
+  return href.startsWith("/") && !href.startsWith("//");
+}
+
 function ActionControl({
   action,
   onDone,
@@ -134,14 +138,35 @@ function ActionControl({
   const variant = action.variant ?? (action.primary ? "default" : "outline");
 
   if (action.href) {
+    const className = cn(
+      buttonVariants({ variant, size: "sm" }),
+      action.disabled && "pointer-events-none opacity-50",
+    );
+    if (!isAppPath(action.href)) {
+      return (
+        <a
+          href={action.href}
+          aria-disabled={action.disabled || undefined}
+          className={className}
+          target={action.href.startsWith("http") ? "_blank" : undefined}
+          rel={action.href.startsWith("http") ? "noreferrer" : undefined}
+          onClick={(event) => {
+            if (action.disabled) {
+              event.preventDefault();
+              return;
+            }
+            onDone();
+          }}
+        >
+          {action.label}
+        </a>
+      );
+    }
     return (
       <Link
         href={action.href}
         aria-disabled={action.disabled || undefined}
-        className={cn(
-          buttonVariants({ variant, size: "sm" }),
-          action.disabled && "pointer-events-none opacity-50",
-        )}
+        className={className}
         onClick={(event) => {
           if (action.disabled) {
             event.preventDefault();
@@ -186,6 +211,27 @@ function MenuItem({
   } ${action.disabled ? "cursor-not-allowed opacity-50" : ""}`;
 
   if (action.href) {
+    if (!isAppPath(action.href)) {
+      return (
+        <a
+          role="menuitem"
+          href={action.href}
+          className={className}
+          aria-disabled={action.disabled || undefined}
+          target={action.href.startsWith("http") ? "_blank" : undefined}
+          rel={action.href.startsWith("http") ? "noreferrer" : undefined}
+          onClick={(event) => {
+            if (action.disabled) {
+              event.preventDefault();
+              return;
+            }
+            onDone();
+          }}
+        >
+          {action.label}
+        </a>
+      );
+    }
     return (
       <Link
         role="menuitem"

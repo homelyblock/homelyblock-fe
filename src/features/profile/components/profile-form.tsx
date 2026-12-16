@@ -4,10 +4,11 @@ import { useSubmitGuard } from "@/lib/use-submit-guard";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { FormBusy } from "@/components/ui/form-busy";
 import { AuthStatus } from "@/features/auth/components/auth-status";
 import { Field } from "@/features/auth/components/field";
 import { getBrowserAccessToken } from "@/features/auth/browser-session";
-import { fieldErrorMap, focusFirstInvalid, lockForm, preservedSubmit, unlockForm } from "@/lib/form-submit";
+import { fieldErrorMap, focusFirstInvalid, preservedSubmit } from "@/lib/form-submit";
 import { useI18n } from "@/i18n/provider";
 import { ApiError } from "@/services/api-client";
 import { updateProfile } from "../api";
@@ -41,9 +42,7 @@ export function ProfileForm({ profile }: ProfileFormProps) {
       return;
     }
 
-    if (form.dataset.locked === "1") return;
     setFieldErrors({});
-    lockForm(form);
     guard(async () => {
       try {
         const token = await getBrowserAccessToken();
@@ -55,7 +54,7 @@ export function ProfileForm({ profile }: ProfileFormProps) {
         setStatus("success");
         setMessage("Profile updated.");
         router.push("/profile");
-        router.refresh();
+        return "hold";
       } catch (error) {
         setStatus("error");
         setMessage(
@@ -63,13 +62,15 @@ export function ProfileForm({ profile }: ProfileFormProps) {
             ? error.message
             : "Unable to update profile.",
         );
-      } finally {
-        unlockForm(form);
       }
     });
   }
 
   return (
+    <FormBusy
+      active={pending}
+      label={status === "success" ? "Opening profile…" : t("profile.saving")}
+    >
     <form
       noValidate
       onSubmit={preservedSubmit(onSubmit)}
@@ -105,7 +106,11 @@ export function ProfileForm({ profile }: ProfileFormProps) {
       <AuthStatus status={status} message={message} />
       <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={pending}>
-          {pending ? t("profile.saving") : t("profile.save")}
+          {pending
+            ? status === "success"
+              ? "Opening…"
+              : t("profile.saving")
+            : t("profile.save")}
         </Button>
         <Button
           type="button"
@@ -117,5 +122,6 @@ export function ProfileForm({ profile }: ProfileFormProps) {
         </Button>
       </div>
     </form>
+    </FormBusy>
   );
 }

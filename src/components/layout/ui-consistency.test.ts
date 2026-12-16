@@ -43,9 +43,9 @@ describe("Batch G module consistency", () => {
     });
   }
 
-  it("surfaces Your societies in the More drawer switcher", () => {
+  it("keeps society switcher controls in the sidebar header", () => {
     const sidebar = read("components/layout/society-sidebar.tsx");
-    assert.match(sidebar, /shell\.yourSocieties/);
+    assert.match(sidebar, /shell\.switchSociety/);
     assert.match(sidebar, /h-11/);
     assert.match(sidebar, /query\.isLoading/);
     assert.match(sidebar, /query\.isError/);

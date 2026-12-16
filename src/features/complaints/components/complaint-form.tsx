@@ -7,10 +7,11 @@ import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/provider";
 import { controlClassName, textareaClassName } from "@/components/ui/control";
+import { FormBusy } from "@/components/ui/form-busy";
 import { AuthStatus } from "@/features/auth/components/auth-status";
 import { Field } from "@/features/auth/components/field";
 import { getBrowserAccessToken } from "@/features/auth/browser-session";
-import { focusFirstInvalid, lockForm, preservedSubmit, unlockForm } from "@/lib/form-submit";
+import { focusFirstInvalid, preservedSubmit } from "@/lib/form-submit";
 import { ApiError } from "@/services/api-client";
 import { createComplaint } from "../api";
 import type { ComplaintCategory, ComplaintPriority } from "../types";
@@ -52,9 +53,7 @@ export function ComplaintForm({ societyId }: ComplaintFormProps) {
       return;
     }
 
-    if (form.dataset.locked === "1") return;
     setFieldErrors({});
-    lockForm(form);
     guard(async () => {
       try {
         const token = await getBrowserAccessToken();
@@ -65,15 +64,10 @@ export function ComplaintForm({ societyId }: ComplaintFormProps) {
           category: nextCategory,
           priority: nextPriority,
         });
-        setTitle("");
-        setDescription("");
-        setCategory("GENERAL");
-        setPriority("MEDIUM");
-        form.reset();
         setStatus("success");
         setMessage(t("complaints.submitted"));
         router.push(`/societies/${societyId}/complaints/${created.id}`);
-        router.refresh();
+        return "hold";
       } catch (error) {
         setStatus("error");
         setMessage(
@@ -81,8 +75,6 @@ export function ComplaintForm({ societyId }: ComplaintFormProps) {
             ? error.message
             : t("complaints.failed"),
         );
-      } finally {
-        unlockForm(form);
       }
     });
   }
@@ -91,6 +83,10 @@ export function ComplaintForm({ societyId }: ComplaintFormProps) {
     <div className="space-y-4 sm:space-y-5">
       <PageHeader title={t("complaints.title")} description={t("complaints.help")} />
       <AuthStatus status={status} message={message} />
+      <FormBusy
+        active={pending}
+        label={status === "success" ? "Opening complaint…" : t("complaints.submitting")}
+      >
       <form
         noValidate
         onSubmit={preservedSubmit(onSubmit)}
@@ -175,9 +171,14 @@ export function ComplaintForm({ societyId }: ComplaintFormProps) {
           </div>
         </div>
         <Button type="submit" disabled={pending} aria-busy={pending}>
-          {pending ? t("complaints.submitting") : t("complaints.submit")}
+          {pending
+            ? status === "success"
+              ? "Opening…"
+              : t("complaints.submitting")
+            : t("complaints.submit")}
         </Button>
       </form>
+      </FormBusy>
     </div>
   );
 }

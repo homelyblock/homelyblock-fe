@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { controlClassName, textareaClassName } from "@/components/ui/control";
+import { FormBusy } from "@/components/ui/form-busy";
 import { OptionSearch } from "@/components/ui/option-search";
 import { useI18n } from "@/i18n/provider";
 import { AuthStatus } from "@/features/auth/components/auth-status";
@@ -99,19 +100,7 @@ export function NoticeForm({ societyId, notice }: NoticeFormProps) {
   const units = useMemo(() => unitsQuery.data?.items ?? [], [unitsQuery.data]);
   const selectedUnitId = units.some((unit) => unit.id === unitId) ? unitId : "";
 
-  function resetCreateFields() {
-    setTitle("");
-    setBody("");
-    setCategory("GENERAL");
-    setAudienceType("SOCIETY");
-    setBuildingId("");
-    setUnitId("");
-    setBuildingSearch("");
-    setUnitSearch("");
-    setFieldErrors({});
-  }
-
-  function onSubmit(formData: FormData, form: HTMLFormElement) {
+  function onSubmit(formData: FormData) {
     const parsed = noticeFormSchema.safeParse({
       title: formData.get("title"),
       body: formData.get("body"),
@@ -186,14 +175,10 @@ export function NoticeForm({ societyId, notice }: NoticeFormProps) {
                 : {}),
             });
 
-        if (!notice) {
-          resetCreateFields();
-          form.reset();
-        }
         setStatus("success");
         setMessage(notice ? "Draft updated." : "Draft created.");
         router.push(`/societies/${societyId}/notices/${saved.id}`);
-        router.refresh();
+        return "hold";
       } catch (error) {
         setStatus("error");
         setMessage(
@@ -211,6 +196,10 @@ export function NoticeForm({ societyId, notice }: NoticeFormProps) {
     (needsUnit && (unitsQuery.isLoading || unitsQuery.isError));
 
   return (
+    <FormBusy
+      active={pending}
+      label={status === "success" ? "Opening notice…" : "Saving…"}
+    >
     <form
       noValidate
       onSubmit={preservedSubmit(onSubmit)}
@@ -410,8 +399,15 @@ export function NoticeForm({ societyId, notice }: NoticeFormProps) {
 
       <AuthStatus status={status} message={message} />
       <Button type="submit" disabled={submitBlocked}>
-        {pending ? "Saving…" : notice ? "Update draft" : "Save draft"}
+        {pending
+          ? status === "success"
+            ? "Opening…"
+            : "Saving…"
+          : notice
+            ? "Update draft"
+            : "Save draft"}
       </Button>
     </form>
+    </FormBusy>
   );
 }

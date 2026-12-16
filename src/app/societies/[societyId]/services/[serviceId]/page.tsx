@@ -34,13 +34,17 @@ export default async function ServiceDetailPage({ params }: PageProps) {
   }
 
   return (
-    <div className="space-y-6">
-      <BackLink href={`/societies/${societyId}/services`} labelKey="nav.services" />
-        <ServiceDetailView
-            societyId={societyId}
-            serviceId={serviceId}
-            canManage={canManage}
-          />
+    <div className="space-y-3 md:space-y-6">
+      <BackLink
+        href={`/societies/${societyId}/services`}
+        labelKey="nav.services"
+        title="Provider"
+      />
+      <ServiceDetailView
+        societyId={societyId}
+        serviceId={serviceId}
+        canManage={canManage}
+      />
     </div>
   );
 }

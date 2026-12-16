@@ -7,6 +7,7 @@ import { useState } from "react";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { textareaClassName } from "@/components/ui/control";
+import { FormBusy } from "@/components/ui/form-busy";
 import { AuthStatus } from "@/features/auth/components/auth-status";
 import { Field } from "@/features/auth/components/field";
 import { getBrowserAccessToken } from "@/features/auth/browser-session";
@@ -34,17 +35,7 @@ export function ExpectedVisitorForm({ societyId }: ExpectedVisitorFormProps) {
   const [vehicleNumber, setVehicleNumber] = useState("");
   const [notes, setNotes] = useState("");
 
-  function resetCreateFields() {
-    setVisitorName("");
-    setVisitorPhone("");
-    setPurpose("");
-    setExpectedAt("");
-    setVehicleNumber("");
-    setNotes("");
-    setFieldErrors({});
-  }
-
-  function onSubmit(formData: FormData, form: HTMLFormElement) {
+  function onSubmit(formData: FormData) {
     const localExpected = String(formData.get("expectedAt") || "");
     const expectedAtIso = localExpected
       ? indiaDateTimeLocalToIso(localExpected)
@@ -94,12 +85,10 @@ export function ExpectedVisitorForm({ societyId }: ExpectedVisitorFormProps) {
             : {}),
           ...(parsed.data.notes ? { notes: parsed.data.notes } : {}),
         });
-        resetCreateFields();
-        form.reset();
         setStatus("success");
         setMessage("Visitor registered.");
         router.push(`/societies/${societyId}/visitors/${created.id}`);
-        router.refresh();
+        return "hold";
       } catch (error) {
         setStatus("error");
         setMessage(
@@ -118,6 +107,10 @@ export function ExpectedVisitorForm({ societyId }: ExpectedVisitorFormProps) {
         description="Linked to your active unit membership. Requests start as pending."
       />
       <AuthStatus status={status} message={message} />
+      <FormBusy
+        active={pending}
+        label={status === "success" ? "Opening visitor…" : "Saving…"}
+      >
       <form
         noValidate
         onSubmit={preservedSubmit(onSubmit)}
@@ -181,9 +174,14 @@ export function ExpectedVisitorForm({ societyId }: ExpectedVisitorFormProps) {
           />
         </div>
         <Button type="submit" disabled={pending}>
-          {pending ? "Saving…" : "Register visitor"}
+          {pending
+            ? status === "success"
+              ? "Opening…"
+              : "Saving…"
+            : "Register visitor"}
         </Button>
       </form>
+      </FormBusy>
     </div>
   );
 }

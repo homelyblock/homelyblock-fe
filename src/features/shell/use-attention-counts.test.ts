@@ -57,11 +57,11 @@ describe("user search click-to-search", () => {
 });
 
 describe("notice form and list stabilization", () => {
-  it("resets create state and gates building fetches by audience", () => {
-    assert.match(noticeForm, /resetCreateFields/);
+  it("keeps controlled fields and gates building fetches by audience", () => {
     assert.match(noticeForm, /enabled:\s*needsBuilding/);
     assert.match(noticeForm, /value=\{title\}/);
-    assert.match(noticeForm, /form\.reset\(\)/);
+    assert.match(noticeForm, /return "hold"/);
+    assert.match(noticeForm, /FormBusy/);
   });
 
   it("uses denser list-row cards and clearer date labels", () => {

@@ -2,18 +2,27 @@
 
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 
+/** Return `"hold"` after a successful save that navigates away. */
+export type SubmitGuardResult = void | "hold";
+
 /** One in-flight mutation per component, including Enter and double-clicks. */
 export function useSubmitGuard() {
   const gate = useRef(false);
   const [pending, setPending] = useState(false);
-  const guard = useCallback((work: () => Promise<void>) => {
+  const guard = useCallback((work: () => Promise<SubmitGuardResult>) => {
     if (gate.current) return false;
     gate.current = true;
     setPending(true);
-    void work().finally(() => {
-      gate.current = false;
-      setPending(false);
-    });
+    void work()
+      .then((result) => {
+        if (result === "hold") return;
+        gate.current = false;
+        setPending(false);
+      })
+      .catch(() => {
+        gate.current = false;
+        setPending(false);
+      });
     return true;
   }, []);
   return { pending, guard };

@@ -7,8 +7,17 @@ export const controlClassName = `h-11 w-full ${controlBase}`;
 /** Filters and inline controls that sit beside other actions. */
 export const filterControlClassName = `h-11 ${controlBase}`;
 
+/** Compact toolbar search / filter controls (single dense action row). */
+export const toolbarControlClassName = `h-9 min-h-9 max-h-9 rounded-lg border border-input bg-[var(--theme-input-background)] px-2.5 text-sm text-foreground shadow-sm outline-none placeholder:text-muted-foreground hover:border-ring/40 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25 disabled:cursor-not-allowed disabled:opacity-60`;
+
+/** Dense form inputs for multi-section create/edit screens. */
+export const compactControlClassName = `h-9 w-full rounded-lg border border-input bg-[var(--theme-input-background)] px-2.5 text-sm text-foreground shadow-sm outline-none placeholder:text-muted-foreground hover:border-ring/40 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 disabled:cursor-not-allowed disabled:opacity-60`;
+
 /** Multi-line fields. Height comes from rows, not a single-line control. */
 export const textareaClassName = `min-h-28 w-full py-2.5 ${controlBase}`;
+
+/** Short textarea for compact multi-section forms. */
+export const compactTextareaClassName = `min-h-[4.5rem] w-full rounded-lg border border-input bg-[var(--theme-input-background)] px-2.5 py-2 text-sm text-foreground shadow-sm outline-none placeholder:text-muted-foreground hover:border-ring/40 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25 disabled:cursor-not-allowed disabled:opacity-60`;
 
 export const checkboxClassName =
   "size-5 shrink-0 rounded border border-input bg-card accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-60 md:size-4";

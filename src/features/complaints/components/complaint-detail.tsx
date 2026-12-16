@@ -3,10 +3,11 @@
 import { useSubmitGuard } from "@/lib/use-submit-guard";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { preservedSubmit } from "@/lib/form-submit";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/badge";
 import { formatStatus } from "@/components/ui/status-tone";
+import { Spinner } from "@/components/ui/spinner";
 import { AuthStatus } from "@/features/auth/components/auth-status";
 import { Field } from "@/features/auth/components/field";
 import { getBrowserAccessToken } from "@/features/auth/browser-session";
@@ -22,11 +23,66 @@ import {
   closeComplaint,
   downloadComplaintAttachment,
   fetchComplaint,
+  fetchComplaintAttachmentBlob,
   reopenComplaint,
   resolveComplaint,
   startComplaint,
   uploadComplaintAttachment,
 } from "../api";
+import type { ComplaintAttachment } from "../types";
+
+function ComplaintAttachmentPreview({
+  attachment,
+}: {
+  attachment: ComplaintAttachment;
+}) {
+  const [url, setUrl] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!attachment.contentType.startsWith("image/")) {
+      setLoading(false);
+      return;
+    }
+    let objectUrl: string | null = null;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const token = await getBrowserAccessToken();
+        if (!token || cancelled) return;
+        const blob = await fetchComplaintAttachmentBlob(token, attachment.id);
+        if (cancelled) return;
+        objectUrl = URL.createObjectURL(blob);
+        setUrl(objectUrl);
+      } catch {
+        if (!cancelled) setFailed(true);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [attachment.id, attachment.contentType]);
+
+  if (!attachment.contentType.startsWith("image/")) return null;
+  if (loading) return <Spinner label="Loading image…" />;
+  if (failed || !url) {
+    return (
+      <p className="text-xs text-muted-foreground">Could not load preview</p>
+    );
+  }
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- blob URL from authenticated download
+    <img
+      src={url}
+      alt={attachment.originalFilename}
+      className="mt-2 max-h-56 w-auto max-w-full rounded-md border border-border/60 object-contain bg-muted/30"
+    />
+  );
+}
 
 type ComplaintDetailViewProps = {
   societyId: string;
@@ -344,40 +400,43 @@ export function ComplaintDetailView({
         {(complaint.attachments?.length ?? 0) === 0 ? (
           <p className="empty-hint">{t("detail.noImages")}</p>
         ) : (
-          <ul className="space-y-2 text-sm text-foreground">
+          <ul className="space-y-4 text-sm text-foreground">
             {complaint.attachments?.map((attachment) => (
               <li
                 key={attachment.id}
-                className="flex flex-wrap items-center justify-between gap-2"
+                className="space-y-2 rounded-md border border-border/60 px-3 py-3"
               >
-                <span>
-                  {attachment.originalFilename} ({attachment.contentType},{" "}
-                  {attachment.sizeBytes} bytes)
-                </span>
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={pending}
-                  onClick={() => {
-                    run(async () => {
-                      const token = await getBrowserAccessToken();
-                      if (!token) {
-                        throw new ApiError(
-                          "Sign in required",
-                          401,
-                          "UNAUTHORIZED",
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span>
+                    {attachment.originalFilename} ({attachment.contentType},{" "}
+                    {Math.round(attachment.sizeBytes / 1024)} KB)
+                  </span>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={pending}
+                    onClick={() => {
+                      run(async () => {
+                        const token = await getBrowserAccessToken();
+                        if (!token) {
+                          throw new ApiError(
+                            "Sign in required",
+                            401,
+                            "UNAUTHORIZED",
+                          );
+                        }
+                        await downloadComplaintAttachment(
+                          token,
+                          attachment.id,
+                          attachment.originalFilename,
                         );
-                      }
-                      await downloadComplaintAttachment(
-                        token,
-                        attachment.id,
-                        attachment.originalFilename,
-                      );
-                    }, "Download started.");
-                  }}
-                >
-                  Download
-                </Button>
+                      }, "Download started.");
+                    }}
+                  >
+                    Download
+                  </Button>
+                </div>
+                <ComplaintAttachmentPreview attachment={attachment} />
               </li>
             ))}
           </ul>

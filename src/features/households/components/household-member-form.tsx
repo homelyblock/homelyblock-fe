@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { controlClassName } from "@/components/ui/control";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { FormBusy } from "@/components/ui/form-busy";
 import { AuthStatus } from "@/features/auth/components/auth-status";
 import { Field } from "@/features/auth/components/field";
 import { getBrowserAccessToken } from "@/features/auth/browser-session";
@@ -69,15 +70,7 @@ export function HouseholdMemberForm({
     setMessage(undefined);
   }, [member?.id]);
 
-  function resetCreateFields() {
-    setName("");
-    setRelationship("OTHER");
-    setPhone("");
-    setEmail("");
-    setFieldErrors({});
-  }
-
-  function onSubmit(formData: FormData, form: HTMLFormElement) {
+  function onSubmit(formData: FormData) {
     const parsed = householdMemberFormSchema.safeParse({
       name: formData.get("name"),
       relationship: formData.get("relationship"),
@@ -117,13 +110,11 @@ export function HouseholdMemberForm({
             ...(parsed.data.phone ? { phone: parsed.data.phone } : {}),
             ...(parsed.data.email ? { email: parsed.data.email } : {}),
           });
-          resetCreateFields();
-          form.reset();
         }
         setStatus("success");
         setMessage(member ? "Member updated." : "Member added.");
         router.push(`/societies/${societyId}/household`);
-        router.refresh();
+        return "hold";
       } catch (error) {
         setStatus("error");
         setMessage(
@@ -146,7 +137,7 @@ export function HouseholdMemberForm({
         setStatus("success");
         setMessage("Member deactivated.");
         router.push(`/societies/${societyId}/household`);
-        router.refresh();
+        return "hold";
       } catch (error) {
         setStatus("error");
         setMessage(
@@ -160,6 +151,10 @@ export function HouseholdMemberForm({
 
   return (
     <>
+      <FormBusy
+        active={pending}
+        label={status === "success" ? "Opening household…" : "Saving…"}
+      >
       <form
         noValidate
         onSubmit={preservedSubmit(onSubmit)}
@@ -223,7 +218,13 @@ export function HouseholdMemberForm({
         <AuthStatus status={status} message={message} />
         <div className="flex flex-wrap gap-2">
           <Button type="submit" disabled={pending}>
-            {pending ? "Saving…" : member ? "Save changes" : "Add member"}
+            {pending
+              ? status === "success"
+                ? "Opening…"
+                : "Saving…"
+              : member
+                ? "Save changes"
+                : "Add member"}
           </Button>
           <Button
             type="button"
@@ -245,6 +246,7 @@ export function HouseholdMemberForm({
           ) : null}
         </div>
       </form>
+      </FormBusy>
       <ConfirmDialog
         open={confirmDeactivate}
         title={member ? `Deactivate ${member.name}?` : "Deactivate member?"}

@@ -4,10 +4,11 @@ import { useSubmitGuard } from "@/lib/use-submit-guard";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { FormBusy } from "@/components/ui/form-busy";
 import { Field } from "@/features/auth/components/field";
 import { AuthStatus } from "@/features/auth/components/auth-status";
 import { getBrowserAccessToken } from "@/features/auth/browser-session";
-import { fieldErrorMap, focusFirstInvalid, lockForm, preservedSubmit, unlockForm } from "@/lib/form-submit";
+import { fieldErrorMap, focusFirstInvalid, preservedSubmit } from "@/lib/form-submit";
 import { ApiError } from "@/services/api-client";
 import { createSociety } from "../api";
 import { createSocietySchema } from "../schemas";
@@ -44,9 +45,7 @@ export function CreateSocietyForm() {
       return;
     }
 
-    if (form.dataset.locked === "1") return;
     setFieldErrors({});
-    lockForm(form);
     guard(async () => {
       try {
         const token = await getBrowserAccessToken();
@@ -74,7 +73,7 @@ export function CreateSocietyForm() {
         setStatus("success");
         setMessage("Society created.");
         router.push(`/societies/${result.society.id}`);
-        router.refresh();
+        return "hold";
       } catch (error) {
         setStatus("error");
         setMessage(
@@ -82,13 +81,15 @@ export function CreateSocietyForm() {
             ? error.message
             : "Unable to create the society.",
         );
-      } finally {
-        unlockForm(form);
       }
     });
   }
 
   return (
+    <FormBusy
+      active={pending}
+      label={status === "success" ? "Opening society…" : "Creating…"}
+    >
     <form noValidate onSubmit={preservedSubmit(onSubmit)} className="space-y-4">
       <AuthStatus status={status} message={message} />
       <Field
@@ -132,8 +133,13 @@ export function CreateSocietyForm() {
         the API.
       </p>
       <Button type="submit" disabled={pending || !selectedAdmin}>
-        {pending ? "Creating…" : "Create society"}
+        {pending
+          ? status === "success"
+            ? "Opening…"
+            : "Creating…"
+          : "Create society"}
       </Button>
     </form>
+    </FormBusy>
   );
 }

@@ -20,7 +20,6 @@ import {
   Users,
   Wrench,
 } from "lucide-react";
-import { SignOutButton } from "@/features/auth/components/sign-out-button";
 import { getBrowserAccessToken } from "@/features/auth/browser-session";
 import type { AttentionCounts } from "@/features/dashboard/types";
 
@@ -38,7 +37,6 @@ import { SOCIETY_NAV_OPEN_EVENT } from "@/features/shell/society-nav-events";
 import { useAttentionCounts } from "@/features/shell/use-attention-counts";
 import { fetchSocieties } from "@/features/societies/api";
 import { useI18n } from "@/i18n/provider";
-import { userInitials } from "@/lib/user-initials";
 import { ApiError } from "@/services/api-client";
 
 const SIDEBAR_EVENT = "hb-sidebar-collapsed-change";
@@ -85,8 +83,6 @@ type SocietySidebarProps = {
   includeHousehold?: boolean;
   canAccessCommunityModules?: boolean;
   canGate?: boolean;
-  userLabel: string;
-  signOutReturnTo?: "/sign-in" | "/admin/sign-in";
 };
 
 export function SocietySidebar({
@@ -96,8 +92,6 @@ export function SocietySidebar({
   includeHousehold = true,
   canAccessCommunityModules = true,
   canGate = false,
-  userLabel,
-  signOutReturnTo = "/sign-in",
 }: SocietySidebarProps) {
   const pathname = usePathname();
   const { t } = useI18n();
@@ -194,48 +188,30 @@ export function SocietySidebar({
           collapsed ? "md:w-[4.5rem]" : "md:w-60"
         }`}
       >
-        <div className={`border-b border-sidebar-border ${collapsed ? "px-2 py-3" : "px-3 py-3"}`}>
-          {collapsed ? (
-            <button
-              type="button"
-              title={t("shell.expand")}
-              aria-label={t("shell.expand")}
-              className="flex h-10 w-full items-center justify-center rounded-lg hover:bg-sidebar-accent"
-              onClick={toggleCollapsed}
-            >
-              <SocietyMark />
-            </button>
-          ) : (
-            <SocietySwitcher societyId={societyId} societyName={societyName} />
+        <div
+          className={`flex items-center border-b border-sidebar-border ${
+            collapsed ? "justify-center px-1.5 py-2" : "gap-1 px-2 py-2.5"
+          }`}
+        >
+          {collapsed ? null : (
+            <div className="min-w-0 flex-1">
+              <SocietySwitcher societyId={societyId} societyName={societyName} />
+            </div>
           )}
+          <button
+            type="button"
+            title={collapsed ? t("shell.expand") : t("shell.collapse")}
+            aria-label={collapsed ? t("shell.expand") : t("shell.collapse")}
+            aria-pressed={collapsed}
+            className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+            onClick={toggleCollapsed}
+          >
+            <PanelLeft aria-hidden className="size-4" strokeWidth={2.25} />
+          </button>
         </div>
         <nav aria-label={t("common.sections")} className="min-h-0 flex-1 overflow-y-auto">
           {nav}
         </nav>
-        <div className="border-t border-sidebar-border p-2">
-          <button
-            type="button"
-            className="flex h-10 w-full items-center justify-center gap-2 rounded-lg px-2 text-sm font-medium text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-            onClick={toggleCollapsed}
-            aria-pressed={collapsed}
-          >
-            <PanelLeft aria-hidden className="size-4" />
-            {collapsed ? <span className="sr-only">{t("shell.expand")}</span> : <span>{t("shell.collapse")}</span>}
-          </button>
-          {collapsed ? null : (
-            <>
-              <div className="flex min-w-0 items-center gap-2 px-2 pt-2">
-                <span aria-hidden className="icon-well size-8 text-[11px] font-semibold">
-                  {userInitials(userLabel, userLabel.includes("@") ? userLabel : null)}
-                </span>
-                <p className="min-w-0 truncate text-xs text-muted-foreground">{userLabel}</p>
-              </div>
-              <div className="mt-2">
-                <SignOutButton appearance="sidebar" returnTo={signOutReturnTo} />
-              </div>
-            </>
-          )}
-        </div>
       </aside>
     </>
   );
@@ -277,10 +253,7 @@ function SocietySwitcher({
 
   if (query.isLoading) {
     return (
-      <div className="min-w-0 space-y-1 px-1">
-        <p className="text-xs font-medium text-muted-foreground">
-          {t("shell.yourSocieties")}
-        </p>
+      <div className="min-w-0 px-1">
         <p className="text-sm text-muted-foreground" role="status">
           {t("common.loading")}
         </p>
@@ -290,19 +263,16 @@ function SocietySwitcher({
 
   if (query.isError) {
     return (
-      <div className="flex min-w-0 items-start gap-2 px-1">
+      <div className="flex min-w-0 items-center gap-2 px-1">
         <SocietyMark />
         <div className="min-w-0 space-y-1">
-        <p className="text-xs font-medium text-muted-foreground">
-          {t("shell.yourSocieties")}
-        </p>
-        <p className="truncate text-sm font-semibold">{societyName}</p>
-        <Link
-          href="/societies"
-          className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline md:min-h-0"
-        >
-          {t("shell.allSocieties")}
-        </Link>
+          <p className="truncate text-sm font-semibold">{societyName}</p>
+          <Link
+            href="/societies"
+            className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline md:min-h-0"
+          >
+            {t("shell.allSocieties")}
+          </Link>
         </div>
       </div>
     );
@@ -312,25 +282,18 @@ function SocietySwitcher({
     return (
       <div className="flex min-w-0 items-center gap-2 px-1">
         <SocietyMark />
-        <div className="min-w-0">
-          <p className="text-xs font-medium text-muted-foreground">
-            {t("shell.yourSocieties")}
-          </p>
-          <p className="truncate text-sm font-semibold">{societyName}</p>
-        </div>
+        <p className="min-w-0 truncate text-sm font-semibold">{societyName}</p>
       </div>
     );
   }
 
   return (
-    <div className="flex min-w-0 items-start gap-2 px-1">
+    <div className="flex min-w-0 items-center gap-2 px-1">
       <SocietyMark />
       <label className="block min-w-0 flex-1">
-        <span className="text-xs font-medium text-muted-foreground">
-          {t("shell.yourSocieties")}
-        </span>
+        <span className="sr-only">{t("shell.switchSociety")}</span>
         <select
-          className="mt-1 h-11 w-full truncate rounded-xl border border-sidebar-border bg-[var(--theme-input-background)] px-2.5 text-sm font-medium text-foreground shadow-sm"
+          className="h-11 w-full truncate rounded-xl border border-sidebar-border bg-[var(--theme-input-background)] px-2.5 text-sm font-medium text-foreground shadow-sm"
           value={societyId}
           aria-label={t("shell.switchSociety")}
           onChange={(event) => {

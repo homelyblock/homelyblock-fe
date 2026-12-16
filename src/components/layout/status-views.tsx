@@ -12,10 +12,27 @@ export function LoadingSkeleton({
 }: LoadingSkeletonProps) {
   if (variant === "list") {
     return (
-      <div className="animate-pulse space-y-3" role="status" aria-label={label}>
-        {Array.from({ length: 4 }).map((_, index) => (
-          <div key={index} className="h-14 rounded-xl bg-muted/80" />
-        ))}
+      <div
+        className="overflow-hidden rounded-2xl border border-border/70 bg-card"
+        role="status"
+        aria-label={label}
+      >
+        <div className="animate-pulse divide-y divide-border/50">
+          {Array.from({ length: 6 }).map((_, index) => (
+            <div
+              key={index}
+              className="flex items-center gap-2.5 px-3 py-2.5"
+            >
+              <div className="size-4 shrink-0 rounded-full bg-muted" />
+              <div className="min-w-0 flex-1 space-y-1.5">
+                <div className="h-3.5 w-[55%] rounded bg-muted" />
+                <div className="h-2.5 w-[32%] rounded bg-muted/70" />
+              </div>
+              <div className="size-9 shrink-0 rounded-full bg-muted/80" />
+              <div className="size-8 shrink-0 rounded-full bg-muted/60" />
+            </div>
+          ))}
+        </div>
         <span className="sr-only">{label}</span>
       </div>
     );

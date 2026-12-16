@@ -9,6 +9,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { OptionSearch } from "@/components/ui/option-search";
 import { Button } from "@/components/ui/button";
 import { controlClassName, textareaClassName } from "@/components/ui/control";
+import { FormBusy } from "@/components/ui/form-busy";
 import { AuthStatus } from "@/features/auth/components/auth-status";
 import { Field } from "@/features/auth/components/field";
 import { getBrowserAccessToken } from "@/features/auth/browser-session";
@@ -53,19 +54,7 @@ export function WalkInVisitorForm({ societyId }: WalkInVisitorFormProps) {
     },
   });
 
-  function resetCreateFields() {
-    setUnitSearch("");
-    setUnitId("");
-    setVisitorName("");
-    setVisitorPhone("");
-    setPurpose("");
-    setExpectedAt("");
-    setVehicleNumber("");
-    setNotes("");
-    setFieldErrors({});
-  }
-
-  function onSubmit(formData: FormData, form: HTMLFormElement) {
+  function onSubmit(formData: FormData) {
     const localExpected = String(formData.get("expectedAt") || "");
     const expectedAtIso = localExpected
       ? indiaDateTimeLocalToIso(localExpected)
@@ -119,12 +108,10 @@ export function WalkInVisitorForm({ societyId }: WalkInVisitorFormProps) {
             : {}),
           ...(parsed.data.notes ? { notes: parsed.data.notes } : {}),
         });
-        resetCreateFields();
-        form.reset();
         setStatus("success");
         setMessage(t("feedback.walkInRegistered"));
         router.push(`/societies/${societyId}/visitors/${created.id}`);
-        router.refresh();
+        return "hold";
       } catch (error) {
         setStatus("error");
         setMessage(
@@ -143,6 +130,10 @@ export function WalkInVisitorForm({ societyId }: WalkInVisitorFormProps) {
         description={t("work.walkInHelp")}
       />
       <AuthStatus status={status} message={message} />
+      <FormBusy
+        active={pending}
+        label={status === "success" ? "Opening visitor…" : t("common.saving")}
+      >
       <form
         noValidate
         onSubmit={preservedSubmit(onSubmit)}
@@ -250,9 +241,14 @@ export function WalkInVisitorForm({ societyId }: WalkInVisitorFormProps) {
           />
         </div>
         <Button type="submit" disabled={pending || unitsQuery.isError}>
-          {pending ? t("common.saving") : t("work.registerWalkIn")}
+          {pending
+            ? status === "success"
+              ? "Opening…"
+              : t("common.saving")
+            : t("work.registerWalkIn")}
         </Button>
       </form>
+      </FormBusy>
     </div>
   );
 }

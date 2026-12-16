@@ -35,9 +35,13 @@ export default async function NewServicePage({ params }: PageProps) {
   }
 
   return (
-    <div className="space-y-6">
-      <BackLink href={`/societies/${societyId}/services`} labelKey="nav.services" />
-        <ServiceForm key={`create-${societyId}`} societyId={societyId} />
+    <div className="space-y-3 md:space-y-6">
+      <BackLink
+        href={`/societies/${societyId}/services`}
+        labelKey="nav.services"
+        title="Add provider"
+      />
+      <ServiceForm key={`create-${societyId}`} societyId={societyId} />
     </div>
   );
 }

@@ -184,11 +184,10 @@ export async function uploadComplaintAttachment(
   return payload.data;
 }
 
-export async function downloadComplaintAttachment(
+export async function fetchComplaintAttachmentBlob(
   accessToken: string,
   attachmentId: string,
-  filename: string,
-): Promise<void> {
+): Promise<Blob> {
   const { apiUrl } = getPublicConfig();
   const response = await fetch(
     new URL(`/api/v1/complaint-attachments/${attachmentId}`, `${apiUrl}/`),
@@ -198,7 +197,7 @@ export async function downloadComplaintAttachment(
   );
   if (!response.ok) {
     redirectIfSessionExpired(response.status);
-    let message = "Unable to download attachment";
+    let message = "Unable to load attachment";
     try {
       const parsed = (await response.json()) as { message?: string };
       if (parsed.message) message = parsed.message;
@@ -207,6 +206,14 @@ export async function downloadComplaintAttachment(
     }
     throw new ApiError(message, response.status);
   }
-  const blob = await response.blob();
+  return response.blob();
+}
+
+export async function downloadComplaintAttachment(
+  accessToken: string,
+  attachmentId: string,
+  filename: string,
+): Promise<void> {
+  const blob = await fetchComplaintAttachmentBlob(accessToken, attachmentId);
   triggerBlobDownload(blob, filename || "attachment");
 }

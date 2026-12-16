@@ -1,4 +1,5 @@
-import { apiRequest } from "@/services/api-client";
+import { getPublicConfig } from "@/config/public-env";
+import { ApiError, apiRequest, redirectIfSessionExpired } from "@/services/api-client";
 import type {
   IdentityDocument,
   IdentityDocumentSide,
@@ -117,6 +118,17 @@ export async function deactivateService(
   return response.data;
 }
 
+/**
+ * Soft-delete for directory UI. Backend has no hard delete; deactivate removes
+ * the provider from active listings.
+ */
+export async function deleteService(
+  accessToken: string,
+  serviceId: string,
+): Promise<ServiceProvider> {
+  return deactivateService(accessToken, serviceId);
+}
+
 export async function activateService(
   accessToken: string,
   serviceId: string,
@@ -215,4 +227,36 @@ export async function uploadServiceIdentityDocument(
     { method: "POST", accessToken, body },
   );
   return response.data;
+}
+
+/** Authenticated download of an encrypted identity document as a Blob. */
+export async function fetchIdentityDocumentBlob(
+  accessToken: string,
+  documentId: string,
+): Promise<Blob> {
+  const { apiUrl } = getPublicConfig();
+  const response = await fetch(
+    new URL(`/api/v1/identity-documents/${documentId}`, `${apiUrl}/`),
+    {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    },
+  );
+  if (!response.ok) {
+    redirectIfSessionExpired(response.status);
+    let message = "Unable to load identity document";
+    try {
+      const parsed = (await response.json()) as { message?: string };
+      if (parsed.message) message = parsed.message;
+    } catch {
+      /* ignore */
+    }
+    throw new ApiError(message, response.status);
+  }
+  const blob = await response.blob();
+  const contentType =
+    response.headers.get("content-type")?.split(";")[0]?.trim() || blob.type;
+  if (contentType && contentType !== blob.type) {
+    return new Blob([blob], { type: contentType });
+  }
+  return blob;
 }

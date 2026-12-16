@@ -7,6 +7,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { FormBusy } from "@/components/ui/form-busy";
 import { ApiError } from "@/services/api-client";
 import { getBrowserAccessToken } from "@/features/auth/browser-session";
 import { createTheme, updateTheme } from "../api";
@@ -49,6 +50,7 @@ export function ThemeEditorForm({
   const router = useRouter();
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [navigating, setNavigating] = useState(false);
 
   const form = useForm<ThemeFormValues>({
     resolver: zodResolver(themeFormSchema),
@@ -91,8 +93,8 @@ export function ThemeEditorForm({
       };
       if (mode === "create") {
         const created = await createTheme(token, payload);
+        setNavigating(true);
         router.push(`/themes?created=${encodeURIComponent(created.name)}`);
-        router.refresh();
         return;
       }
       if (!themeId) {
@@ -112,18 +114,20 @@ export function ThemeEditorForm({
         });
         await invalidatePlatformThemeCache();
       }
+      setNavigating(true);
       router.push(`/themes?updated=${encodeURIComponent(payload.name)}`);
-      router.refresh();
     } catch (error) {
       setSubmitError(
         error instanceof ApiError ? error.message : "Unable to save theme.",
       );
-    } finally {
       setPending(false);
     }
   }
 
+  const busy = pending || navigating;
+
   return (
+    <FormBusy active={busy} label={navigating ? "Opening themes…" : "Saving…"}>
     <form
       className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,22rem)]"
       onSubmit={form.handleSubmit(onSubmit)}
@@ -208,13 +212,19 @@ export function ThemeEditorForm({
         <div className="flex flex-wrap gap-2">
           <Button
             type="submit"
-            disabled={pending || critical.length > 0}
-            aria-busy={pending}
+            disabled={busy || critical.length > 0}
+            aria-busy={busy}
           >
-            {pending ? "Saving…" : mode === "create" ? "Save theme" : "Save changes"}
+            {busy
+              ? navigating
+                ? "Opening…"
+                : "Saving…"
+              : mode === "create"
+                ? "Save theme"
+                : "Save changes"}
           </Button>
           <Link href="/themes" className="inline-flex">
-            <Button type="button" variant="outline" disabled={pending}>
+            <Button type="button" variant="outline" disabled={busy}>
               Cancel
             </Button>
           </Link>
@@ -225,5 +235,6 @@ export function ThemeEditorForm({
         <ThemePreview colors={colors} />
       </div>
     </form>
+    </FormBusy>
   );
 }

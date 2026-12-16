@@ -6,6 +6,7 @@ import { preservedSubmit } from "@/lib/form-submit";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { controlClassName } from "@/components/ui/control";
+import { FormBusy } from "@/components/ui/form-busy";
 import { Field } from "@/features/auth/components/field";
 import { AuthStatus } from "@/features/auth/components/auth-status";
 import { getBrowserAccessToken } from "@/features/auth/browser-session";
@@ -72,6 +73,7 @@ export function EditSocietyForm({ society }: EditSocietyFormProps) {
   }
 
   return (
+    <FormBusy active={pending} label={t("societyForm.saving")}>
     <form noValidate onSubmit={preservedSubmit(onSubmit)} className="space-y-4">
       <h2 className="text-xl font-semibold tracking-tight text-foreground">
         {t("work.editSociety")}
@@ -134,5 +136,6 @@ export function EditSocietyForm({ society }: EditSocietyFormProps) {
         {pending ? t("societyForm.saving") : t("societyForm.save")}
       </Button>
     </form>
+    </FormBusy>
   );
 }
