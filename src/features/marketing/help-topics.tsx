@@ -82,7 +82,7 @@ const TOPICS: {
 
 export function HelpTopics() {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
       {TOPICS.map((topic) => {
         const asset = publicVisuals[topic.visual];
         return (
@@ -90,7 +90,7 @@ export function HelpTopics() {
             key={topic.title}
             className="overflow-hidden rounded-xl border border-border bg-card"
           >
-            <div className="relative aspect-[16/9] w-full">
+            <div className="relative aspect-[2.2/1] w-full sm:aspect-[16/9]">
               <Image
                 src={asset.src}
                 alt=""

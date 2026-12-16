@@ -31,7 +31,7 @@ const STEPS: {
 export function HowItWorksSteps() {
   return (
     <>
-      <ol className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <ol className="grid gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
         {STEPS.map((step, index) => {
           const asset = publicVisuals[step.visual];
           return (
@@ -39,7 +39,7 @@ export function HowItWorksSteps() {
               key={step.body}
               className="overflow-hidden rounded-xl border border-border bg-card"
             >
-              <div className="relative aspect-[16/9] w-full">
+              <div className="relative aspect-[2.2/1] w-full sm:aspect-[16/9]">
                 <Image
                   src={asset.src}
                   alt=""

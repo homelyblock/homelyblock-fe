@@ -65,16 +65,16 @@ export function HeroLivePulse() {
   ];
 
   return (
-    <div className="landing-hero-art relative w-full">
+    <div className="landing-hero-art relative w-full overflow-x-clip">
       <div
         aria-hidden
-        className="landing-hero-glow absolute -inset-8 rounded-[2.5rem]"
+        className="landing-hero-glow absolute -inset-6 rounded-[2.5rem] sm:-inset-8"
         style={{
           background: `radial-gradient(circle at 70% 30%, color-mix(in srgb, var(--theme-sage) 55%, transparent), transparent 65%)`,
         }}
       />
 
-      <div className="relative overflow-hidden rounded-[1.35rem] border border-border/60 bg-[color-mix(in_oklch,var(--theme-surface)_88%,transparent)] shadow-[var(--theme-shadow-raised)] backdrop-blur-md">
+      <div className="relative overflow-hidden rounded-[1.2rem] border border-border/60 bg-[color-mix(in_oklch,var(--theme-surface)_88%,transparent)] shadow-[var(--theme-shadow-raised)] backdrop-blur-md sm:rounded-[1.35rem]">
         <svg
           aria-hidden
           className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.35]"
@@ -94,8 +94,8 @@ export function HeroLivePulse() {
           <rect width="100%" height="100%" fill={`url(#landing-mesh-${uid})`} />
         </svg>
 
-        <div className="relative space-y-5 p-4 sm:p-5">
-          <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="relative space-y-4 p-3.5 sm:space-y-5 sm:p-5">
+          <div className="flex flex-wrap items-end justify-between gap-2.5 sm:gap-3">
             <div className="min-w-0">
               <p className="text-sm font-semibold text-foreground">
                 {t("landing.pulseTitle")}
@@ -109,7 +109,7 @@ export function HeroLivePulse() {
             <div
               role="tablist"
               aria-label={t("landing.pulseTitle")}
-              className="inline-flex rounded-lg border border-border/70 bg-background/70 p-0.5"
+              className="inline-flex max-w-full rounded-lg border border-border/70 bg-background/70 p-0.5"
             >
               {(
                 [
@@ -127,8 +127,8 @@ export function HeroLivePulse() {
                     onClick={() => setMode(value)}
                     className={
                       active
-                        ? "rounded-md bg-primary px-2.5 py-1.5 text-[11px] font-semibold text-primary-foreground"
-                        : "rounded-md px-2.5 py-1.5 text-[11px] font-medium text-muted-foreground hover:text-foreground"
+                        ? "rounded-md bg-primary px-2 py-1.5 text-[11px] font-semibold text-primary-foreground sm:px-2.5"
+                        : "rounded-md px-2 py-1.5 text-[11px] font-medium text-muted-foreground hover:text-foreground sm:px-2.5"
                     }
                   >
                     {label}
@@ -138,13 +138,13 @@ export function HeroLivePulse() {
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-3 border-y border-border/50 py-3">
+          <div className="grid grid-cols-3 gap-2 border-y border-border/50 py-2.5 sm:gap-3 sm:py-3">
             {highlight.map((item) => (
               <div key={item.label} className="min-w-0">
-                <p className="truncate text-[11px] font-medium text-muted-foreground">
+                <p className="truncate text-[10px] font-medium text-muted-foreground sm:text-[11px]">
                   {item.label}
                 </p>
-                <p className="mt-1 text-xl font-semibold tracking-tight tabular-nums text-foreground sm:text-2xl">
+                <p className="mt-1 text-lg font-semibold tracking-tight tabular-nums text-foreground sm:text-2xl">
                   {item.value}
                 </p>
               </div>
@@ -169,7 +169,7 @@ export function HeroLivePulse() {
                 locale={intl}
                 emptyLabel={t("landing.pulseUnavailable")}
                 toneIndex={3}
-                height={148}
+                height={128}
                 points={
                   growthPoints.length > 0 ? growthPoints : placeholderPoints()
                 }

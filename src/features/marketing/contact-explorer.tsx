@@ -62,8 +62,8 @@ export function ContactExplorer() {
   const showForm = topic === "platform" || topic === "security";
 
   return (
-    <div className="space-y-8">
-      <div className="flex gap-2 overflow-x-auto pb-1">
+    <div className="space-y-6 sm:space-y-8">
+      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] snap-x snap-mandatory sm:mx-0 sm:px-0 sm:snap-none [&::-webkit-scrollbar]:hidden">
         {TOPICS.map((item) => {
           const selected = item.key === topic;
           const ItemIcon = item.icon;
@@ -75,8 +75,8 @@ export function ContactExplorer() {
               onClick={() => setTopic(item.key)}
               className={
                 selected
-                  ? "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground"
-                  : "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-border/80 bg-background/80 px-4 text-sm font-medium text-muted-foreground transition-colors hover:border-border hover:text-foreground"
+                  ? "inline-flex min-h-11 shrink-0 snap-start items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground"
+                  : "inline-flex min-h-11 shrink-0 snap-start items-center gap-2 rounded-full border border-border/80 bg-background/80 px-4 text-sm font-medium text-muted-foreground transition-colors hover:border-border hover:text-foreground"
               }
             >
               <ItemIcon aria-hidden className="size-4" strokeWidth={2.25} />
@@ -90,7 +90,7 @@ export function ContactExplorer() {
         key={current.key}
         className="landing-module-panel grid overflow-hidden rounded-2xl border border-border/70 bg-background shadow-[var(--theme-shadow)] lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]"
       >
-        <div className="relative aspect-[16/11] w-full lg:aspect-auto lg:min-h-[22rem]">
+        <div className="relative aspect-[2/1] w-full sm:aspect-[16/11] lg:aspect-auto lg:min-h-[22rem]">
           <Image
             src={current.image}
             alt={t(current.imageAltKey)}
@@ -100,14 +100,14 @@ export function ContactExplorer() {
             priority={current.key === "platform"}
           />
         </div>
-        <div className="flex flex-col justify-center p-6 sm:p-8">
-          <span className="flex size-12 items-center justify-center rounded-xl bg-accent text-accent-foreground">
-            <Icon aria-hidden className="size-6" strokeWidth={2.25} />
+        <div className="flex flex-col justify-center p-5 sm:p-8">
+          <span className="flex size-11 items-center justify-center rounded-xl bg-accent text-accent-foreground sm:size-12">
+            <Icon aria-hidden className="size-5 sm:size-6" strokeWidth={2.25} />
           </span>
-          <h2 className="mt-5 text-2xl font-semibold tracking-tight">
+          <h2 className="mt-4 text-xl font-semibold tracking-tight sm:mt-5 sm:text-2xl">
             {t(current.titleKey)}
           </h2>
-          <p className="mt-3 text-base leading-7 text-muted-foreground">
+          <p className="mt-2.5 text-[0.95rem] leading-7 text-muted-foreground sm:mt-3 sm:text-base">
             {t(current.bodyKey)}
           </p>
           {current.actionHref && current.actionLabelKey ? (

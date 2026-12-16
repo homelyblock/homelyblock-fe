@@ -95,7 +95,7 @@ export function AuthFormShell({
         />
 
         <div className="relative border-b border-border lg:hidden">
-          <div className="relative h-40 overflow-hidden sm:h-48">
+          <div className="relative h-32 overflow-hidden sm:h-44">
             <Image
               src="/marketing/auth-society-panel.jpg"
               alt=""
@@ -109,12 +109,12 @@ export function AuthFormShell({
               className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent"
             />
           </div>
-          <div className="relative -mt-10 px-4 pb-2 sm:px-6">
+          <div className="relative -mt-8 px-4 pb-2 sm:-mt-10 sm:px-6">
             <Logo href="/" />
           </div>
         </div>
 
-        <div className="relative flex flex-1 flex-col justify-center px-4 py-8 sm:px-6 lg:px-10 lg:py-12">
+        <div className="relative flex flex-1 flex-col justify-center px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-12">
           <div
             className={`motion-rise mx-auto w-full ${wide ? "max-w-xl" : "max-w-md"}`}
           >

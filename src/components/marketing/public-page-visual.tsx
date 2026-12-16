@@ -16,7 +16,7 @@ export function PublicPageVisual({ visual }: PublicPageVisualProps) {
   const asset = publicVisuals[visual];
 
   return (
-    <figure className="relative m-0 aspect-[16/10] w-full overflow-hidden rounded-2xl border border-border/70 shadow-[var(--theme-shadow)] lg:aspect-[4/3]">
+    <figure className="relative m-0 aspect-[2.2/1] w-full overflow-hidden rounded-2xl border border-border/70 shadow-[var(--theme-shadow)] sm:aspect-[16/10] lg:aspect-[4/3]">
       <Image
         src={asset.src}
         alt={t(asset.altKey)}
