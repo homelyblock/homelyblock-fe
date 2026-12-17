@@ -25,9 +25,16 @@ type Props = {
   societyId: string;
   canManage: boolean;
   canGate: boolean;
+  /** Residents need a primary flat to create regular access. */
+  hasPrimaryUnit?: boolean;
 };
 
-export function RegularAccessList({ societyId, canManage, canGate }: Props) {
+export function RegularAccessList({
+  societyId,
+  canManage,
+  canGate,
+  hasPrimaryUnit = false,
+}: Props) {
   const { intl } = useI18n();
   const router = useRouter();
   const { pending, guard } = useSubmitGuard();
@@ -51,7 +58,8 @@ export function RegularAccessList({ societyId, canManage, canGate }: Props) {
   const getRowId = useCallback((row: RegularVisitorAccess) => row.id, []);
   const selection = useResourceSelection(items, getRowId);
 
-  const canAdd = canManage || !canGate;
+  // Admins always; residents only with a primary flat; guards never create.
+  const canAdd = canManage || (!canGate && hasPrimaryUnit);
   const addHref = canAdd
     ? `/societies/${societyId}/visitors/regular/new`
     : undefined;

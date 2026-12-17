@@ -62,6 +62,6 @@ export type UnitHousehold = {
 export type HouseholdMemberInput = {
   name: string;
   relationship: HouseholdRelationship;
-  phone?: string;
+  phone: string;
   email?: string;
 };

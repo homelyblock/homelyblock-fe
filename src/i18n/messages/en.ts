@@ -1168,6 +1168,8 @@ export const messages = {
     relationship: "Relationship",
     noHouseholdYet: "No household members yet",
     noHouseholdHint: "Add family members who share your unit.",
+    noHouseholdNoUnitHint:
+      "Add family members for your membership. Assign a primary flat on your membership so they appear under that unit. Society-wide residents are listed in Resident directory.",
     addHouseholdTitle: "Add household member",
     addHouseholdBody: "Add someone who shares your unit. No login account is created.",
     yourMembership: "Your membership: {role}",

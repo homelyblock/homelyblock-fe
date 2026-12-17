@@ -534,7 +534,9 @@ function NoticesFeed({ societyId }: { societyId: string }) {
           addLabel={t("common.new")}
           afterAdd={mobileFiltersButton}
           canView={selection.hasSelection}
-          canEdit={selection.hasSelection}
+          canEdit={
+            selection.hasSelection && selection.selected?.status === "DRAFT"
+          }
           onView={
             selection.hasSelection
               ? () => {
@@ -546,7 +548,7 @@ function NoticesFeed({ societyId }: { societyId: string }) {
               : undefined
           }
           onEdit={
-            selection.hasSelection
+            selection.hasSelection && selection.selected?.status === "DRAFT"
               ? () => {
                   if (!selection.selected) return;
                   router.push(

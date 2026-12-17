@@ -174,7 +174,11 @@ function NoticesListInner({ societyId, canManage }: NoticesListProps) {
           addLabel={t("work.createNotice")}
           afterAdd={mobileFiltersButton}
           canView={selection.hasSelection}
-          canEdit={canManage && selection.hasSelection}
+          canEdit={
+            canManage &&
+            selection.hasSelection &&
+            selection.selected?.status === "DRAFT"
+          }
           onView={() => {
             if (!selection.selected) return;
             router.push(
@@ -182,7 +186,7 @@ function NoticesListInner({ societyId, canManage }: NoticesListProps) {
             );
           }}
           onEdit={
-            canManage
+            canManage && selection.selected?.status === "DRAFT"
               ? () => {
                   if (!selection.selected) return;
                   router.push(

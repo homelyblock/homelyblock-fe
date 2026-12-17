@@ -14,6 +14,7 @@ import { AuthStatus } from "@/features/auth/components/auth-status";
 import { Field } from "@/features/auth/components/field";
 import { getBrowserAccessToken } from "@/features/auth/browser-session";
 import { fetchUnits } from "@/features/society-structure/api";
+import { formatUnitLabel } from "@/features/society-structure/unit-label";
 import { useI18n } from "@/i18n/provider";
 import { ApiError } from "@/services/api-client";
 import { indiaDateTimeLocalToIso } from "@/lib/format-date";
@@ -167,7 +168,7 @@ export function WalkInVisitorForm({ societyId }: WalkInVisitorFormProps) {
             </option>
             {(unitsQuery.data?.items ?? []).map((unit) => (
               <option key={unit.id} value={unit.id}>
-                {unit.unitNumber}
+                {formatUnitLabel(unit)}
               </option>
             ))}
           </select>

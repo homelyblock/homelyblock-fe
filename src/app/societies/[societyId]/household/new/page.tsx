@@ -5,8 +5,8 @@ import {
   HouseholdMemberForm,
 } from "@/features/households/components/household-member-form";
 import {
-  communityModuleAccessRedirect,
   loadCurrentSession,
+  ownHouseholdAccessRedirect,
 } from "@/features/shell/access";
 
 type PageProps = {
@@ -18,7 +18,7 @@ export const instant = false;
 export default async function NewHouseholdMemberPage({ params }: PageProps) {
   const { societyId } = await params;
   const { me } = await loadCurrentSession();
-  const denied = communityModuleAccessRedirect(me, societyId);
+  const denied = ownHouseholdAccessRedirect(me, societyId);
   if (denied) redirect(denied);
   const membership = me.memberships.find(
     (item) => item.societyId === societyId && item.status === "ACTIVE",

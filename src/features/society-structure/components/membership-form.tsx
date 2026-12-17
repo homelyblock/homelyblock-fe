@@ -30,6 +30,7 @@ import {
 import type { AdminInvitableMembershipRole, Membership } from "../types";
 import type { MembershipStatusUpdate } from "../use-membership-actions";
 import { useMembershipActions } from "../use-membership-actions";
+import { formatUnitLabel } from "../unit-label";
 import { GuardProfilePanel } from "./guard-profile-panel";
 
 type MembershipFormProps = {
@@ -376,7 +377,7 @@ export function MembershipForm({
                 <option value="">{t("directory.none")}</option>
                 {units.map((unit) => (
                   <option key={unit.id} value={unit.id}>
-                    {unit.unitNumber}
+                    {formatUnitLabel(unit)}
                   </option>
                 ))}
               </select>
@@ -507,7 +508,7 @@ export function MembershipForm({
               <option value="">{t("directory.none")}</option>
               {units.map((unit) => (
                 <option key={unit.id} value={unit.id}>
-                  {unit.unitNumber}
+                  {formatUnitLabel(unit)}
                 </option>
               ))}
             </select>

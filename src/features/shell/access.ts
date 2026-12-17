@@ -10,6 +10,7 @@ import { redirectForLoadFailure } from "./navigation";
 
 export {
   canAccessCommunityModules,
+  canAccessOwnHousehold,
   canAccessSocietyWorkspace,
   canGateSociety,
   canManageSociety,
@@ -18,6 +19,7 @@ export {
   directoryAccessRedirect,
   hasActiveSocietyMembership,
   isSecurityGuardInSociety,
+  ownHouseholdAccessRedirect,
 } from "./society-access";
 
 export type CurrentSession = {

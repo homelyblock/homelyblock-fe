@@ -141,7 +141,9 @@ export function HouseholdList({ societyId }: HouseholdListProps) {
           primaryUnitId ? t("work.noHouseholdYet") : t("dashboard.noPrimaryUnit")
         }
         emptyDescription={
-          primaryUnitId ? t("work.noHouseholdHint") : undefined
+          primaryUnitId
+            ? t("work.noHouseholdHint")
+            : t("work.noHouseholdNoUnitHint")
         }
         emptyAction={
           primaryUnitId && addHref ? (

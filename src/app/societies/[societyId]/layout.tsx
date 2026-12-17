@@ -4,6 +4,7 @@ import { SocietyBottomTabs } from "@/components/layout/society-bottom-tabs";
 import { SocietySidebar } from "@/components/layout/society-sidebar";
 import {
   canAccessCommunityModules,
+  canAccessOwnHousehold,
   canAccessSocietyWorkspace,
   canGateSociety,
   canManageSociety,
@@ -41,7 +42,7 @@ export default async function SocietyLayout({
   const canManage = canManageSociety(me, societyId);
   const community = canAccessCommunityModules(me, societyId);
   const canGate = canGateSociety(me, societyId);
-  const includeHousehold = community;
+  const includeHousehold = canAccessOwnHousehold(me, societyId);
 
   return (
     <>

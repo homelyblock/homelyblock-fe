@@ -29,6 +29,7 @@ import { ApiError } from "@/services/api-client";
 import { fetchMembers, fetchUnits } from "../api";
 import { buildMembershipRowActions } from "../membership-row-actions";
 import type { Membership } from "../types";
+import { formatUnitLabel } from "../unit-label";
 import { useMembershipActions } from "../use-membership-actions";
 import { StructureFlowNav } from "./structure-flow-nav";
 
@@ -141,7 +142,7 @@ function MembersPanelInner({ societyId, canManage }: MembersPanelProps) {
   const unitLabelById = useMemo(() => {
     const map = new Map<string, string>();
     for (const unit of unitsLabelQuery.data?.items ?? []) {
-      map.set(unit.id, unit.unitNumber);
+      map.set(unit.id, formatUnitLabel(unit));
     }
     return map;
   }, [unitsLabelQuery.data]);

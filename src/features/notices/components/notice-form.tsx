@@ -17,6 +17,7 @@ import {
   fetchBuildings,
   fetchUnits,
 } from "@/features/society-structure/api";
+import { formatUnitLabel } from "@/features/society-structure/unit-label";
 import { ApiError } from "@/services/api-client";
 import { createNotice, updateNotice } from "../api";
 import { noticeFormSchema } from "../schemas";
@@ -376,7 +377,7 @@ export function NoticeForm({ societyId, notice }: NoticeFormProps) {
             <option value="">{t("work.selectUnit")}</option>
             {units.map((unit) => (
               <option key={unit.id} value={unit.id}>
-                {unit.unitNumber}
+                {formatUnitLabel(unit)}
               </option>
             ))}
           </select>

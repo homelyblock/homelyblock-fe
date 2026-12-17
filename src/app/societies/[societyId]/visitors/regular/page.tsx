@@ -23,10 +23,15 @@ export default async function RegularVisitorsPage({ params }: PageProps) {
   const { societyId } = await params;
   let canManage = false;
   let canGate = false;
+  let hasPrimaryUnit = false;
   try {
     const me = await fetchMe(token);
     canManage = canManageSociety(me, societyId);
     canGate = canGateSociety(me, societyId);
+    const membership = me.memberships.find(
+      (item) => item.societyId === societyId && item.status === "ACTIVE",
+    );
+    hasPrimaryUnit = Boolean(membership?.primaryUnitId);
   } catch (error) {
     redirectForLoadFailure(error);
   }
@@ -36,6 +41,7 @@ export default async function RegularVisitorsPage({ params }: PageProps) {
       societyId={societyId}
       canManage={canManage}
       canGate={canGate}
+      hasPrimaryUnit={hasPrimaryUnit}
     />
   );
 }

@@ -16,6 +16,7 @@ import { getBrowserAccessToken } from "@/features/auth/browser-session";
 import { fetchServices } from "@/features/services/api";
 import { regularAccessFormSchema } from "@/features/services/schemas";
 import { fetchUnits } from "@/features/society-structure/api";
+import { formatUnitLabel } from "@/features/society-structure/unit-label";
 import { formatDateTimeLocalIndia } from "@/lib/format-date";
 import { useSubmitGuard } from "@/lib/use-submit-guard";
 import { preservedSubmit } from "@/lib/form-submit";
@@ -37,9 +38,15 @@ function defaultValidTo() {
 type Props = {
   societyId: string;
   defaultUnitId?: string | null;
+  /** When true and no default unit, load the units picker (admins / gate roles). */
+  allowUnitPicker?: boolean;
 };
 
-export function RegularAccessForm({ societyId, defaultUnitId }: Props) {
+export function RegularAccessForm({
+  societyId,
+  defaultUnitId,
+  allowUnitPicker = false,
+}: Props) {
   const router = useRouter();
   const { pending, guard } = useSubmitGuard();
   const [serviceProviderId, setServiceProviderId] = useState("");
@@ -77,7 +84,7 @@ export function RegularAccessForm({ societyId, defaultUnitId }: Props) {
         ...(unitSearch.trim() ? { q: unitSearch.trim() } : {}),
       });
     },
-    enabled: !defaultUnitId,
+    enabled: !defaultUnitId && allowUnitPicker,
   });
 
   useEffect(() => {
@@ -236,7 +243,7 @@ export function RegularAccessForm({ societyId, defaultUnitId }: Props) {
                 </option>
                 {(unitsQuery.data?.items ?? []).map((unit) => (
                   <option key={unit.id} value={unit.id}>
-                    {unit.unitNumber}
+                    {formatUnitLabel(unit)}
                   </option>
                 ))}
               </select>

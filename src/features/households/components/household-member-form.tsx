@@ -100,14 +100,14 @@ export function HouseholdMemberForm({
           await updateHouseholdMember(token, member.id, {
             name: parsed.data.name,
             relationship: parsed.data.relationship,
-            phone: parsed.data.phone ?? null,
+            phone: parsed.data.phone,
             email: parsed.data.email ?? null,
           });
         } else {
           await createOwnHouseholdMember(token, societyId, {
             name: parsed.data.name,
             relationship: parsed.data.relationship,
-            ...(parsed.data.phone ? { phone: parsed.data.phone } : {}),
+            phone: parsed.data.phone,
             ...(parsed.data.email ? { email: parsed.data.email } : {}),
           });
         }
@@ -201,10 +201,11 @@ export function HouseholdMemberForm({
         <Field
           id="phone"
           name="phone"
-          label="Phone (optional)"
+          label="Mobile number"
           value={phone}
           onChange={(event) => setPhone(event.target.value)}
           error={fieldErrors.phone}
+          required
         />
         <Field
           id="email"

@@ -226,8 +226,9 @@ export function UnitOccupancy({ societyId, unitId }: UnitOccupancyProps) {
               </select>
               <input
                 name="phone"
-                placeholder="+91…"
-                aria-label="Phone"
+                required
+                placeholder="Mobile number"
+                aria-label="Mobile number"
                 className={controlClassName}
               />
               <input

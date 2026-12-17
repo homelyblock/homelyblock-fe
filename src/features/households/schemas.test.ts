@@ -24,6 +24,15 @@ describe("householdMemberFormSchema", () => {
     });
     assert.equal(parsed.success, false);
   });
+
+  it("requires a mobile number", () => {
+    const parsed = householdMemberFormSchema.safeParse({
+      name: "Aarav Sharma",
+      relationship: "CHILD",
+      phone: "",
+    });
+    assert.equal(parsed.success, false);
+  });
 });
 
 describe("filterOccupancyByQuery", () => {

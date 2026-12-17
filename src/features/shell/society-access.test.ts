@@ -3,12 +3,15 @@ import { describe, it } from "node:test";
 import type { MeResponse } from "../societies/types.ts";
 import {
   canAccessCommunityModules,
+  canAccessOwnHousehold,
   canAccessSocietyWorkspace,
   canGateSociety,
   canManageSociety,
+  canViewSociety,
   communityModuleAccessRedirect,
   directoryAccessRedirect,
   isSecurityGuardInSociety,
+  ownHouseholdAccessRedirect,
 } from "./society-access.ts";
 
 const societyId = "11111111-1111-4111-8111-111111111111";
@@ -130,10 +133,36 @@ describe("security guard capabilities", () => {
     assert.equal(isSecurityGuardInSociety(guard, societyId), true);
     assert.equal(canManageSociety(guard, societyId), false);
     assert.equal(canAccessCommunityModules(guard, societyId), false);
+    assert.equal(canViewSociety(guard, societyId), false);
+    assert.equal(canAccessOwnHousehold(guard, societyId), false);
     assert.equal(
       communityModuleAccessRedirect(guard, societyId),
       "/forbidden",
     );
+    assert.equal(ownHouseholdAccessRedirect(guard, societyId), "/forbidden");
+  });
+
+  it("hides My household for platform owners without a membership", () => {
+    const owner = account({ platformRole: "PLATFORM_OWNER", memberships: [] });
+    assert.equal(canAccessCommunityModules(owner, societyId), true);
+    assert.equal(canAccessOwnHousehold(owner, societyId), false);
+    assert.equal(ownHouseholdAccessRedirect(owner, societyId), "/forbidden");
+  });
+
+  it("allows My household for an active resident membership", () => {
+    const resident = account({
+      platformRole: null,
+      memberships: [
+        {
+          id: "m1",
+          role: "RESIDENT_USER",
+          status: "ACTIVE",
+          societyId,
+        },
+      ],
+    });
+    assert.equal(canAccessOwnHousehold(resident, societyId), true);
+    assert.equal(ownHouseholdAccessRedirect(resident, societyId), null);
   });
 
   it("denies suspended guards every society capability", () => {

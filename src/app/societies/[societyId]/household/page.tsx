@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
 import { HouseholdList } from "@/features/households/components/household-list";
 import {
-  communityModuleAccessRedirect,
   loadCurrentSession,
+  ownHouseholdAccessRedirect,
 } from "@/features/shell/access";
 
 type PageProps = {
@@ -14,7 +14,7 @@ export const instant = false;
 export default async function SocietyHouseholdPage({ params }: PageProps) {
   const { societyId } = await params;
   const { me } = await loadCurrentSession();
-  const denied = communityModuleAccessRedirect(me, societyId);
+  const denied = ownHouseholdAccessRedirect(me, societyId);
   if (denied) redirect(denied);
 
   return (

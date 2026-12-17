@@ -33,14 +33,10 @@ export function canAccessSocietyWorkspace(
   return hasActiveSocietyMembership(me, societyId);
 }
 
-/** @deprecated Prefer canAccessSocietyWorkspace — same meaning for shell entry. */
-export function canViewSociety(me: MeResponse, societyId: string): boolean {
-  return canAccessSocietyWorkspace(me, societyId);
-}
-
 /**
- * Community modules: notices, billing, complaints, services, household.
- * Security guards are excluded.
+ * Community modules: notices, billing, complaints, services.
+ * Security guards are excluded. Platform owners are included.
+ * Matches backend assertCanViewSociety / SOCIETY_COMMUNITY_ROLES (+ PO).
  */
 export function canAccessCommunityModules(
   me: MeResponse,
@@ -52,6 +48,37 @@ export function canAccessCommunityModules(
     membership?.role === "SOCIETY_ADMIN" ||
     membership?.role === "RESIDENT_USER"
   );
+}
+
+/**
+ * Alias kept for older imports. Same as canAccessCommunityModules
+ * (community entitlement — not workspace/gate shell entry).
+ */
+export function canViewSociety(me: MeResponse, societyId: string): boolean {
+  return canAccessCommunityModules(me, societyId);
+}
+
+/**
+ * Own “My household” roster: requires an ACTIVE admin/resident membership
+ * in this society. Platform owners without such a membership are excluded.
+ */
+export function canAccessOwnHousehold(
+  me: MeResponse,
+  societyId: string,
+): boolean {
+  const membership = activeMembership(me, societyId);
+  return (
+    membership?.role === "SOCIETY_ADMIN" ||
+    membership?.role === "RESIDENT_USER"
+  );
+}
+
+export function ownHouseholdAccessRedirect(
+  me: MeResponse,
+  societyId: string,
+): string | null {
+  if (canAccessOwnHousehold(me, societyId)) return null;
+  return "/forbidden";
 }
 
 /**

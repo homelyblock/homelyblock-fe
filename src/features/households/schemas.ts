@@ -25,9 +25,8 @@ export const householdMemberFormSchema = z.object({
   phone: z
     .string()
     .trim()
-    .optional()
-    .transform((value) => (value && value.length > 0 ? value : undefined))
-    .pipe(z.union([phoneSchema, z.undefined()])),
+    .min(1, "Mobile number is required")
+    .pipe(phoneSchema),
   email: z
     .string()
     .trim()

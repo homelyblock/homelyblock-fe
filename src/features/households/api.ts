@@ -65,7 +65,7 @@ export async function updateHouseholdMember(
   input: {
     name?: string;
     relationship?: HouseholdMemberInput["relationship"];
-    phone?: string | null;
+    phone?: string;
     email?: string | null;
   },
 ): Promise<HouseholdMember> {

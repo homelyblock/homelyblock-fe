@@ -11,6 +11,7 @@ export type Unit = {
   id: string;
   societyId: string;
   buildingId: string;
+  buildingName?: string | null;
   unitNumber: string;
   status: "ACTIVE" | "INACTIVE";
   createdAt: string;
