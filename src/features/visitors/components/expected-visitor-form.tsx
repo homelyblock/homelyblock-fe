@@ -10,6 +10,7 @@ import { textareaClassName } from "@/components/ui/control";
 import { FormBusy } from "@/components/ui/form-busy";
 import { AuthStatus } from "@/features/auth/components/auth-status";
 import { Field } from "@/features/auth/components/field";
+import { PhoneField } from "@/components/ui/phone-field";
 import { getBrowserAccessToken } from "@/features/auth/browser-session";
 import { useI18n } from "@/i18n/provider";
 import { ApiError } from "@/services/api-client";
@@ -120,14 +121,20 @@ export function ExpectedVisitorForm({ societyId }: ExpectedVisitorFormProps) {
           id="visitor-name"
           name="visitorName"
           label={t("forms.visitorName")}
+          placeholder={t("forms.visitorName")}
+          autoComplete="name"
+          required
           value={visitorName}
           onChange={(event) => setVisitorName(event.target.value)}
           error={fieldErrors.visitorName}
         />
-        <Field
+        <PhoneField
           id="visitor-phone"
           name="visitorPhone"
           label={t("forms.phone")}
+          required
+          placeholder={t("validation.phonePlaceholder")}
+          description={t("validation.phoneIndian")}
           value={visitorPhone}
           onChange={(event) => setVisitorPhone(event.target.value)}
           error={fieldErrors.visitorPhone}
@@ -136,6 +143,8 @@ export function ExpectedVisitorForm({ societyId }: ExpectedVisitorFormProps) {
           id="visitor-purpose"
           name="purpose"
           label={t("forms.purpose")}
+          placeholder={t("forms.purpose")}
+          required
           value={purpose}
           onChange={(event) => setPurpose(event.target.value)}
           error={fieldErrors.purpose}
@@ -145,6 +154,7 @@ export function ExpectedVisitorForm({ societyId }: ExpectedVisitorFormProps) {
           name="expectedAt"
           label={t("forms.expectedAt")}
           type="datetime-local"
+          required
           value={expectedAt}
           onChange={(event) => setExpectedAt(event.target.value)}
           error={fieldErrors.expectedAt}
@@ -153,6 +163,7 @@ export function ExpectedVisitorForm({ societyId }: ExpectedVisitorFormProps) {
           id="visitor-vehicle"
           name="vehicleNumber"
           label={t("forms.vehicleOptional")}
+          placeholder="MH12AB1234"
           value={vehicleNumber}
           onChange={(event) => setVehicleNumber(event.target.value)}
           error={fieldErrors.vehicleNumber}

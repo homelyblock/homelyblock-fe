@@ -12,6 +12,9 @@ import {
 } from "@/features/shell/access";
 import { redirectForLoadFailure } from "@/features/shell/navigation";
 import { fetchSociety } from "@/features/societies/api";
+import type { MembershipRole } from "@/features/societies/types";
+
+type SocietyViewerRole = MembershipRole | "PLATFORM_OWNER";
 
 export const instant = false;
 
@@ -32,9 +35,17 @@ export default async function SocietyLayout({
   }
 
   let societyName = "Society";
+  let membershipRole: SocietyViewerRole | null = null;
   try {
     const society = await fetchSociety(token, societyId);
     societyName = society.name;
+    const membership = me.memberships.find(
+      (item) => item.societyId === societyId && item.status === "ACTIVE",
+    );
+    membershipRole =
+      society.membershipRole ??
+      membership?.role ??
+      (me.platformRole === "PLATFORM_OWNER" ? "PLATFORM_OWNER" : null);
   } catch (error) {
     redirectForLoadFailure(error);
   }
@@ -51,6 +62,7 @@ export default async function SocietyLayout({
         <SocietySidebar
           societyId={societyId}
           societyName={societyName}
+          membershipRole={membershipRole}
           canManage={canManage}
           includeHousehold={includeHousehold}
           canAccessCommunityModules={community}

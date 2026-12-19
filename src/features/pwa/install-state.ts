@@ -76,6 +76,13 @@ export function dismissIosHint(): void {
   }
 }
 
+export function shouldCaptureInstallPrompt(options: {
+  standalone: boolean;
+  dismissed: boolean;
+}): boolean {
+  return !options.standalone && !options.dismissed;
+}
+
 export function canShowInstallCta(options: {
   standalone: boolean;
   hasPrompt: boolean;

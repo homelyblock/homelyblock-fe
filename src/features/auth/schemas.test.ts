@@ -54,7 +54,7 @@ describe("auth form validation", () => {
   it("requires society details only for a society administrator", () => {
     const resident = onboardingSchema.safeParse({
       accountType: "RESIDENT_USER",
-      phone: "+919800011122",
+      phone: "9800011122",
     });
     assert.equal(resident.success, true);
 
@@ -63,6 +63,12 @@ describe("auth form validation", () => {
       societyName: "Palm Court",
     });
     assert.equal(admin.success, false);
+
+    const countryCode = onboardingSchema.safeParse({
+      accountType: "RESIDENT_USER",
+      phone: "+919922328647",
+    });
+    assert.equal(countryCode.success, false);
   });
 
   it("rejects a short replacement password", () => {

@@ -2,6 +2,7 @@ import { SignInFooter } from "@/features/auth/components/auth-form-shell";
 import { SignInScreen } from "@/features/auth/components/sign-in-screen";
 
 export const instant = false;
+export const maxDuration = 60;
 
 type SignInPageProps = {
   searchParams: Promise<{ next?: string; error?: string }>;

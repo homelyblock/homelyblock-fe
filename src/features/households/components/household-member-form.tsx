@@ -10,6 +10,8 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { FormBusy } from "@/components/ui/form-busy";
 import { AuthStatus } from "@/features/auth/components/auth-status";
 import { Field } from "@/features/auth/components/field";
+import { PhoneField } from "@/components/ui/phone-field";
+import { localIndianMobile } from "@/lib/indian-phone";
 import { getBrowserAccessToken } from "@/features/auth/browser-session";
 import { useI18n } from "@/i18n/provider";
 import { ApiError } from "@/services/api-client";
@@ -57,13 +59,13 @@ export function HouseholdMemberForm({
   const [relationship, setRelationship] = useState<HouseholdRelationship>(
     member?.relationship ?? "OTHER",
   );
-  const [phone, setPhone] = useState(member?.phone ?? "");
+  const [phone, setPhone] = useState(localIndianMobile(member?.phone));
   const [email, setEmail] = useState(member?.email ?? "");
 
   useEffect(() => {
     setName(member?.name ?? "");
     setRelationship(member?.relationship ?? "OTHER");
-    setPhone(member?.phone ?? "");
+    setPhone(localIndianMobile(member?.phone));
     setEmail(member?.email ?? "");
     setFieldErrors({});
     setStatus("idle");
@@ -164,6 +166,8 @@ export function HouseholdMemberForm({
           id="name"
           name="name"
           label="Name"
+          placeholder="Full name"
+          autoComplete="name"
           value={name}
           onChange={(event) => setName(event.target.value)}
           error={fieldErrors.name}
@@ -198,7 +202,7 @@ export function HouseholdMemberForm({
             </p>
           ) : null}
         </div>
-        <Field
+        <PhoneField
           id="phone"
           name="phone"
           label="Mobile number"
@@ -212,6 +216,8 @@ export function HouseholdMemberForm({
           name="email"
           label="Email (optional)"
           type="email"
+          autoComplete="email"
+          placeholder="name@example.com"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           error={fieldErrors.email}

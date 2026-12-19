@@ -6,7 +6,7 @@ describe("profileFormSchema", () => {
   it("accepts a valid profile payload", () => {
     const parsed = profileFormSchema.safeParse({
       displayName: "Priya Sharma",
-      phone: "+919876543210",
+      phone: "9876543210",
     });
     assert.equal(parsed.success, true);
   });
@@ -24,5 +24,13 @@ describe("profileFormSchema", () => {
       phone: "",
     });
     assert.equal(short.success, false);
+  });
+
+  it("rejects a country-code mobile number", () => {
+    const parsed = profileFormSchema.safeParse({
+      displayName: "Priya Sharma",
+      phone: "+919922328647",
+    });
+    assert.equal(parsed.success, false);
   });
 });

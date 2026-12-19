@@ -12,14 +12,41 @@ import type {
 
 type DataEnvelope<T> = { data: T };
 
-export const fetchMe = cache(async function fetchMe(
-  accessToken: string,
-): Promise<MeResponse> {
+async function loadMe(accessToken: string): Promise<MeResponse> {
   const response = await apiRequest<DataEnvelope<MeResponse>>("/api/v1/me", {
     accessToken,
   });
   return response.data;
-});
+}
+
+export const fetchMe = cache(loadMe);
+
+function wait(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function isUnauthorized(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "status" in error &&
+    (error as { status?: number }).status === 401
+  );
+}
+
+/** Retry once the API is waking up; keep 401 as a real session failure. */
+export async function fetchMeWithRetry(
+  accessToken: string,
+): Promise<MeResponse> {
+  try {
+    return await fetchMe(accessToken);
+  } catch (error) {
+    if (isUnauthorized(error)) throw error;
+    await wait(1200);
+    // Bypass React cache so a failed first attempt is not replayed.
+    return loadMe(accessToken);
+  }
+}
 
 export async function fetchSocieties(
   accessToken: string,

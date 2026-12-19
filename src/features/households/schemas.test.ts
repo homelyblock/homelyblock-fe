@@ -10,7 +10,7 @@ describe("householdMemberFormSchema", () => {
     const parsed = householdMemberFormSchema.safeParse({
       name: "Aarav Sharma",
       relationship: "CHILD",
-      phone: "+919876543210",
+      phone: "9876543210",
       email: "aarav@example.com",
     });
     assert.equal(parsed.success, true);
@@ -32,6 +32,22 @@ describe("householdMemberFormSchema", () => {
       phone: "",
     });
     assert.equal(parsed.success, false);
+  });
+
+  it("rejects country-code and extra-digit mobile numbers", () => {
+    const withCountry = householdMemberFormSchema.safeParse({
+      name: "Aarav Sharma",
+      relationship: "CHILD",
+      phone: "+919922328647",
+    });
+    assert.equal(withCountry.success, false);
+
+    const extra = householdMemberFormSchema.safeParse({
+      name: "Aarav Sharma",
+      relationship: "CHILD",
+      phone: "98765432109",
+    });
+    assert.equal(extra.success, false);
   });
 });
 

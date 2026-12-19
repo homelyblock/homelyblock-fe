@@ -1,12 +1,7 @@
 import { z } from "zod";
-import { INDIAN_PHONE_MESSAGE, INDIAN_PHONE_PATTERN } from "../../lib/indian-phone.ts";
+import { indianMobileSchema } from "../../lib/indian-mobile-schema.ts";
 
-const phoneSchema = z
-  .string()
-  .trim()
-  .min(10, INDIAN_PHONE_MESSAGE)
-  .max(20, "Phone number is too long")
-  .regex(INDIAN_PHONE_PATTERN, INDIAN_PHONE_MESSAGE);
+const phoneSchema = indianMobileSchema;
 
 export const serviceFormSchema = z.object({
   name: z
@@ -37,7 +32,11 @@ export const serviceFormSchema = z.object({
     .trim()
     .max(120, "Contact person is too long")
     .optional(),
-  phone: phoneSchema,
+  phone: z
+    .string()
+    .trim()
+    .min(1, "Mobile number is required")
+    .pipe(phoneSchema),
   whatsappNumber: z
     .string()
     .trim()

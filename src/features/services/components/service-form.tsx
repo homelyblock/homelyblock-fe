@@ -15,6 +15,8 @@ import {
 import { FormBusy } from "@/components/ui/form-busy";
 import { AuthStatus } from "@/features/auth/components/auth-status";
 import { Field } from "@/features/auth/components/field";
+import { PhoneField } from "@/components/ui/phone-field";
+import { localIndianMobile } from "@/lib/indian-phone";
 import { getBrowserAccessToken } from "@/features/auth/browser-session";
 import { ApiError } from "@/services/api-client";
 import {
@@ -73,9 +75,9 @@ export function ServiceForm({ societyId, service }: ServiceFormProps) {
   const [contactPerson, setContactPerson] = useState(
     service?.contactPerson ?? "",
   );
-  const [phone, setPhone] = useState(service?.phone ?? "");
+  const [phone, setPhone] = useState(localIndianMobile(service?.phone));
   const [whatsappNumber, setWhatsappNumber] = useState(
-    service?.whatsappNumber ?? "",
+    localIndianMobile(service?.whatsappNumber),
   );
   const [address, setAddress] = useState(service?.address ?? "");
   const [currentAddress, setCurrentAddress] = useState(
@@ -88,7 +90,7 @@ export function ServiceForm({ societyId, service }: ServiceFormProps) {
     service?.emergencyContactName ?? "",
   );
   const [emergencyContactPhone, setEmergencyContactPhone] = useState(
-    service?.emergencyContactPhone ?? "",
+    localIndianMobile(service?.emergencyContactPhone),
   );
   const [stagedUploads, setStagedUploads] = useState<StagedIdentityUpload[]>(
     [],
@@ -116,13 +118,13 @@ export function ServiceForm({ societyId, service }: ServiceFormProps) {
     setCategory(service?.category ?? "OTHER");
     setDescription(service?.description ?? "");
     setContactPerson(service?.contactPerson ?? "");
-    setPhone(service?.phone ?? "");
-    setWhatsappNumber(service?.whatsappNumber ?? "");
+    setPhone(localIndianMobile(service?.phone));
+    setWhatsappNumber(localIndianMobile(service?.whatsappNumber));
     setAddress(service?.address ?? "");
     setCurrentAddress(service?.currentAddress ?? "");
     setPermanentAddress(service?.permanentAddress ?? "");
     setEmergencyContactName(service?.emergencyContactName ?? "");
-    setEmergencyContactPhone(service?.emergencyContactPhone ?? "");
+    setEmergencyContactPhone(localIndianMobile(service?.emergencyContactPhone));
     setFieldErrors({});
     setStatus("idle");
     setMessage(undefined);
@@ -300,6 +302,7 @@ export function ServiceForm({ societyId, service }: ServiceFormProps) {
                 id="name"
                 name="name"
                 label="Name"
+                placeholder="Provider or staff name"
                 value={name}
                 disabled={pending}
                 required
@@ -337,7 +340,7 @@ export function ServiceForm({ societyId, service }: ServiceFormProps) {
 
           <FormSection title="Contact & address">
             <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-              <Field
+              <PhoneField
                 id="phone"
                 name="phone"
                 label="Phone"
@@ -348,7 +351,7 @@ export function ServiceForm({ societyId, service }: ServiceFormProps) {
                 onChange={(event) => setPhone(event.target.value)}
                 error={fieldErrors.phone}
               />
-              <Field
+              <PhoneField
                 id="whatsappNumber"
                 name="whatsappNumber"
                 label="WhatsApp"
@@ -406,7 +409,7 @@ export function ServiceForm({ societyId, service }: ServiceFormProps) {
                   }
                   error={fieldErrors.emergencyContactName}
                 />
-                <Field
+                <PhoneField
                   id="emergencyContactPhone"
                   name="emergencyContactPhone"
                   label="Emergency phone"

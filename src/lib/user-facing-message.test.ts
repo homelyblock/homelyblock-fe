@@ -6,8 +6,8 @@ describe("userFacingMessage", () => {
   it("keeps short human validation copy", () => {
     assert.equal(userFacingMessage("Name is required"), "Name is required");
     assert.equal(
-      userFacingMessage("Enter an Indian phone number, such as +91 98765 43210"),
-      "Enter an Indian phone number, such as +91 98765 43210",
+      userFacingMessage("Enter a 10-digit Indian mobile number"),
+      "Enter a 10-digit Indian mobile number",
     );
   });
 

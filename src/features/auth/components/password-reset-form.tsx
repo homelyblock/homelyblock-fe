@@ -31,6 +31,7 @@ export function PasswordResetForm() {
         label={t("auth.email")}
         type="email"
         autoComplete="email"
+        placeholder={t("auth.emailPlaceholder")}
         required
         error={state.fieldErrors?.email}
       />

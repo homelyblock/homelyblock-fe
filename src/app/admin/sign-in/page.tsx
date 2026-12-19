@@ -6,6 +6,7 @@ import { privateRobots } from "@/features/marketing/public-metadata";
 export const metadata: Metadata = privateRobots;
 
 export const instant = false;
+export const maxDuration = 60;
 
 type AdminSignInPageProps = {
   searchParams: Promise<{ next?: string; error?: string }>;

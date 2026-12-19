@@ -12,6 +12,7 @@ import { controlClassName, textareaClassName } from "@/components/ui/control";
 import { FormBusy } from "@/components/ui/form-busy";
 import { AuthStatus } from "@/features/auth/components/auth-status";
 import { Field } from "@/features/auth/components/field";
+import { PhoneField } from "@/components/ui/phone-field";
 import { getBrowserAccessToken } from "@/features/auth/browser-session";
 import { fetchUnits } from "@/features/society-structure/api";
 import { formatUnitLabel } from "@/features/society-structure/unit-label";
@@ -68,10 +69,10 @@ export function WalkInVisitorForm({ societyId }: WalkInVisitorFormProps) {
     }
 
     const parsed = walkInVisitorSchema.safeParse({
-      unitId: formData.get("unitId"),
-      visitorName: formData.get("visitorName"),
-      visitorPhone: formData.get("visitorPhone"),
-      purpose: formData.get("purpose"),
+      unitId: String(formData.get("unitId") ?? ""),
+      visitorName: String(formData.get("visitorName") ?? ""),
+      visitorPhone: String(formData.get("visitorPhone") ?? ""),
+      purpose: String(formData.get("purpose") ?? ""),
       expectedAt: expectedAtIso,
       vehicleNumber: formData.get("vehicleNumber") || "",
       notes: formData.get("notes") || "",
@@ -180,7 +181,7 @@ export function WalkInVisitorForm({ societyId }: WalkInVisitorFormProps) {
             </p>
           ) : null}
           {fieldErrors.unitId?.length ? (
-            <p className="text-sm text-destructive">{fieldErrors.unitId[0]}</p>
+            <p className="text-sm text-destructive">{t("validation.selectUnit")}</p>
           ) : null}
         </div>
 
@@ -188,14 +189,20 @@ export function WalkInVisitorForm({ societyId }: WalkInVisitorFormProps) {
           id="walkin-name"
           name="visitorName"
           label={t("forms.visitorName")}
+          placeholder={t("forms.visitorName")}
+          autoComplete="name"
+          required
           value={visitorName}
           onChange={(event) => setVisitorName(event.target.value)}
           error={fieldErrors.visitorName}
         />
-        <Field
+        <PhoneField
           id="walkin-phone"
           name="visitorPhone"
           label={t("forms.phone")}
+          required
+          placeholder={t("validation.phonePlaceholder")}
+          description={t("validation.phoneIndian")}
           value={visitorPhone}
           onChange={(event) => setVisitorPhone(event.target.value)}
           error={fieldErrors.visitorPhone}
@@ -204,6 +211,8 @@ export function WalkInVisitorForm({ societyId }: WalkInVisitorFormProps) {
           id="walkin-purpose"
           name="purpose"
           label={t("forms.purpose")}
+          placeholder={t("forms.purpose")}
+          required
           value={purpose}
           onChange={(event) => setPurpose(event.target.value)}
           error={fieldErrors.purpose}
@@ -221,6 +230,7 @@ export function WalkInVisitorForm({ societyId }: WalkInVisitorFormProps) {
           id="walkin-vehicle"
           name="vehicleNumber"
           label={t("forms.vehicleOptional")}
+          placeholder="MH12AB1234"
           value={vehicleNumber}
           onChange={(event) => setVehicleNumber(event.target.value)}
           error={fieldErrors.vehicleNumber}

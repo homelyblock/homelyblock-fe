@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { ApiError } from "@/services/api-client";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { fetchMe } from "@/features/societies/api";
+import { fetchMeWithRetry } from "@/features/societies/api";
 import type { MeResponse } from "@/features/societies/types";
 import { rethrowIfNavigation } from "@/features/shell/navigation";
 import {
@@ -104,7 +104,7 @@ export async function signInAction(
       };
     }
 
-    me = await fetchMe(data.session.access_token);
+    me = await fetchMeWithRetry(data.session.access_token);
     if (audience === "platform" && me.platformRole !== "PLATFORM_OWNER") {
       await supabase.auth.signOut();
       return {
@@ -131,10 +131,10 @@ export async function signInAction(
       status: "error",
       message:
         error instanceof ApiError
-          ? error.message
-          : error instanceof Error
-            ? error.message
-            : "Supabase Auth is not configured.",
+          ? error.status >= 500 || error.status === 429
+            ? "HomelyBlock is temporarily unavailable. Wait a moment and try again."
+            : error.message
+          : "Unable to reach HomelyBlock. Check your connection and try again.",
     };
   }
 

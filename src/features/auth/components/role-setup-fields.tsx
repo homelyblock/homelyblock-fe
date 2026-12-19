@@ -3,6 +3,7 @@
 import { Building2, House } from "lucide-react";
 import { useState } from "react";
 import { useI18n } from "@/i18n/provider";
+import { PhoneField } from "@/components/ui/phone-field";
 import { Field } from "./field";
 
 const roles = [
@@ -83,6 +84,7 @@ export function RoleSetupFields({ fieldErrors }: RoleSetupFieldsProps) {
             label={t("societyForm.name")}
             type="text"
             autoComplete="organization"
+            placeholder={t("societyForm.name")}
             required
             error={fieldErrors?.societyName}
           />
@@ -93,6 +95,7 @@ export function RoleSetupFields({ fieldErrors }: RoleSetupFieldsProps) {
               label={t("societyForm.city")}
               type="text"
               autoComplete="address-level2"
+              placeholder={t("societyForm.city")}
               required
               error={fieldErrors?.city}
             />
@@ -109,13 +112,12 @@ export function RoleSetupFields({ fieldErrors }: RoleSetupFieldsProps) {
       ) : null}
 
       {role ? (
-        <Field
+        <PhoneField
           id="phone"
           name="phone"
-          label={t("profile.phone")}
-          type="tel"
-          autoComplete="tel"
-          placeholder={t("work.optional")}
+          label={t("forms.phoneOptional")}
+          placeholder={t("validation.phonePlaceholder")}
+          description={t("validation.phoneIndian")}
           error={fieldErrors?.phone}
         />
       ) : null}

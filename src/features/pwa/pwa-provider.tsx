@@ -21,6 +21,7 @@ import {
   isIosHintDismissed,
   isIosSafari,
   isStandaloneDisplay,
+  shouldCaptureInstallPrompt,
   type BeforeInstallPromptLike,
 } from "@/features/pwa/install-state";
 import {
@@ -132,6 +133,16 @@ export function PwaProvider({ children }: { children: ReactNode }) {
     });
 
     const onBeforeInstall = (event: Event) => {
+      // Capture the event only when HomelyBlock will show its own Install CTA.
+      // Calling preventDefault() without a later prompt() makes Chrome log a warning.
+      if (
+        !shouldCaptureInstallPrompt({
+          standalone: isStandaloneDisplay(),
+          dismissed: isInstallDismissed(),
+        })
+      ) {
+        return;
+      }
       event.preventDefault();
       setDeferredPrompt(event as BeforeInstallPromptLike);
     };
@@ -280,8 +291,9 @@ export function PwaProvider({ children }: { children: ReactNode }) {
 function PwaChrome() {
   const { t } = useI18n();
   const pwa = usePwa();
-  // Cookie sits above PWA in BottomBannerHost; only one PWA bottom banner at a time.
-  const showInstallBanner = pwa.canInstall && !pwa.updateAvailable;
+  // Cookie sits above PWA in BottomBannerHost. Keep Install visible after we
+  // intercept beforeinstallprompt, even if an update banner is also showing.
+  const showInstallBanner = pwa.canInstall;
   const showIosBanner = pwa.showIosHint && !pwa.canInstall && !pwa.updateAvailable;
 
   return (

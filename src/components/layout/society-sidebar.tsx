@@ -8,6 +8,7 @@ import { useViewportHidden } from "@/components/layout/use-viewport-hidden";
 import {
   Building2,
   CalendarClock,
+  Crown,
   DoorOpen,
   House,
   IdCard,
@@ -17,6 +18,8 @@ import {
   PanelLeft,
   Receipt,
   Settings,
+  Shield,
+  ShieldCheck,
   UserRound,
   Users,
   Wrench,
@@ -37,8 +40,18 @@ import { publishSocietyContext } from "@/features/shell/society-context-events";
 import { SOCIETY_NAV_OPEN_EVENT } from "@/features/shell/society-nav-events";
 import { useAttentionCounts } from "@/features/shell/use-attention-counts";
 import { fetchSocieties } from "@/features/societies/api";
+import type { MembershipRole } from "@/features/societies/types";
 import { useI18n } from "@/i18n/provider";
 import { ApiError } from "@/services/api-client";
+
+type SocietyViewerRole = MembershipRole | "PLATFORM_OWNER";
+
+const ROLE_ICONS: Record<SocietyViewerRole, typeof Shield> = {
+  SOCIETY_ADMIN: Shield,
+  RESIDENT_USER: House,
+  SECURITY_GUARD: ShieldCheck,
+  PLATFORM_OWNER: Crown,
+};
 
 const SIDEBAR_EVENT = "hb-sidebar-collapsed-change";
 
@@ -81,6 +94,7 @@ const GROUP_LABEL: Record<Exclude<NavGroup, "overview">, string> = {
 type SocietySidebarProps = {
   societyId: string;
   societyName: string;
+  membershipRole?: SocietyViewerRole | null;
   canManage: boolean;
   includeHousehold?: boolean;
   canAccessCommunityModules?: boolean;
@@ -90,6 +104,7 @@ type SocietySidebarProps = {
 export function SocietySidebar({
   societyId,
   societyName,
+  membershipRole = null,
   canManage,
   includeHousehold = true,
   canAccessCommunityModules = true,
@@ -178,7 +193,11 @@ export function SocietySidebar({
               </button>
             </div>
             <div className="border-b border-sidebar-border bg-sidebar px-3 py-3">
-              <SocietySwitcher societyId={societyId} societyName={societyName} />
+              <SocietySwitcher
+                societyId={societyId}
+                societyName={societyName}
+                membershipRole={membershipRole}
+              />
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto bg-sidebar">{nav}</div>
           </div>
@@ -191,13 +210,23 @@ export function SocietySidebar({
         }`}
       >
         <div
-          className={`flex items-center border-b border-sidebar-border ${
-            collapsed ? "justify-center px-1.5 py-2" : "gap-1 px-2 py-2.5"
+          className={`flex border-b border-sidebar-border ${
+            collapsed
+              ? "flex-col items-center justify-center gap-1 px-1.5 py-2"
+              : "items-center gap-1 px-2 py-2.5"
           }`}
         >
-          {collapsed ? null : (
+          {collapsed ? (
+            membershipRole ? (
+              <RoleBadge role={membershipRole} compact />
+            ) : null
+          ) : (
             <div className="min-w-0 flex-1">
-              <SocietySwitcher societyId={societyId} societyName={societyName} />
+              <SocietySwitcher
+                societyId={societyId}
+                societyName={societyName}
+                membershipRole={membershipRole}
+              />
             </div>
           )}
           <button
@@ -232,12 +261,50 @@ function SocietyMark() {
   );
 }
 
+function isSocietyViewerRole(value: string | null): value is SocietyViewerRole {
+  return value != null && value in ROLE_ICONS;
+}
+
+function RoleBadge({
+  role,
+  compact = false,
+}: {
+  role: SocietyViewerRole;
+  compact?: boolean;
+}) {
+  const { t } = useI18n();
+  const Icon = ROLE_ICONS[role];
+  const label = t(`status.${role}`);
+  const signedIn = t("shell.signedInAs", { role: label });
+
+  return (
+    <span
+      title={signedIn}
+      aria-label={signedIn}
+      className={
+        compact
+          ? "inline-flex size-8 items-center justify-center rounded-full bg-[color-mix(in_srgb,var(--theme-info)_14%,var(--theme-surface))] text-foreground"
+          : "mt-1 inline-flex max-w-full items-center gap-1 rounded-full bg-[color-mix(in_srgb,var(--theme-info)_14%,var(--theme-surface))] px-2 py-0.5 text-[11px] font-semibold tracking-wide text-foreground"
+      }
+    >
+      <Icon aria-hidden className="size-3 shrink-0" strokeWidth={2.25} />
+      {compact ? (
+        <span className="sr-only">{label}</span>
+      ) : (
+        <span className="truncate">{label}</span>
+      )}
+    </span>
+  );
+}
+
 function SocietySwitcher({
   societyId,
   societyName,
+  membershipRole,
 }: {
   societyId: string;
   societyName: string;
+  membershipRole: SocietyViewerRole | null;
 }) {
   const { t } = useI18n();
   const router = useRouter();
@@ -252,6 +319,9 @@ function SocietySwitcher({
 
   const items = query.data?.items ?? [];
   const known = items.some((item) => item.id === societyId);
+  const roleBadge = isSocietyViewerRole(membershipRole) ? (
+    <RoleBadge role={membershipRole} />
+  ) : null;
 
   if (query.isLoading) {
     return (
@@ -259,16 +329,18 @@ function SocietySwitcher({
         <p className="text-sm text-muted-foreground" role="status">
           {t("common.loading")}
         </p>
+        {roleBadge}
       </div>
     );
   }
 
   if (query.isError) {
     return (
-      <div className="flex min-w-0 items-center gap-2 px-1">
+      <div className="flex min-w-0 items-start gap-2 px-1">
         <SocietyMark />
         <div className="min-w-0 space-y-1">
           <p className="truncate text-sm font-semibold">{societyName}</p>
+          {roleBadge}
           <Link
             href="/societies"
             className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline md:min-h-0"
@@ -282,15 +354,18 @@ function SocietySwitcher({
 
   if (items.length < 2) {
     return (
-      <div className="flex min-w-0 items-center gap-2 px-1">
+      <div className="flex min-w-0 items-start gap-2 px-1">
         <SocietyMark />
-        <p className="min-w-0 truncate text-sm font-semibold">{societyName}</p>
+        <div className="min-w-0">
+          <p className="truncate text-sm font-semibold">{societyName}</p>
+          {roleBadge}
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="flex min-w-0 items-center gap-2 px-1">
+    <div className="flex min-w-0 items-start gap-2 px-1">
       <SocietyMark />
       <label className="block min-w-0 flex-1">
         <span className="sr-only">{t("shell.switchSociety")}</span>
@@ -309,6 +384,7 @@ function SocietySwitcher({
             </option>
           ))}
         </select>
+        {roleBadge}
         {query.data && query.data.total > items.length ? (
           <Link
             href="/societies"

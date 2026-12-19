@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { FormBusy } from "@/components/ui/form-busy";
 import { AuthStatus } from "@/features/auth/components/auth-status";
 import { Field } from "@/features/auth/components/field";
+import { PhoneField } from "@/components/ui/phone-field";
 import { getBrowserAccessToken } from "@/features/auth/browser-session";
 import { fieldErrorMap, focusFirstInvalid, preservedSubmit } from "@/lib/form-submit";
 import { useI18n } from "@/i18n/provider";
@@ -80,6 +81,8 @@ export function ProfileForm({ profile }: ProfileFormProps) {
         id="displayName"
         name="displayName"
         label={t("profile.displayName")}
+        placeholder={t("auth.fullNamePlaceholder")}
+        autoComplete="name"
         defaultValue={profile.displayName}
         error={fieldErrors.displayName}
         required
@@ -95,13 +98,14 @@ export function ProfileForm({ profile }: ProfileFormProps) {
       <p className="-mt-2 text-xs text-muted-foreground">
         {t("profile.emailHint")}
       </p>
-      <Field
+      <PhoneField
         id="phone"
         name="phone"
         label={t("profile.phone")}
         defaultValue={profile.phone ?? ""}
         error={fieldErrors.phone}
-        placeholder="+91…"
+        placeholder={t("validation.phonePlaceholder")}
+        description={t("validation.phoneIndian")}
       />
       <AuthStatus status={status} message={message} />
       <div className="flex flex-wrap gap-2">

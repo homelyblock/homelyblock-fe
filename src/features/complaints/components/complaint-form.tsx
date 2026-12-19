@@ -96,6 +96,8 @@ export function ComplaintForm({ societyId }: ComplaintFormProps) {
           id="title"
           name="title"
           label={t("complaints.fieldTitle")}
+          placeholder={t("complaints.fieldTitle")}
+          required
           value={title}
           onChange={(event) => setTitle(event.target.value)}
           error={fieldErrors.title}
@@ -111,6 +113,8 @@ export function ComplaintForm({ societyId }: ComplaintFormProps) {
             id="description"
             name="description"
             rows={5}
+            required
+            placeholder={t("complaints.description")}
             value={description}
             onChange={(event) => setDescription(event.target.value)}
             className={textareaClassName}

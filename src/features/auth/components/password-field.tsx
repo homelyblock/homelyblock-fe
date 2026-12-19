@@ -13,6 +13,7 @@ type PasswordFieldProps = {
   error?: string[];
   required?: boolean;
   minLength?: number;
+  placeholder?: string;
 };
 
 export function PasswordField({
@@ -23,6 +24,7 @@ export function PasswordField({
   error,
   required,
   minLength,
+  placeholder,
 }: PasswordFieldProps) {
   const { t } = useI18n();
   const [visible, setVisible] = useState(false);
@@ -37,6 +39,7 @@ export function PasswordField({
           autoComplete={autoComplete}
           required={required}
           minLength={minLength}
+          placeholder={placeholder}
           aria-invalid={Boolean(error?.length)}
           aria-describedby={error?.length ? `${id}-error` : undefined}
           className={`${controlClassName} pr-16`}

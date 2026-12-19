@@ -219,6 +219,8 @@ export function NoticeForm({ societyId, notice }: NoticeFormProps) {
         id="notice-title"
         name="title"
         label="Title"
+        placeholder="Short notice title"
+        required
         value={title}
         onChange={(event) => setTitle(event.target.value)}
         error={fieldErrors.title}
@@ -235,6 +237,8 @@ export function NoticeForm({ societyId, notice }: NoticeFormProps) {
           id="notice-body"
           name="body"
           rows={8}
+          required
+          placeholder="Write the notice residents should see"
           value={body}
           onChange={(event) => setBody(event.target.value)}
           aria-invalid={Boolean(fieldErrors.body?.length)}

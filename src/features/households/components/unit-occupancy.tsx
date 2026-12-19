@@ -22,7 +22,11 @@ import {
   deactivateHouseholdMember,
   fetchUnitHousehold,
 } from "../api";
-import { formatIndianPhone } from "@/lib/indian-phone";
+import {
+  clampIndianMobileInput,
+  formatIndianPhone,
+  isRejectedIndianMobilePaste,
+} from "@/lib/indian-phone";
 import { HOUSEHOLD_RELATIONSHIPS } from "../types";
 import { householdMemberFormSchema } from "../schemas";
 
@@ -227,13 +231,36 @@ export function UnitOccupancy({ societyId, unitId }: UnitOccupancyProps) {
               <input
                 name="phone"
                 required
-                placeholder="Mobile number"
+                type="tel"
+                inputMode="numeric"
+                autoComplete="tel"
+                placeholder="10-digit mobile number"
                 aria-label="Mobile number"
                 className={controlClassName}
+                onChange={(event) => {
+                  const raw = event.currentTarget.value;
+                  if (/[^\d]/.test(raw)) {
+                    event.currentTarget.value = "";
+                    setError("Enter a 10-digit Indian mobile number");
+                    return;
+                  }
+                  event.currentTarget.value = clampIndianMobileInput(raw);
+                }}
+                onPaste={(event) => {
+                  if (
+                    isRejectedIndianMobilePaste(
+                      event.clipboardData.getData("text"),
+                    )
+                  ) {
+                    event.preventDefault();
+                    setError("Enter a 10-digit Indian mobile number");
+                  }
+                }}
               />
               <input
                 name="email"
                 type="email"
+                autoComplete="email"
                 placeholder="Email (optional)"
                 aria-label="Email"
                 className={controlClassName}

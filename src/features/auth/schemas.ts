@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { INDIAN_PHONE_MESSAGE, INDIAN_PHONE_PATTERN } from "../../lib/indian-phone.ts";
+import { INDIAN_MOBILE_PATTERN, INDIAN_PHONE_MESSAGE } from "../../lib/indian-phone.ts";
 
 export const emailSchema = z
   .string()
@@ -41,7 +41,7 @@ function addOnboardingIssues(
     return;
   }
 
-  if (value.phone && !INDIAN_PHONE_PATTERN.test(value.phone.trim())) {
+  if (value.phone && !INDIAN_MOBILE_PATTERN.test(value.phone.trim())) {
     context.addIssue({
       code: "custom",
       path: ["phone"],

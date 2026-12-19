@@ -34,6 +34,7 @@ export function SignInForm({ audience, nextPath }: SignInFormProps) {
         label={t("auth.email")}
         type="email"
         autoComplete="email"
+        placeholder={t("auth.emailPlaceholder")}
         required
         error={state.fieldErrors?.email}
       />
@@ -42,6 +43,7 @@ export function SignInForm({ audience, nextPath }: SignInFormProps) {
         name="password"
         label={t("auth.password")}
         autoComplete="current-password"
+        placeholder={t("auth.passwordPlaceholder")}
         required
         error={state.fieldErrors?.password}
       />

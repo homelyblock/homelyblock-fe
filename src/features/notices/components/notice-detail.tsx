@@ -57,7 +57,9 @@ export function NoticeDetailView({
   const readershipQuery = useQuery({
     queryKey: ["notice-readership", noticeId],
     enabled:
-      canManage && noticeQuery.data?.societyId === societyId,
+      canManage &&
+      noticeQuery.data?.societyId === societyId &&
+      noticeQuery.data?.status !== "DRAFT",
     queryFn: async () => {
       const token = await getBrowserAccessToken();
       if (!token) {
@@ -140,8 +142,10 @@ export function NoticeDetailView({
             </h1>
             <p className="mt-2 text-sm text-muted-foreground">
               Audience: {formatStatus(notice.audienceType)}
-              {notice.isRead === false ? " · Unread" : ""}
-              {notice.isRead ? " · Read" : ""}
+              {notice.status !== "DRAFT" && notice.isRead === false
+                ? " · Unread"
+                : ""}
+              {notice.status !== "DRAFT" && notice.isRead ? " · Read" : ""}
             </p>
           </div>
           {canManage && notice.status === "DRAFT" ? (
@@ -155,14 +159,16 @@ export function NoticeDetailView({
         </div>
 
         <dl className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-              Published
-            </dt>
-            <dd className="mt-1 text-sm text-foreground">
-              {formatDateTime(notice.publishedAt, intl)}
-            </dd>
-          </div>
+          {notice.status !== "DRAFT" && notice.publishedAt ? (
+            <div>
+              <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                Published
+              </dt>
+              <dd className="mt-1 text-sm text-foreground">
+                {formatDateTime(notice.publishedAt, intl)}
+              </dd>
+            </div>
+          ) : null}
           <div>
             <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
               Created by
@@ -247,7 +253,7 @@ export function NoticeDetailView({
         </div>
       </div>
 
-      {canManage ? (
+      {canManage && notice.status !== "DRAFT" ? (
         <div className="surface-card space-y-4 px-4 py-4 sm:px-5 sm:py-5">
           <h2 className="text-base font-semibold text-foreground">
             Readership

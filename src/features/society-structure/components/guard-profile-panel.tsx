@@ -4,6 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { controlClassName } from "@/components/ui/control";
 import { Field } from "@/features/auth/components/field";
+import { PhoneField } from "@/components/ui/phone-field";
+import { INDIAN_PHONE_MESSAGE, isIndianMobile, localIndianMobile } from "@/lib/indian-phone";
 import { getBrowserAccessToken } from "@/features/auth/browser-session";
 import { IdentityDocumentsPanel } from "@/features/services/components/identity-documents-panel";
 import type { IdentityDocument } from "@/features/services/types";
@@ -79,7 +81,7 @@ export function GuardProfilePanel({
         setCurrentAddress(data.currentAddress ?? "");
         setPermanentAddress(data.permanentAddress ?? "");
         setEmergencyContactName(data.emergencyContactName ?? "");
-        setEmergencyContactPhone(data.emergencyContactPhone ?? "");
+        setEmergencyContactPhone(localIndianMobile(data.emergencyContactPhone));
         setVerificationStatus(data.verificationStatus);
         setError(null);
         await loadDocuments();
@@ -96,6 +98,11 @@ export function GuardProfilePanel({
   }
 
   async function onSave() {
+    const phone = emergencyContactPhone.trim();
+    if (phone && !isIndianMobile(phone)) {
+      setError(INDIAN_PHONE_MESSAGE);
+      return;
+    }
     setPending(true);
     try {
       const token = await getBrowserAccessToken();
@@ -109,7 +116,7 @@ export function GuardProfilePanel({
         currentAddress: currentAddress || null,
         permanentAddress: permanentAddress || null,
         emergencyContactName: emergencyContactName || null,
-        emergencyContactPhone: emergencyContactPhone || null,
+        emergencyContactPhone: phone || null,
         verificationStatus:
           verificationStatus as SecurityGuardProfile["verificationStatus"],
       });
@@ -230,11 +237,16 @@ export function GuardProfilePanel({
               value={emergencyContactName}
               onChange={(e) => setEmergencyContactName(e.target.value)}
             />
-            <Field
+            <PhoneField
               id="emergencyContactPhone"
               label="Emergency phone"
               value={emergencyContactPhone}
               onChange={(e) => setEmergencyContactPhone(e.target.value)}
+              error={
+                emergencyContactPhone && !isIndianMobile(emergencyContactPhone)
+                  ? [INDIAN_PHONE_MESSAGE]
+                  : undefined
+              }
             />
             <div className="sm:col-span-2">
               <Button

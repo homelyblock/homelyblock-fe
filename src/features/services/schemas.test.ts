@@ -8,8 +8,8 @@ describe("serviceFormSchema", () => {
     const parsed = serviceFormSchema.safeParse({
       name: "Shinde Plumbing",
       category: "PLUMBING",
-      phone: "+919876543210",
-      whatsappNumber: "+919876543210",
+      phone: "9876543210",
+      whatsappNumber: "9876543210",
     });
     assert.equal(parsed.success, true);
   });
@@ -19,7 +19,7 @@ describe("serviceFormSchema", () => {
       name: "Ravi Cook",
       providerKind: "HOUSEHOLD_STAFF",
       category: "COOK",
-      phone: "+919876543210",
+      phone: "9876543210",
       currentAddress: "Pune",
     });
     assert.equal(parsed.success, true);

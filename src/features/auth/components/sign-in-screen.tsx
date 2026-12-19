@@ -39,7 +39,17 @@ export async function SignInScreen({
       {configured ? (
         <div className="space-y-4">
           {continuation.status === "rejected" ? (
-            <Alert>{continuation.message}</Alert>
+            <div className="space-y-3">
+              <Alert>{continuation.message}</Alert>
+              {continuation.message.includes("temporarily unavailable") ? (
+                <a
+                  href={audience === "platform" ? "/admin/sign-in" : "/sign-in"}
+                  className="inline-flex text-sm font-medium text-foreground underline-offset-4 hover:underline"
+                >
+                  Try again
+                </a>
+              ) : null}
+            </div>
           ) : null}
           <SignInForm audience={audience} nextPath={requestedNext} />
         </div>

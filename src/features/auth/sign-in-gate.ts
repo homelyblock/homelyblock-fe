@@ -1,6 +1,7 @@
 import { createServerSupabaseClient } from "@/lib/supabase/server";
-import { fetchMe } from "@/features/societies/api";
+import { fetchMeWithRetry } from "@/features/societies/api";
 import { rethrowIfNavigation } from "@/features/shell/navigation";
+import { ApiError } from "@/services/api-client";
 import { homePathForAccount, type AuthEntry } from "./account-routing";
 import { finishStoredSignup } from "./finish-signup";
 import { getServerAccessToken } from "./server-session";
@@ -17,6 +18,14 @@ const rejectedCopy: Record<AuthEntry, string> = {
     "This entrance accepts only the provisioned platform owner account.",
 };
 
+const SESSION_UNVERIFIED = "This session could not be verified. Sign in again.";
+const SERVICE_UNAVAILABLE =
+  "HomelyBlock is temporarily unavailable. Wait a moment and try again.";
+
+function isUnauthorized(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 401;
+}
+
 export async function loadSignInContinuation(
   audience: AuthEntry,
   requestedNext: string | null,
@@ -31,14 +40,15 @@ export async function loadSignInContinuation(
 
   const token = await getServerAccessToken();
   if (!token) {
+    await supabase.auth.signOut();
     return {
       status: "rejected",
-      message: "This session could not be verified. Sign in again.",
+      message: SESSION_UNVERIFIED,
     };
   }
 
   try {
-    const me = await fetchMe(token);
+    const me = await fetchMeWithRetry(token);
     const owner = me.platformRole === "PLATFORM_OWNER";
     if ((audience === "platform" && !owner) || (audience === "member" && owner)) {
       await supabase.auth.signOut();
@@ -60,9 +70,16 @@ export async function loadSignInContinuation(
     };
   } catch (error) {
     rethrowIfNavigation(error);
+    if (isUnauthorized(error)) {
+      await supabase.auth.signOut();
+      return {
+        status: "rejected",
+        message: SESSION_UNVERIFIED,
+      };
+    }
     return {
       status: "rejected",
-      message: "This session could not be verified. Sign in again.",
+      message: SERVICE_UNAVAILABLE,
     };
   }
 }

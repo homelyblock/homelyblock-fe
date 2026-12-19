@@ -27,6 +27,7 @@ export function SignUpForm() {
         label={t("auth.fullName")}
         type="text"
         autoComplete="name"
+        placeholder={t("auth.fullNamePlaceholder")}
         required
         error={state.fieldErrors?.fullName}
       />
@@ -36,6 +37,7 @@ export function SignUpForm() {
         label={t("auth.email")}
         type="email"
         autoComplete="email"
+        placeholder={t("auth.emailPlaceholder")}
         required
         error={state.fieldErrors?.email}
       />
