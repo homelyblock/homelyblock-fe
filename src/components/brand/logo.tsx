@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 type LogoProps = {
@@ -16,13 +17,15 @@ export function Logo({ href = "/", tone = "default" }: LogoProps) {
     >
       <span
         aria-hidden
-        className={`flex size-8 shrink-0 items-center justify-center rounded-xl ${
-          inverse ? "bg-forest-foreground text-forest" : "bg-forest text-forest-foreground"
-        }`}
+        className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#071612]"
       >
-        <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8">
-          <path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1Z" strokeLinejoin="round" />
-        </svg>
+        <Image
+          src="/brand/logo-mark.png"
+          alt=""
+          width={32}
+          height={32}
+          className="size-8 object-contain"
+        />
       </span>
       <span className="truncate max-[340px]:sr-only">HomelyBlock</span>
     </Link>

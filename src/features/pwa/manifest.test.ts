@@ -67,5 +67,13 @@ describe("web app manifest", () => {
       width: 180,
       height: 180,
     });
+    assert.deepEqual(pngSize(join(ROOT, "public/brand/logo-mark.png")), {
+      width: 512,
+      height: 512,
+    });
+    assert.deepEqual(pngSize(join(ROOT, "public/brand/og.png")), {
+      width: 1200,
+      height: 630,
+    });
   });
 });

@@ -7,7 +7,7 @@
 /** Versioned static-asset cache name prefix. Bump CACHE_VERSION in sw.js together. */
 export const STATIC_CACHE_PREFIX = "hb-static-";
 
-export const DEFAULT_CACHE_VERSION = "v1";
+export const DEFAULT_CACHE_VERSION = "v2";
 
 export function staticCacheName(version = DEFAULT_CACHE_VERSION): string {
   return `${STATIC_CACHE_PREFIX}${version}`;
@@ -17,6 +17,7 @@ export function staticCacheName(version = DEFAULT_CACHE_VERSION): string {
 export const SAFE_STATIC_PATH_PREFIXES = [
   "/_next/static/",
   "/icons/",
+  "/brand/",
 ] as const;
 
 export const SAFE_STATIC_EXACT_PATHS = [
@@ -172,6 +173,7 @@ export function isCacheableStaticResponse(
 
   if (
     requestUrl.pathname.startsWith("/icons/") ||
+    requestUrl.pathname.startsWith("/brand/") ||
     requestUrl.pathname === "/favicon.ico"
   ) {
     return contentType.startsWith("image/");

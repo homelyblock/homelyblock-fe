@@ -31,5 +31,6 @@ export function isPublicPath(pathname: string): boolean {
   if (PUBLIC_PATHS.has(pathname)) return true;
   if (pathname.startsWith("/auth/")) return true;
   if (pathname.startsWith("/icons/")) return true;
+  if (pathname.startsWith("/brand/")) return true;
   return false;
 }

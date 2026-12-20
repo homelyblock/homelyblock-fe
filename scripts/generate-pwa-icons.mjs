@@ -1,202 +1,251 @@
 /**
- * Generates HomelyBlock PWA icons from the brand mark (evergreen house).
- * Pure Node (zlib only) — no extra dependencies.
+ * Builds HomelyBlock brand and PWA icons from the selected logo artwork.
  *
- * Icons are intentionally theme-independent: the installed app icon is a fixed
- * HomelyBlock mark. Platform theme changes update in-app CSS tokens and, where
- * supported, browser theme_color — not these raster assets.
+ * Source: brand/source/homelyblock-logo.jpg
+ * Outputs:
+ *   public/brand/logo-mark.png          transparent UI mark
+ *   public/brand/logo-lockup.png        wordmark lockup
+ *   public/brand/og.png                 1200x630 social image
+ *   public/icons/*.png                  favicon / PWA / Apple icons
+ *   src/app/favicon.ico
  *
  * Usage: node scripts/generate-pwa-icons.mjs
  */
-import { createWriteStream, mkdirSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { deflateSync } from "node:zlib";
+import sharp from "sharp";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const OUT = join(ROOT, "public", "icons");
+const SOURCE = join(ROOT, "brand/source/homelyblock-logo.jpg");
+const BRAND = join(ROOT, "public/brand");
+const ICONS = join(ROOT, "public/icons");
+const FAVICON = join(ROOT, "src/app/favicon.ico");
 
-const FOREST = [0x24, 0x4c, 0x3a, 0xff];
-const IVORY = [0xf7, 0xf6, 0xf0, 0xff];
+const MARK_CROP = { left: 142, top: 164, width: 156, height: 132 };
+const ICON_BG = { r: 7, g: 22, b: 18, alpha: 1 };
+const BG = { r: 2, g: 20, b: 20 };
 
-function crc32(buf) {
-  let c = ~0;
-  for (let i = 0; i < buf.length; i++) {
-    c ^= buf[i];
-    for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1));
-  }
-  return ~c >>> 0;
+function ensureDirs() {
+  mkdirSync(BRAND, { recursive: true });
+  mkdirSync(ICONS, { recursive: true });
 }
 
-function chunk(type, data) {
-  const len = Buffer.alloc(4);
-  len.writeUInt32BE(data.length);
-  const t = Buffer.from(type);
-  const crc = Buffer.alloc(4);
-  crc.writeUInt32BE(crc32(Buffer.concat([t, data])));
-  return Buffer.concat([len, t, data, crc]);
+function clamp(value, min, max) {
+  return Math.min(max, Math.max(min, value));
 }
 
-function encodePng(width, height, rgba) {
-  const stride = width * 4 + 1;
-  const raw = Buffer.alloc(stride * height);
+function dilateMask(mask, width, height, radius) {
+  const next = Buffer.alloc(mask.length);
   for (let y = 0; y < height; y++) {
-    raw[y * stride] = 0;
-    rgba.copy(raw, y * stride + 1, y * width * 4, (y + 1) * width * 4);
-  }
-  const sig = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(width, 0);
-  ihdr.writeUInt32BE(height, 4);
-  ihdr[8] = 8;
-  ihdr[9] = 6;
-  return Buffer.concat([
-    sig,
-    chunk("IHDR", ihdr),
-    chunk("IDAT", deflateSync(raw, { level: 9 })),
-    chunk("IEND", Buffer.alloc(0)),
-  ]);
-}
-
-function fillRect(rgba, size, x0, y0, x1, y1, color) {
-  const left = Math.max(0, Math.floor(x0));
-  const top = Math.max(0, Math.floor(y0));
-  const right = Math.min(size, Math.ceil(x1));
-  const bottom = Math.min(size, Math.ceil(y1));
-  for (let y = top; y < bottom; y++) {
-    for (let x = left; x < right; x++) {
-      const i = (y * size + x) * 4;
-      rgba[i] = color[0];
-      rgba[i + 1] = color[1];
-      rgba[i + 2] = color[2];
-      rgba[i + 3] = color[3];
-    }
-  }
-}
-
-function pointInPolygon(x, y, poly) {
-  let inside = false;
-  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-    const xi = poly[i][0];
-    const yi = poly[i][1];
-    const xj = poly[j][0];
-    const yj = poly[j][1];
-    const intersect =
-      yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi + 0.0) + xi;
-    if (intersect) inside = !inside;
-  }
-  return inside;
-}
-
-function fillPolygon(rgba, size, poly, color) {
-  let minX = size;
-  let minY = size;
-  let maxX = 0;
-  let maxY = 0;
-  for (const [x, y] of poly) {
-    minX = Math.min(minX, x);
-    minY = Math.min(minY, y);
-    maxX = Math.max(maxX, x);
-    maxY = Math.max(maxY, y);
-  }
-  const left = Math.max(0, Math.floor(minX));
-  const top = Math.max(0, Math.floor(minY));
-  const right = Math.min(size, Math.ceil(maxX));
-  const bottom = Math.min(size, Math.ceil(maxY));
-  for (let y = top; y < bottom; y++) {
-    for (let x = left; x < right; x++) {
-      if (pointInPolygon(x + 0.5, y + 0.5, poly)) {
-        const i = (y * size + x) * 4;
-        rgba[i] = color[0];
-        rgba[i + 1] = color[1];
-        rgba[i + 2] = color[2];
-        rgba[i + 3] = color[3];
+    for (let x = 0; x < width; x++) {
+      let on = 0;
+      for (let dy = -radius; dy <= radius && !on; dy++) {
+        for (let dx = -radius; dx <= radius; dx++) {
+          const nx = x + dx;
+          const ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+          if (mask[ny * width + nx]) {
+            on = 1;
+            break;
+          }
+        }
       }
+      next[y * width + x] = on;
     }
   }
+  return next;
 }
 
-/** Brand mark path scaled into a content box (viewBox 0 0 24 24). */
-function drawHouse(rgba, size, box, color) {
-  const [bx, by, bw, bh] = box;
-  const sx = (u) => bx + (u / 24) * bw;
-  const sy = (v) => by + (v / 24) * bh;
-  // Roof + walls outer silhouette matching logo path
-  const outer = [
-    [sx(4), sy(10.5)],
-    [sx(12), sy(4)],
-    [sx(20), sy(10.5)],
-    [sx(20), sy(20)],
-    [sx(19), sy(21)],
-    [sx(14), sy(21)],
-    [sx(14), sy(15)],
-    [sx(10), sy(15)],
-    [sx(10), sy(21)],
-    [sx(5), sy(21)],
-    [sx(4), sy(20)],
+async function keyedMark() {
+  const upscaled = await sharp(SOURCE)
+    .extract(MARK_CROP)
+    .median(3)
+    .resize({ width: 1248, kernel: "lanczos3" })
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+
+  const { data, info } = upscaled;
+  const out = Buffer.from(data);
+  const width = info.width;
+  const height = info.height;
+  const core = Buffer.alloc(width * height);
+
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = (y * width + x) * 4;
+      const r = out[i];
+      const g = out[i + 1];
+      const b = out[i + 2];
+      const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      let alpha = 0;
+      if (luma >= 48) alpha = 255;
+      else if (luma > 24) alpha = Math.round(((luma - 24) / 24) * 255);
+
+      if (alpha === 0) {
+        out[i] = 0;
+        out[i + 1] = 0;
+        out[i + 2] = 0;
+        out[i + 3] = 0;
+        continue;
+      }
+
+      if (alpha < 255) {
+        const a = alpha / 255;
+        out[i] = clamp(Math.round((r - BG.r * (1 - a)) / a), 0, 255);
+        out[i + 1] = clamp(Math.round((g - BG.g * (1 - a)) / a), 0, 255);
+        out[i + 2] = clamp(Math.round((b - BG.b * (1 - a)) / a), 0, 255);
+      }
+      out[i + 3] = alpha;
+      if (alpha >= 140) core[y * width + x] = 1;
+    }
+  }
+
+  const keep = dilateMask(core, width, height, 3);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      if (keep[y * width + x]) continue;
+      const i = (y * width + x) * 4;
+      out[i] = 0;
+      out[i + 1] = 0;
+      out[i + 2] = 0;
+      out[i + 3] = 0;
+    }
+  }
+
+  return sharp(out, {
+    raw: { width, height, channels: 4 },
+  })
+    .trim({ threshold: 12 })
+    .png()
+    .toBuffer();
+}
+
+async function squareMark(mark, size, padRatio) {
+  const pad = Math.round(size * padRatio);
+  const inner = size - pad * 2;
+  const fitted = await sharp(mark)
+    .resize({
+      width: inner,
+      height: inner,
+      fit: "contain",
+      background: { r: 0, g: 0, b: 0, alpha: 0 },
+    })
+    .png()
+    .toBuffer();
+
+  return sharp({
+    create: {
+      width: size,
+      height: size,
+      channels: 4,
+      background: { r: 0, g: 0, b: 0, alpha: 0 },
+    },
+  })
+    .composite([{ input: fitted, gravity: "centre" }])
+    .png()
+    .toBuffer();
+}
+
+async function iconOnBackground(mark, size, padRatio) {
+  const overlay = await squareMark(mark, size, padRatio);
+  return sharp({
+    create: {
+      width: size,
+      height: size,
+      channels: 4,
+      background: ICON_BG,
+    },
+  })
+    .composite([{ input: overlay, gravity: "centre" }])
+    .png()
+    .toBuffer();
+}
+
+function pngsToIco(images) {
+  const header = Buffer.alloc(6);
+  header.writeUInt16LE(0, 0);
+  header.writeUInt16LE(1, 2);
+  header.writeUInt16LE(images.length, 4);
+
+  const entries = [];
+  let offset = 6 + images.length * 16;
+  for (const image of images) {
+    const entry = Buffer.alloc(16);
+    entry[0] = image.size >= 256 ? 0 : image.size;
+    entry[1] = image.size >= 256 ? 0 : image.size;
+    entry.writeUInt16LE(1, 4);
+    entry.writeUInt16LE(32, 6);
+    entry.writeUInt32LE(image.buffer.length, 8);
+    entry.writeUInt32LE(offset, 12);
+    entries.push(entry);
+    offset += image.buffer.length;
+  }
+
+  return Buffer.concat([header, ...entries, ...images.map((image) => image.buffer)]);
+}
+
+async function writePng(path, buffer) {
+  await sharp(buffer).png({ compressionLevel: 9 }).toFile(path);
+  console.log(`wrote ${path.replace(`${ROOT}/`, "")}`);
+}
+
+async function main() {
+  ensureDirs();
+  const mark = await keyedMark();
+
+  const markUi = await squareMark(mark, 512, 0.06);
+  await writePng(join(BRAND, "logo-mark.png"), markUi);
+
+  const lockup = await sharp(SOURCE)
+    .resize({ width: 1600, kernel: "lanczos3" })
+    .sharpen({ sigma: 0.6 })
+    .png()
+    .toBuffer();
+  await writePng(join(BRAND, "logo-lockup.png"), lockup);
+
+  const og = await sharp({
+    create: {
+      width: 1200,
+      height: 630,
+      channels: 3,
+      background: { r: 4, g: 16, b: 16 },
+    },
+  })
+    .composite([
+      {
+        input: await sharp(lockup)
+          .resize({ width: 1200, height: 630, fit: "contain", background: { r: 4, g: 16, b: 16 } })
+          .png()
+          .toBuffer(),
+        gravity: "centre",
+      },
+    ])
+    .png()
+    .toBuffer();
+  await writePng(join(BRAND, "og.png"), og);
+
+  const files = [
+    ["icon-192.png", await iconOnBackground(mark, 192, 0.16)],
+    ["icon-512.png", await iconOnBackground(mark, 512, 0.16)],
+    ["icon-maskable-512.png", await iconOnBackground(mark, 512, 0.22)],
+    ["apple-touch-icon.png", await iconOnBackground(mark, 180, 0.16)],
+    ["favicon-32.png", await iconOnBackground(mark, 32, 0.1)],
+    ["favicon-16.png", await iconOnBackground(mark, 16, 0.08)],
   ];
-  fillPolygon(rgba, size, outer, color);
-}
 
-function roundedBackground(rgba, size, radius, color) {
-  const r = radius;
-  for (let y = 0; y < size; y++) {
-    for (let x = 0; x < size; x++) {
-      let inside = true;
-      if (x < r && y < r) {
-        const dx = x + 0.5 - r;
-        const dy = y + 0.5 - r;
-        inside = dx * dx + dy * dy <= r * r;
-      } else if (x >= size - r && y < r) {
-        const dx = x + 0.5 - (size - r);
-        const dy = y + 0.5 - r;
-        inside = dx * dx + dy * dy <= r * r;
-      } else if (x < r && y >= size - r) {
-        const dx = x + 0.5 - r;
-        const dy = y + 0.5 - (size - r);
-        inside = dx * dx + dy * dy <= r * r;
-      } else if (x >= size - r && y >= size - r) {
-        const dx = x + 0.5 - (size - r);
-        const dy = y + 0.5 - (size - r);
-        inside = dx * dx + dy * dy <= r * r;
-      }
-      if (!inside) continue;
-      const i = (y * size + x) * 4;
-      rgba[i] = color[0];
-      rgba[i + 1] = color[1];
-      rgba[i + 2] = color[2];
-      rgba[i + 3] = color[3];
-    }
+  for (const [name, buffer] of files) {
+    await writePng(join(ICONS, name), buffer);
   }
+
+  const ico = pngsToIco([
+    { size: 16, buffer: files.find(([name]) => name === "favicon-16.png")[1] },
+    { size: 32, buffer: files.find(([name]) => name === "favicon-32.png")[1] },
+    { size: 48, buffer: await iconOnBackground(mark, 48, 0.1) },
+  ]);
+  writeFileSync(FAVICON, ico);
+  console.log("wrote src/app/favicon.ico");
 }
 
-function makeIcon(size, { maskable = false, rounded = true } = {}) {
-  const rgba = Buffer.alloc(size * size * 4);
-  if (maskable) {
-    fillRect(rgba, size, 0, 0, size, size, FOREST);
-    const inset = size * 0.18;
-    const box = [inset, inset, size - inset * 2, size - inset * 2];
-    drawHouse(rgba, size, box, IVORY);
-  } else {
-    const radius = rounded ? size * 0.18 : 0;
-    if (radius > 0) roundedBackground(rgba, size, radius, FOREST);
-    else fillRect(rgba, size, 0, 0, size, size, FOREST);
-    const pad = size * 0.18;
-    drawHouse(rgba, size, [pad, pad, size - pad * 2, size - pad * 2], IVORY);
-  }
-  return encodePng(size, size, rgba);
-}
-
-function write(name, buffer) {
-  const path = join(OUT, name);
-  mkdirSync(dirname(path), { recursive: true });
-  createWriteStream(path).end(buffer);
-  console.log(`wrote ${name} (${buffer.length} bytes)`);
-}
-
-write("icon-192.png", makeIcon(192));
-write("icon-512.png", makeIcon(512));
-write("icon-maskable-512.png", makeIcon(512, { maskable: true, rounded: false }));
-write("apple-touch-icon.png", makeIcon(180, { rounded: false }));
-write("favicon-32.png", makeIcon(32));
-write("favicon-16.png", makeIcon(16));
+await main();

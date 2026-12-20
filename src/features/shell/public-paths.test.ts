@@ -31,6 +31,7 @@ describe("isPublicPath", () => {
       "/sw.js",
       "/offline.html",
       "/icons/icon-192.png",
+      "/brand/logo-mark.png",
     ]) {
       assert.equal(isPublicPath(path), true, path);
     }

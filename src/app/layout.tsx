@@ -72,6 +72,7 @@ export const metadata: Metadata = {
     siteName: "HomelyBlock",
     locale: "en_IN",
     type: "website",
+    images: [{ url: "/brand/og.png", width: 1200, height: 630, alt: "HomelyBlock" }],
   },
 };
 

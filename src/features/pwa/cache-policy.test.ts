@@ -28,6 +28,7 @@ describe("PWA cache policy", () => {
   it("allows only same-origin allowlisted static asset paths", () => {
     assert.equal(isSafeStaticUrl(new URL("/_next/static/chunk.js", ORIGIN), ORIGIN), true);
     assert.equal(isSafeStaticUrl(new URL("/icons/icon-192.png", ORIGIN), ORIGIN), true);
+    assert.equal(isSafeStaticUrl(new URL("/brand/logo-mark.png", ORIGIN), ORIGIN), true);
     assert.equal(isSafeStaticUrl(new URL("/offline.html", ORIGIN), ORIGIN), true);
     assert.equal(isSafeStaticUrl(new URL("/manifest.webmanifest", ORIGIN), ORIGIN), true);
     assert.equal(isSafeStaticUrl(new URL("/societies", ORIGIN), ORIGIN), false);

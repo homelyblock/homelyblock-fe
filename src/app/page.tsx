@@ -14,12 +14,13 @@ export const metadata: Metadata = {
   description:
     "Society ERP for committees, administrators, and residents: homes, maintenance bills, visitors, notices, and complaints—with access limited by role.",
   alternates: { canonical: "/" },
-  openGraph: {
+    openGraph: {
     title: "HomelyBlock — Complete society operations in one place",
     description:
       "Society ERP for committees, administrators, and residents: homes, maintenance bills, visitors, notices, and complaints—with access limited by role.",
     locale: "en_IN",
     type: "website",
+    images: [{ url: "/brand/og.png", width: 1200, height: 630, alt: "HomelyBlock" }],
   },
 };
 

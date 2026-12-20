@@ -1,7 +1,7 @@
 /* HomelyBlock service worker — static assets only; never cache private data.
  * Keep CACHE_VERSION and rules in sync with src/features/pwa/cache-policy.ts
  */
-const CACHE_VERSION = "v1";
+const CACHE_VERSION = "v2";
 const STATIC_CACHE = `hb-static-${CACHE_VERSION}`;
 const CACHE_PREFIX = "hb-static-";
 
@@ -11,10 +11,11 @@ const PRECACHE_URLS = [
   "/icons/icon-512.png",
   "/icons/icon-maskable-512.png",
   "/icons/apple-touch-icon.png",
+  "/brand/logo-mark.png",
   "/manifest.webmanifest",
 ];
 
-const SAFE_STATIC_PREFIXES = ["/_next/static/", "/icons/"];
+const SAFE_STATIC_PREFIXES = ["/_next/static/", "/icons/", "/brand/"];
 const SAFE_STATIC_EXACT = new Set([
   "/offline.html",
   "/manifest.webmanifest",
@@ -189,7 +190,11 @@ function isCacheableStaticResponse(response, url) {
       contentType === "text/json"
     );
   }
-  if (url.pathname.startsWith("/icons/") || url.pathname === "/favicon.ico") {
+  if (
+    url.pathname.startsWith("/icons/") ||
+    url.pathname.startsWith("/brand/") ||
+    url.pathname === "/favicon.ico"
+  ) {
     return contentType.startsWith("image/");
   }
   return SAFE_CONTENT_TYPE_PREFIXES.some(
