@@ -10,8 +10,6 @@ export type Attention = {
   societyId: string;
   scope: "ADMIN" | "RESIDENT" | "GUARD";
   counts: AttentionCounts;
-  /** Missing when the API is older than this build. */
-  unreadNotifications?: number;
 };
 
 export type DashboardActivityItem = {

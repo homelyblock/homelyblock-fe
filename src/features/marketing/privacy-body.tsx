@@ -18,11 +18,12 @@ export function PrivacyPolicyBody() {
     "privacyStore10",
     "privacyStore11",
     "privacyStore12",
+    "privacyStore13",
   ] as const;
 
   return (
     <PolicySection>
-      <LegalReviewNotice />
+      <LegalReviewNotice date="23 December 2026" />
       <h2>{t("legalPages.privacyCoverTitle")}</h2>
       <p>{t("legalPages.privacyCover")}</p>
       <OperatorBlock />
@@ -40,6 +41,7 @@ export function PrivacyPolicyBody() {
       <p>{t("legalPages.privacyWho")}</p>
       <h2>{t("legalPages.privacyShareTitle")}</h2>
       <p>{t("legalPages.privacyShare")}</p>
+      <p>{t("legalPages.privacySharePush")}</p>
       <h2>{t("legalPages.privacyKeepTitle")}</h2>
       <p>{t("legalPages.privacyKeep")}</p>
       <h2>{t("legalPages.privacySecurityTitle")}</h2>

@@ -1,10 +1,31 @@
 "use client";
 
+import { Languages } from "lucide-react";
+import { MenuSelect } from "@/components/ui/menu-select";
 import { LOCALE_LABELS, LOCALES, type Locale } from "./types.ts";
 import { useI18n } from "./provider.tsx";
 
-export function LanguageSwitcher({ className = "" }: { className?: string }) {
+export function LanguageSwitcher({
+  className = "",
+  variant = "control",
+}: {
+  className?: string;
+  /** "menu" shows a labelled row for use inside a menu. */
+  variant?: "control" | "menu";
+}) {
   const { locale, setLocale, t } = useI18n();
+
+  if (variant === "menu") {
+    return (
+      <MenuSelect
+        icon={Languages}
+        label={t("language.label")}
+        value={locale}
+        options={LOCALES.map((item) => ({ value: item, label: LOCALE_LABELS[item] }))}
+        onChange={setLocale}
+      />
+    );
+  }
 
   return (
     <label className="inline-flex min-w-0 shrink-0 items-center">

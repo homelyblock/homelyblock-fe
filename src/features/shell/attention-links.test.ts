@@ -3,20 +3,18 @@ import { describe, it } from "node:test";
 import {
   attentionStatusFilter,
   dashboardAttentionHref,
-  societyNavAttentionHref,
   withStatusQuery,
 } from "./attention-links.ts";
 
 describe("attentionStatusFilter", () => {
   it("maps visitors to PENDING for admin and resident", () => {
     assert.equal(
-      attentionStatusFilter("visitors", { canManage: true, source: "nav" }),
+      attentionStatusFilter("visitors", { canManage: true }),
       "PENDING",
     );
     assert.equal(
       attentionStatusFilter("visitors", {
         canManage: false,
-        source: "dashboard",
       }),
       "PENDING",
     );
@@ -27,7 +25,6 @@ describe("attentionStatusFilter", () => {
       attentionStatusFilter("visitors", {
         canManage: false,
         canGate: true,
-        source: "nav",
       }),
       null,
     );
@@ -35,7 +32,6 @@ describe("attentionStatusFilter", () => {
       attentionStatusFilter("visitors", {
         canManage: true,
         canGate: true,
-        source: "nav",
       }),
       "PENDING",
       "admins still deep-link to PENDING even though they can gate",
@@ -44,11 +40,11 @@ describe("attentionStatusFilter", () => {
 
   it("maps members to INVITED for managers only", () => {
     assert.equal(
-      attentionStatusFilter("members", { canManage: true, source: "nav" }),
+      attentionStatusFilter("members", { canManage: true }),
       "INVITED",
     );
     assert.equal(
-      attentionStatusFilter("members", { canManage: false, source: "nav" }),
+      attentionStatusFilter("members", { canManage: false }),
       null,
     );
   });
@@ -57,52 +53,30 @@ describe("attentionStatusFilter", () => {
     assert.equal(
       attentionStatusFilter("billing", {
         canManage: true,
-        source: "dashboard",
       }),
       "OVERDUE",
     );
     assert.equal(
       attentionStatusFilter("billing", {
         canManage: false,
-        source: "dashboard",
       }),
       null,
     );
   });
 
-  it("maps resident nav complaints to RESOLVED and leaves admin/dashboard unfiltered", () => {
-    assert.equal(
-      attentionStatusFilter("complaints", {
-        canManage: false,
-        source: "nav",
-      }),
-      "RESOLVED",
-    );
-    assert.equal(
-      attentionStatusFilter("complaints", {
-        canManage: false,
-        source: "dashboard",
-      }),
-      null,
-    );
-    assert.equal(
-      attentionStatusFilter("complaints", {
-        canManage: true,
-        source: "nav",
-      }),
-      null,
-    );
+  it("leaves complaints unfiltered because open work spans statuses", () => {
+    assert.equal(attentionStatusFilter("complaints", { canManage: false }), null);
+    assert.equal(attentionStatusFilter("complaints", { canManage: true }), null);
   });
 
   it("does not invent an unread filter for notices", () => {
     assert.equal(
-      attentionStatusFilter("notices", { canManage: true, source: "nav" }),
+      attentionStatusFilter("notices", { canManage: true }),
       null,
     );
     assert.equal(
       attentionStatusFilter("notices", {
         canManage: false,
-        source: "dashboard",
       }),
       null,
     );
@@ -163,62 +137,6 @@ describe("dashboardAttentionHref", () => {
     assert.equal(
       dashboardAttentionHref("soc", "notices", { canManage: false }),
       "/societies/soc/notices",
-    );
-  });
-});
-
-describe("societyNavAttentionHref", () => {
-  it("applies filters only when attention count is positive", () => {
-    const base = "/societies/soc/visitors";
-    assert.equal(
-      societyNavAttentionHref("soc", "visitors", {
-        canManage: true,
-        attentionCount: 0,
-        baseHref: base,
-      }),
-      base,
-    );
-    assert.equal(
-      societyNavAttentionHref("soc", "visitors", {
-        canManage: true,
-        attentionCount: 2,
-        baseHref: base,
-      }),
-      `${base}?status=PENDING`,
-    );
-  });
-
-  it("applies resident complaint RESOLVED filter from nav badges", () => {
-    assert.equal(
-      societyNavAttentionHref("soc", "complaints", {
-        canManage: false,
-        attentionCount: 1,
-        baseHref: "/societies/soc/complaints",
-      }),
-      "/societies/soc/complaints?status=RESOLVED",
-    );
-  });
-
-  it("leaves non-attention nav keys unchanged", () => {
-    assert.equal(
-      societyNavAttentionHref("soc", "overview", {
-        canManage: true,
-        attentionCount: 5,
-        baseHref: "/societies/soc",
-      }),
-      "/societies/soc",
-    );
-  });
-
-  it("does not force PENDING for guard visitor badges", () => {
-    assert.equal(
-      societyNavAttentionHref("soc", "visitors", {
-        canManage: false,
-        canGate: true,
-        attentionCount: 3,
-        baseHref: "/societies/soc/visitors",
-      }),
-      "/societies/soc/visitors",
     );
   });
 });

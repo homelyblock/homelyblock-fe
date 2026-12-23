@@ -4,14 +4,12 @@ import { useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getBrowserAccessToken } from "@/features/auth/browser-session";
 import { fetchAttention } from "@/features/dashboard/api";
-import type { AttentionCounts } from "@/features/dashboard/types";
 import { ApiError } from "@/services/api-client";
 
 const ATTENTION_STALE_MS = 30_000;
 
 /**
- * Single attention subscription for sidebar, bottom tabs, and dashboard.
- * Shared query key + staleTime avoids duplicate refetches across the shell.
+ * Work waiting in the society, for the dashboards. The bell has its own count.
  */
 export function useAttentionQuery(societyId: string) {
   const queryClient = useQueryClient();
@@ -35,10 +33,4 @@ export function useAttentionQuery(societyId: string) {
       return fetchAttention(token, societyId);
     },
   });
-}
-
-export function useAttentionCounts(
-  societyId: string,
-): AttentionCounts | undefined {
-  return useAttentionQuery(societyId).data?.counts;
 }

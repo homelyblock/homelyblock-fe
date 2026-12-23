@@ -24,14 +24,6 @@ const billing = readFileSync(
   join(root, "../../billing/components/billing-overview.tsx"),
   "utf8",
 );
-const sidebar = readFileSync(
-  join(root, "../../../components/layout/society-sidebar.tsx"),
-  "utf8",
-);
-const tabs = readFileSync(
-  join(root, "../../../components/layout/society-bottom-tabs.tsx"),
-  "utf8",
-);
 
 describe("attention deep-link wiring", () => {
   it("routes dashboard attention cards through dashboardAttentionHref", () => {
@@ -47,13 +39,6 @@ describe("attention deep-link wiring", () => {
     assert.match(billing, /useListStatusParam/);
     assert.match(members, /useListStatusParam/);
     assert.match(members, /member-status-filter/);
-  });
-
-  it("applies nav attention filters when badge counts are positive", () => {
-    assert.match(sidebar, /societyNavAttentionHref/);
-    assert.match(tabs, /societyNavAttentionHref/);
-    assert.match(sidebar, /canGate/);
-    assert.match(tabs, /canGate/);
   });
 
   it("keeps guard overview on visitor list deep links without community modules", () => {

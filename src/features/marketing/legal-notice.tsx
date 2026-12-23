@@ -6,11 +6,11 @@ import { readOperatorIdentity } from "@/features/marketing/operator";
 
 export const LEGAL_UPDATED = "18 November 2026";
 
-export function LegalReviewNotice() {
+export function LegalReviewNotice({ date = LEGAL_UPDATED }: { date?: string }) {
   const { t } = useI18n();
   return (
     <p className="rounded-xl border border-border bg-muted px-4 py-3 text-sm leading-6">
-      {t("detail.legalUpdated", { date: LEGAL_UPDATED })}
+      {t("detail.legalUpdated", { date })}
     </p>
   );
 }

@@ -98,9 +98,9 @@ export function AccountMenu({
           >
             {t("nav.profile")}
           </Link>
-          <div className="mt-1 space-y-2 border-t border-border px-2 pt-2 md:hidden">
-            <LanguageSwitcher className="h-10 w-full max-w-none" />
-            <ThemeSwitcher className="h-10 w-full max-w-none" />
+          <div className="mt-1 border-t border-border pt-1 md:hidden">
+            <LanguageSwitcher variant="menu" />
+            <ThemeSwitcher variant="menu" />
           </div>
           {pwa?.canInstall ? (
             <button

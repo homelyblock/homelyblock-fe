@@ -20,9 +20,10 @@ describe("societyNavKey", () => {
       "billing",
       "complaints",
       "services",
+      "settings",
     ]);
     const admin = visibleSocietyNav(true).map((item) => item.key);
-    assert.ok(admin.includes("settings"));
+    assert.equal(admin.at(-1), "settings");
     assert.ok(admin.includes("buildings"));
     assert.ok(admin.includes("members"));
     assert.ok(admin.includes("residents"));
@@ -41,7 +42,7 @@ describe("societyNavKey", () => {
       canAccessCommunityModules: false,
       canGate: true,
     }).map((item) => item.key);
-    assert.deepEqual(keys, ["overview", "visitors", "regularVisitors"]);
+    assert.deepEqual(keys, ["overview", "visitors", "regularVisitors", "settings"]);
   });
 
   it("hides household when the caller has no active membership", () => {

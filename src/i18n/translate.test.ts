@@ -15,7 +15,7 @@ describe("translations", () => {
   });
 
   it("interpolates and falls back to English", () => {
-    assert.equal(translate(en, "nav.pending", { count: 3 }), "3 needing attention");
+    assert.equal(translate(en, "notifications.bellUnread", { count: 3 }), "Notifications, 3 unread");
     assert.equal(t("hi", "nav.complaints"), "शिकायतें");
     assert.equal(t("mr", "missing.key"), "missing.key");
   });

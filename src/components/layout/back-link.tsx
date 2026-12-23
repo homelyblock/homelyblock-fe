@@ -10,6 +10,8 @@ type BackLinkProps = {
   labelKey: string;
   /** Page title shown beside the icon — uses the remaining row space. */
   title?: string;
+  /** Same, as a message key, for server pages that cannot translate. */
+  titleKey?: string;
   className?: string;
 };
 
@@ -17,8 +19,9 @@ type BackLinkProps = {
  * Compact back control: icon only (label is aria/title).
  * Pass `title` to fill the row after the icon instead of a separate page header.
  */
-export function BackLink({ href, labelKey, title, className }: BackLinkProps) {
+export function BackLink({ href, labelKey, title, titleKey, className }: BackLinkProps) {
   const { t } = useI18n();
+  const heading = title ?? (titleKey ? t(titleKey) : undefined);
   const translated = t(labelKey);
   const label = translated === labelKey ? labelKey : translated;
   const backLabel = t("common.backTo", { label });
@@ -33,8 +36,8 @@ export function BackLink({ href, labelKey, title, className }: BackLinkProps) {
       >
         <ArrowLeft aria-hidden className="size-4" strokeWidth={2.25} />
       </Link>
-      {title ? (
-        <h1 className="page-title min-w-0 flex-1 truncate">{title}</h1>
+      {heading ? (
+        <h1 className="page-title min-w-0 flex-1 truncate">{heading}</h1>
       ) : null}
     </div>
   );

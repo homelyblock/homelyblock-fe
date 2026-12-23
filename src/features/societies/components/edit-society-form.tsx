@@ -3,6 +3,7 @@
 import { useSubmitGuard } from "@/lib/use-submit-guard";
 import { useQueryClient } from "@tanstack/react-query";
 import { preservedSubmit } from "@/lib/form-submit";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { controlClassName } from "@/components/ui/control";
@@ -17,13 +18,20 @@ import type { SocietyDetail, SocietyStatus } from "../types";
 
 type EditSocietyFormProps = {
   society: SocietyDetail;
+  onCancel: () => void;
+  onSaved: () => void;
 };
 
-export function EditSocietyForm({ society }: EditSocietyFormProps) {
+export function EditSocietyForm({
+  society,
+  onCancel,
+  onSaved,
+}: EditSocietyFormProps) {
   const { t } = useI18n();
+  const router = useRouter();
   const queryClient = useQueryClient();
   const { pending, guard } = useSubmitGuard();
-  const [status, setStatus] = useState<"idle" | "error" | "success">("idle");
+  const [status, setStatus] = useState<"idle" | "error">("idle");
   const [message, setMessage] = useState<string | undefined>();
 
   function onSubmit(formData: FormData) {
@@ -51,12 +59,13 @@ export function EditSocietyForm({ society }: EditSocietyFormProps) {
           status: String(formData.get("status")) as SocietyStatus,
         });
 
-        setStatus("success");
-        setMessage(t("societyForm.updated"));
         await queryClient.invalidateQueries({
           queryKey: ["society", society.id],
         });
         await queryClient.invalidateQueries({ queryKey: ["societies"] });
+        // The society name in the sidebar and top bar comes from the server.
+        router.refresh();
+        onSaved();
       } catch (error) {
         setStatus("error");
         setMessage(
@@ -132,9 +141,19 @@ export function EditSocietyForm({ society }: EditSocietyFormProps) {
           <option value="ARCHIVED">{t("status.ARCHIVED")}</option>
         </select>
       </div>
-      <Button type="submit" disabled={pending}>
-        {pending ? t("societyForm.saving") : t("societyForm.save")}
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" disabled={pending}>
+          {pending ? t("societyForm.saving") : t("societyForm.save")}
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={pending}
+          onClick={onCancel}
+        >
+          {t("common.cancel")}
+        </Button>
+      </div>
     </form>
     </FormBusy>
   );

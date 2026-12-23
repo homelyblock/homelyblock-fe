@@ -150,26 +150,26 @@ export function AdminDashboardPanel({ societyId }: AdminDashboardProps) {
           </div>
         </div>
 
-        <div className="grid w-full gap-2 sm:grid-cols-3">
+        <div className="grid w-full grid-cols-3 gap-2">
           {setupLinks.map((item) => {
             const Icon = item.icon;
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className="flex min-h-11 items-center justify-between gap-2 rounded-xl border border-border/70 bg-[color-mix(in_oklch,var(--theme-surface-muted)_55%,transparent)] px-3 py-2.5 transition-colors hover:border-border hover:bg-muted/40"
+                className="flex min-h-11 min-w-0 flex-col-reverse items-center justify-center gap-0.5 rounded-xl border border-border/70 bg-[color-mix(in_oklch,var(--theme-surface-muted)_55%,transparent)] px-1.5 py-2.5 transition-colors hover:border-border hover:bg-muted/40 sm:flex-row sm:justify-between sm:gap-2 sm:px-3"
               >
-                <span className="flex min-w-0 items-center gap-2">
+                <span className="flex max-w-full min-w-0 items-center gap-2">
                   <Icon
                     aria-hidden
-                    className="size-4 shrink-0 text-muted-foreground"
+                    className="size-4 shrink-0 text-muted-foreground max-sm:hidden"
                     strokeWidth={2.25}
                   />
-                  <span className="truncate text-sm font-medium text-foreground">
+                  <span className="truncate text-xs font-medium text-foreground sm:text-sm">
                     {item.label}
                   </span>
                 </span>
-                <span className="shrink-0 text-sm font-semibold tabular-nums text-foreground">
+                <span className="shrink-0 text-base font-semibold tabular-nums text-foreground sm:text-sm">
                   {item.meta}
                 </span>
               </Link>
@@ -177,17 +177,17 @@ export function AdminDashboardPanel({ societyId }: AdminDashboardProps) {
           })}
         </div>
 
-        <div className="grid w-full gap-2 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid w-full grid-cols-2 gap-2 xl:grid-cols-4">
           {snapshot.map((item) => (
             <div
               key={item.label}
-              className="rounded-xl border border-border/60 bg-background/60 px-3 py-2.5"
+              className="min-w-0 rounded-xl border border-border/60 bg-background/60 px-3 py-2.5"
             >
               <p className="type-caption text-muted-foreground">{item.label}</p>
               <p className="mt-1 text-lg font-semibold tracking-tight text-foreground tabular-nums">
                 {item.value}
               </p>
-              <p className="mt-0.5 truncate text-xs text-muted-foreground">
+              <p className="mt-0.5 text-xs break-words text-muted-foreground sm:truncate">
                 {"hintValue" in item && item.hintValue
                   ? `${item.hint}: ${item.hintValue}`
                   : item.hint}

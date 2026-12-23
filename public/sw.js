@@ -4,6 +4,7 @@
 const CACHE_VERSION = "v2";
 const STATIC_CACHE = `hb-static-${CACHE_VERSION}`;
 const CACHE_PREFIX = "hb-static-";
+const IS_LOCAL = ["localhost", "127.0.0.1"].includes(self.location.hostname);
 
 const PRECACHE_URLS = [
   "/offline.html",
@@ -298,6 +299,10 @@ self.addEventListener("fetch", (event) => {
     );
     return;
   }
+
+  // `next dev` reuses chunk URLs when code changes, so a cached copy would be stale
+  // and break hydration. Production chunk names change with their content.
+  if (IS_LOCAL && url.pathname.startsWith("/_next/")) return;
 
   // Same-origin allowlisted static assets only: cache-first.
   if (isSafeStatic(url)) {

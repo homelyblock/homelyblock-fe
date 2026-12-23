@@ -10,9 +10,8 @@ const source = readFileSync(
 );
 
 describe("society bottom tabs readability", () => {
-  it("uses readable label and badge typography on phone tabs", () => {
+  it("uses readable label typography on phone tabs", () => {
     assert.match(source, /text-xs/);
-    assert.match(source, /text-\[11px\]/);
     assert.equal(source.includes("text-[10px]"), false);
     assert.equal(source.includes("text-[9px]"), false);
   });

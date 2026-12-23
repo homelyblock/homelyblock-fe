@@ -26,7 +26,6 @@ import {
   markNotificationRead,
 } from "../api";
 import { notificationText } from "../present";
-import { PushSettings } from "./push-settings";
 
 const PAGE_SIZE = 20;
 
@@ -51,10 +50,8 @@ export function NotificationsList({ societyId }: { societyId: string }) {
         limit: PAGE_SIZE,
       }),
   });
-  const refresh = () => {
-    void queryClient.invalidateQueries({ queryKey: ["notifications", societyId] });
-    void queryClient.invalidateQueries({ queryKey: ["attention", societyId] });
-  };
+  const refresh = () =>
+    queryClient.invalidateQueries({ queryKey: ["notifications", societyId] });
   const readOne = useMutation({
     mutationFn: async (id: string) =>
       markNotificationRead(await requireToken(), id),
@@ -93,8 +90,6 @@ export function NotificationsList({ societyId }: { societyId: string }) {
           {t("notifications.markFailed")}
         </p>
       ) : null}
-      <PushSettings />
-
       {query.isLoading ? (
         <LoadingSkeleton label={t("notifications.loading")} variant="list" />
       ) : query.isError ? (

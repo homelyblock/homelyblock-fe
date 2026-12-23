@@ -46,9 +46,6 @@ export const quickActionGridClassName =
   "grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-4";
 
 /** Secondary outline control aligned with surface tokens. */
-export const chromeButtonClassName =
-  "inline-flex size-11 shrink-0 items-center justify-center rounded-xl border border-border bg-[var(--theme-surface)] text-foreground shadow-sm hover:bg-muted/60";
-
 /** Search submit / clear icon button next to filter controls. */
 export const searchIconButtonClassName =
   "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-input bg-[var(--theme-input-background)] text-foreground shadow-sm hover:border-ring/40 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25 disabled:cursor-not-allowed disabled:opacity-60";

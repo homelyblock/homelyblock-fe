@@ -4,6 +4,7 @@ export const NAV_GROUPS = [
   "communication",
   "operations",
   "finance",
+  "settings",
 ] as const;
 
 export type NavGroup = (typeof NAV_GROUPS)[number];
@@ -14,15 +15,6 @@ export const SOCIETY_NAV_ITEMS = [
     href: (id: string) => `/societies/${id}`,
     label: "Home",
     adminOnly: false,
-    communityOnly: false,
-    gateAccessible: false,
-    group: "overview",
-  },
-  {
-    key: "settings",
-    href: (id: string) => `/societies/${id}/settings`,
-    label: "Society settings",
-    adminOnly: true,
     communityOnly: false,
     gateAccessible: false,
     group: "overview",
@@ -125,6 +117,15 @@ export const SOCIETY_NAV_ITEMS = [
     communityOnly: true,
     gateAccessible: false,
     group: "operations",
+  },
+  {
+    key: "settings",
+    href: (id: string) => `/societies/${id}/settings`,
+    label: "Settings",
+    adminOnly: false,
+    communityOnly: false,
+    gateAccessible: false,
+    group: "settings",
   },
 ] as const;
 

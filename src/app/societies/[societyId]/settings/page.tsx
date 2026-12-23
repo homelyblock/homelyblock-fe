@@ -1,9 +1,6 @@
-import { redirect } from "next/navigation";
 import { BackLink } from "@/components/layout/back-link";
-import {
-  directoryAccessRedirect,
-  loadCurrentSession,
-} from "@/features/shell/access";
+import { PushToggle } from "@/features/notifications/components/push-toggle";
+import { canManageSociety, loadCurrentSession } from "@/features/shell/access";
 import { SocietyDetailView } from "@/features/societies/components/society-detail";
 
 type PageProps = {
@@ -12,20 +9,23 @@ type PageProps = {
 
 export const instant = false;
 
+/** Open to every member: alerts are personal. Only managers can edit the society. */
 export default async function SocietySettingsPage({ params }: PageProps) {
   const { societyId } = await params;
   const { me } = await loadCurrentSession();
-  const destination = directoryAccessRedirect(me, societyId);
-  if (destination) redirect(destination);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <BackLink
         href={`/societies/${societyId}`}
         labelKey="nav.overview"
-        title="Society settings"
+        titleKey="nav.settings"
       />
-      <SocietyDetailView societyId={societyId} canEdit />
+      <SocietyDetailView
+        societyId={societyId}
+        canEdit={canManageSociety(me, societyId)}
+      />
+      <PushToggle />
     </div>
   );
 }

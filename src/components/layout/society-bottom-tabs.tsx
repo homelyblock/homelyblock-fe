@@ -15,11 +15,8 @@ import {
 import { useEffect, useRef } from "react";
 import { useViewportHidden } from "@/components/layout/use-viewport-hidden";
 import { SOCIETY_TABS_CLASS } from "@/components/layout/bottom-chrome";
-import { countForNav } from "@/features/shell/attention";
-import { societyNavAttentionHref } from "@/features/shell/attention-links";
 import {
   isMobilePrimaryTab,
-  mobileMoreNav,
   mobilePrimaryTabs,
   type MobilePrimaryTabKey,
 } from "@/features/shell/mobile-primary-nav";
@@ -29,7 +26,6 @@ import {
   type SocietyNavKey,
 } from "@/features/shell/nav-items";
 import { requestSocietyNavOpen } from "@/features/shell/society-nav-events";
-import { useAttentionCounts } from "@/features/shell/use-attention-counts";
 import { useI18n } from "@/i18n/provider";
 
 const TAB_ICONS: Record<MobilePrimaryTabKey, typeof LayoutDashboard> = {
@@ -84,13 +80,7 @@ export function SocietyBottomTabs({
   const active = societyNavKey(pathname, societyId);
   const navOptions = { includeHousehold, canAccessCommunityModules, canGate };
   const tabs = mobilePrimaryTabs(canManage, navOptions);
-  const moreItems = mobileMoreNav(canManage, navOptions);
-  const counts = useAttentionCounts(societyId);
   const moreActive = !isMobilePrimaryTab(active, canManage, navOptions);
-  const moreCount = moreItems.reduce(
-    (sum, item) => sum + countForNav(item.key, counts),
-    0,
-  );
 
   useEffect(() => {
     document.documentElement.classList.add(SOCIETY_TABS_CLASS);
@@ -111,25 +101,14 @@ export function SocietyBottomTabs({
           if (!item) return null;
           const Icon = TAB_ICONS[key as MobilePrimaryTabKey] ?? LayoutDashboard;
           const selected = active === key;
-          const count = countForNav(key, counts);
-          const href = societyNavAttentionHref(societyId, key, {
-            canManage,
-            canGate,
-            attentionCount: count,
-            baseHref: item.href(societyId),
-          });
           const label = tabLabel(key, item.label, t);
           const accessible = fullNavLabel(key, item.label, t);
           return (
             <li key={key} className="min-w-0">
               <Link
-                href={href}
+                href={item.href(societyId)}
                 aria-current={selected ? "page" : undefined}
-                aria-label={
-                  count > 0
-                    ? `${accessible} · ${t("nav.pending", { count })}`
-                    : accessible
-                }
+                aria-label={accessible}
                 className={`relative flex h-full flex-col items-center justify-center gap-0.5 px-0.5 text-xs font-medium leading-tight ${
                   selected
                     ? "text-primary"
@@ -148,11 +127,6 @@ export function SocietyBottomTabs({
                     className="size-5"
                     strokeWidth={selected ? 2.25 : 1.75}
                   />
-                  {count > 0 ? (
-                    <span className="attention-chip absolute -top-1.5 -right-2.5 min-h-5 min-w-5 px-1 text-[11px] leading-none">
-                      {count > 99 ? "99+" : count}
-                    </span>
-                  ) : null}
                 </span>
                 <span className="max-w-full truncate px-0.5">{label}</span>
               </Link>
@@ -165,11 +139,7 @@ export function SocietyBottomTabs({
             aria-controls="society-nav-drawer"
             aria-haspopup="dialog"
             aria-current={moreActive ? "page" : undefined}
-            aria-label={
-              moreCount > 0
-                ? `${t("shell.more")} · ${t("nav.pending", { count: moreCount })}`
-                : t("shell.more")
-            }
+            aria-label={t("shell.more")}
             className={`relative flex h-full w-full flex-col items-center justify-center gap-0.5 px-0.5 text-xs font-medium leading-tight ${
               moreActive
                 ? "text-primary"
@@ -189,11 +159,6 @@ export function SocietyBottomTabs({
                 className="size-5"
                 strokeWidth={moreActive ? 2.25 : 1.75}
               />
-              {moreCount > 0 ? (
-                <span className="attention-chip absolute -top-1.5 -right-2.5 min-h-5 min-w-5 px-1 text-[11px] leading-none">
-                  {moreCount > 99 ? "99+" : moreCount}
-                </span>
-              ) : null}
             </span>
             <span className="max-w-full truncate px-0.5">{t("shell.more")}</span>
           </button>

@@ -35,14 +35,12 @@ const noticesList = readFileSync(
 );
 
 describe("shared attention counts", () => {
-  it("uses one stale/refetch policy and is consumed by shell + dashboard", () => {
+  it("uses one stale/refetch policy and feeds the dashboard, not the navigation", () => {
     assert.match(hook, /staleTime:\s*ATTENTION_STALE_MS/);
     assert.match(hook, /refetchOnWindowFocus:\s*false/);
-    assert.match(sidebar, /useAttentionCounts/);
-    assert.match(tabs, /useAttentionCounts/);
     assert.match(admin, /useAttentionQuery/);
-    assert.equal(sidebar.includes("fetchAttention"), false);
-    assert.equal(tabs.includes("fetchAttention"), false);
+    assert.doesNotMatch(sidebar, /attention/i);
+    assert.doesNotMatch(tabs, /attention/i);
   });
 });
 

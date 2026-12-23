@@ -19,6 +19,17 @@ export async function fetchNotifications(
   return response.data;
 }
 
+export async function fetchUnreadCount(
+  accessToken: string,
+  societyId: string,
+): Promise<number> {
+  const response = await apiRequest<DataEnvelope<{ unread: number }>>(
+    `/api/v1/societies/${societyId}/notifications/unread-count`,
+    { accessToken },
+  );
+  return response.data.unread;
+}
+
 export async function markNotificationRead(
   accessToken: string,
   notificationId: string,

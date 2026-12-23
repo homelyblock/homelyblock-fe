@@ -23,12 +23,9 @@ import {
   UserRound,
   Users,
   Wrench,
+  X,
 } from "lucide-react";
 import { getBrowserAccessToken } from "@/features/auth/browser-session";
-import type { AttentionCounts } from "@/features/dashboard/types";
-
-import { countForNav } from "@/features/shell/attention";
-import { societyNavAttentionHref } from "@/features/shell/attention-links";
 import {
   NAV_GROUPS,
   visibleSocietyNav,
@@ -38,7 +35,6 @@ import {
 } from "@/features/shell/nav-items";
 import { publishSocietyContext } from "@/features/shell/society-context-events";
 import { SOCIETY_NAV_OPEN_EVENT } from "@/features/shell/society-nav-events";
-import { useAttentionCounts } from "@/features/shell/use-attention-counts";
 import { fetchSocieties } from "@/features/societies/api";
 import type { MembershipRole } from "@/features/societies/types";
 import { useI18n } from "@/i18n/provider";
@@ -84,7 +80,7 @@ const ICONS: Record<SocietyNavKey, typeof LayoutDashboard> = {
   services: Wrench,
 };
 
-const GROUP_LABEL: Record<Exclude<NavGroup, "overview">, string> = {
+const GROUP_LABEL: Record<Exclude<NavGroup, "overview" | "settings">, string> = {
   community: "nav.groupCommunity",
   communication: "nav.groupCommunication",
   operations: "nav.groupOperations",
@@ -118,7 +114,6 @@ export function SocietySidebar({
     canAccessCommunityModules,
     canGate,
   });
-  const counts = useAttentionCounts(societyId);
   const [openPath, setOpenPath] = useState<string | null>(null);
   const open = openPath === pathname;
   const collapsed = useSyncExternalStore(subscribeSidebar, sidebarCollapsed, () => false);
@@ -157,9 +152,6 @@ export function SocietySidebar({
       items={items}
       societyId={societyId}
       active={active}
-      counts={counts}
-      canManage={canManage}
-      canGate={canGate}
       collapsed={collapsed}
       onNavigate={() => setOpenPath(null)}
     />
@@ -180,24 +172,24 @@ export function SocietySidebar({
             role="dialog"
             aria-modal="true"
             aria-label={t("shell.more")}
-            className="motion-drawer absolute inset-y-0 left-0 flex w-[min(20rem,88vw)] flex-col border-r border-sidebar-border bg-sidebar pt-[env(safe-area-inset-top)] pb-[calc(4.5rem+env(safe-area-inset-bottom))] text-sidebar-foreground shadow-xl"
+            className="motion-drawer absolute inset-y-0 left-0 flex w-[min(20rem,88vw)] flex-col border-r border-sidebar-border bg-sidebar pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] text-sidebar-foreground shadow-xl"
           >
-            <div className="flex items-center justify-between gap-3 border-b border-sidebar-border bg-sidebar px-4 py-3">
-              <p className="text-sm font-semibold">{t("shell.more")}</p>
+            <div className="flex items-start gap-2 border-b border-sidebar-border bg-sidebar px-3 py-2.5">
+              <div className="min-w-0 flex-1">
+                <SocietySwitcher
+                  societyId={societyId}
+                  societyName={societyName}
+                  membershipRole={membershipRole}
+                />
+              </div>
               <button
                 type="button"
-                className="inline-flex h-11 items-center rounded-lg px-3 text-sm font-medium hover:bg-sidebar-accent"
+                className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg hover:bg-sidebar-accent"
+                aria-label={t("common.close")}
                 onClick={() => setOpenPath(null)}
               >
-                {t("common.close")}
+                <X aria-hidden className="size-5" />
               </button>
-            </div>
-            <div className="border-b border-sidebar-border bg-sidebar px-3 py-3">
-              <SocietySwitcher
-                societyId={societyId}
-                societyName={societyName}
-                membershipRole={membershipRole}
-              />
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto bg-sidebar">{nav}</div>
           </div>
@@ -402,18 +394,12 @@ function NavLinks({
   items,
   societyId,
   active,
-  counts,
-  canManage,
-  canGate,
   collapsed,
   onNavigate,
 }: {
   items: ReturnType<typeof visibleSocietyNav>;
   societyId: string;
   active: SocietyNavKey;
-  counts: AttentionCounts | undefined;
-  canManage: boolean;
-  canGate: boolean;
   collapsed: boolean;
   onNavigate: () => void;
 }) {
@@ -424,7 +410,7 @@ function NavLinks({
       {NAV_GROUPS.map((group) => {
         const groupItems = items.filter((item) => item.group === group);
         if (groupItems.length === 0) return null;
-        const labelKey = group === "overview" ? null : GROUP_LABEL[group];
+        const labelKey = group === "overview" || group === "settings" ? null : GROUP_LABEL[group];
         return (
           <div key={group}>
             {labelKey && !collapsed ? (
@@ -437,22 +423,15 @@ function NavLinks({
               {groupItems.map((item) => {
                 const Icon = ICONS[item.key];
                 const isActive = item.key === active;
-                const count = countForNav(item.key, counts);
                 const translated = t(`nav.${item.key}`);
                 const label = translated === `nav.${item.key}` ? item.label : translated;
-                const href = societyNavAttentionHref(societyId, item.key, {
-                  canManage,
-                  canGate,
-                  attentionCount: count,
-                  baseHref: item.href(societyId),
-                });
                 return (
                   <li key={item.key}>
                     <Link
-                      href={href}
+                      href={item.href(societyId)}
                       title={collapsed ? label : undefined}
                       aria-current={isActive ? "page" : undefined}
-                      aria-label={count > 0 ? `${label}, ${t("nav.pending", { count })}` : label}
+                      aria-label={label}
                       onClick={onNavigate}
                       data-active={isActive ? "true" : "false"}
                       className={
@@ -462,21 +441,9 @@ function NavLinks({
                       }
                     >
                       <Icon aria-hidden className="size-4 shrink-0" />
-                      {collapsed ? (
-                        count > 0 ? (
-                          <span className="sr-only">{count}</span>
-                        ) : null
-                      ) : (
+                      {collapsed ? null : (
                         <span className="min-w-0 flex-1 truncate">{label}</span>
                       )}
-                      {!collapsed && count > 0 ? (
-                        <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-semibold text-primary-foreground">
-                          {count > 99 ? "99+" : count}
-                        </span>
-                      ) : null}
-                      {collapsed && count > 0 ? (
-                        <span className="absolute ml-6 size-1.5 rounded-full bg-primary" aria-hidden />
-                      ) : null}
                     </Link>
                   </li>
                 );

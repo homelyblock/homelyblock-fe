@@ -73,9 +73,9 @@ describe("mobile UI foundation", () => {
     assert.match(css, /--theme-space-4/);
   });
 
-  it("wires mobile society nav trigger into the top bar", () => {
+  it("opens the phone menu only from the bottom tabs", () => {
     const topBar = read("components/layout/top-bar.tsx");
-    assert.match(topBar, /SocietyNavTrigger/);
+    assert.doesNotMatch(topBar, /SocietyNavTrigger|requestSocietyNavOpen/);
     assert.match(topBar, /app-chrome/);
   });
 });

@@ -65,6 +65,7 @@ describe("mobile primary nav", () => {
       "visitors",
       "regularVisitors",
       "services",
+      "settings",
     ]);
     assert.equal(isMobilePrimaryTab("complaints", false), true);
     assert.equal(isMobilePrimaryTab("visitors", false), false);
@@ -82,6 +83,7 @@ describe("mobile primary nav", () => {
     );
     assert.deepEqual(mobileMoreNav(false, guardOptions).map((item) => item.key), [
       "regularVisitors",
+      "settings",
     ]);
     assert.equal(assertMobileNavPartition(false, guardOptions), true);
     assert.equal(assertMobileNavPartition(false), true);

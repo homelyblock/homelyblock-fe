@@ -3,17 +3,28 @@
 import Link from "next/link";
 import { useEffect } from "react";
 import { Bell } from "lucide-react";
-import { useQueryClient } from "@tanstack/react-query";
-import { useAttentionQuery } from "@/features/shell/use-attention-counts";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { getBrowserAccessToken } from "@/features/auth/browser-session";
 import { useI18n } from "@/i18n/provider";
+import { fetchUnreadCount } from "../api";
 import { badgeLabel } from "../present";
 import { syncPush } from "../push";
 
-/** Uses the shell's attention poll, so the badge adds no extra requests. */
+const POLL_MS = 30_000;
+
 export function NotificationBell({ societyId }: { societyId: string }) {
   const { t, locale } = useI18n();
   const queryClient = useQueryClient();
-  const unread = useAttentionQuery(societyId).data?.unreadNotifications ?? 0;
+  const { data: unread = 0 } = useQuery({
+    // Shares the list's prefix, so marking something read refreshes the badge.
+    queryKey: ["notifications", societyId, "unread"],
+    staleTime: POLL_MS,
+    refetchInterval: POLL_MS,
+    queryFn: async () => {
+      const token = await getBrowserAccessToken();
+      return token ? fetchUnreadCount(token, societyId) : 0;
+    },
+  });
   const label =
     unread > 0
       ? t("notifications.bellUnread", { count: unread })
@@ -28,7 +39,6 @@ export function NotificationBell({ societyId }: { societyId: string }) {
     // The worker reports each push, so an open app updates at once.
     function onMessage(event: MessageEvent) {
       if ((event.data as { type?: string } | null)?.type !== "HB_PUSH") return;
-      void queryClient.invalidateQueries({ queryKey: ["attention"] });
       void queryClient.invalidateQueries({ queryKey: ["notifications"] });
     }
     navigator.serviceWorker.addEventListener("message", onMessage);
