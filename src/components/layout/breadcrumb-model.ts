@@ -10,6 +10,7 @@ const LABEL_KEYS: Record<string, string> = {
   household: "nav.household",
   residents: "nav.residents",
   notices: "nav.notices",
+  notifications: "notifications.title",
   visitors: "nav.visitors",
   regular: "nav.regularVisitors",
   billing: "nav.billing",

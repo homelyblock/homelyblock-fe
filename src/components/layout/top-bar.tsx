@@ -4,6 +4,8 @@ import { useRef } from "react";
 import { usePathname } from "next/navigation";
 import { useViewportHidden } from "@/components/layout/use-viewport-hidden";
 import { ThemeSwitcher } from "@/components/theme/theme-switcher";
+import { NotificationBell } from "@/features/notifications/components/notification-bell";
+import { societyIdFromPath } from "@/features/notifications/present";
 import { isSocietyAppPath } from "@/features/shell/society-nav-events";
 import { LanguageSwitcher } from "@/i18n/language-switcher";
 import { AccountMenu } from "./account-menu";
@@ -30,6 +32,7 @@ export function TopBar({
   useViewportHidden(crumbsRef, "mobile");
   const label = displayName || email || "Account";
   const societyApp = isSocietyAppPath(pathname);
+  const societyId = societyIdFromPath(pathname);
 
   return (
     <header className="app-chrome sticky top-0 z-30 border-b border-border pt-[env(safe-area-inset-top)] text-[var(--theme-top-nav-text)]">
@@ -49,6 +52,7 @@ export function TopBar({
             <ThemeSwitcher />
             <LanguageSwitcher className="max-w-28" />
           </div>
+          {societyId ? <NotificationBell societyId={societyId} /> : null}
           <AccountMenu
             label={label}
             email={email}

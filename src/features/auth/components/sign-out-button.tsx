@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { disablePushForSignOut } from "@/features/notifications/push";
 import { useI18n } from "@/i18n/provider";
 import { useSubmitGuard } from "@/lib/use-submit-guard";
 import { signOutAction } from "../actions";
@@ -21,6 +22,7 @@ export function SignOutButton({
         event.preventDefault();
         const data = new FormData(event.currentTarget);
         guard(async () => {
+          await disablePushForSignOut();
           await signOutAction(data);
         });
       }}

@@ -118,6 +118,52 @@ self.addEventListener("message", (event) => {
   }
 });
 
+self.addEventListener("push", (event) => {
+  let data = {};
+  try {
+    data = event.data?.json() ?? {};
+  } catch {
+    // Show the generic message below: browsers require a visible notification.
+  }
+  event.waitUntil(
+    (async () => {
+      await self.registration.showNotification(data.title || "HomelyBlock", {
+        body: data.body || "",
+        icon: "/icons/icon-192.png",
+        tag: data.tag,
+        data: { url: data.url },
+      });
+      const windows = await self.clients.matchAll({ type: "window" });
+      for (const client of windows) client.postMessage({ type: "HB_PUSH" });
+    })(),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  let target = "/societies";
+  try {
+    const url = new URL(event.notification.data?.url || target, self.location.origin);
+    if (url.origin === self.location.origin) target = url.href;
+  } catch {
+    // Fall back to the societies page.
+  }
+  event.waitUntil(
+    (async () => {
+      const [client] = await self.clients.matchAll({ type: "window" });
+      if (client) {
+        try {
+          await client.focus();
+          if (await client.navigate(target)) return;
+        } catch {
+          // The page cannot be reused, so open a new one.
+        }
+      }
+      await self.clients.openWindow(target);
+    })(),
+  );
+});
+
 function hostMatchesSuffix(hostname, suffix) {
   const host = hostname.toLowerCase();
   return host === suffix || host.endsWith(`.${suffix}`);

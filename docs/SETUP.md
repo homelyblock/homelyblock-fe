@@ -94,6 +94,32 @@ Leave `COMPLAINT_ATTACHMENT_STORAGE` unset unless complaint images are explicitl
 
 Leave `TRUSTED_PROXY_HOPS` at `0` unless every request reaches the API through a known reverse proxy and clients cannot open the API port directly.
 
+## Notifications
+
+In-app notifications need only the migration. Everything below is optional and has no per-message charge.
+
+Push alerts on phones and computers need three API variables, set together or not at all. Generate them once per environment from `homelyblock-be`:
+
+```bash
+npm run vapid:generate
+```
+
+Set `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and `VAPID_SUBJECT` (a `mailto:` or `https:` contact). Keep the private key secret. Changing the keys later means everyone has to turn alerts on again. The frontend needs no new variable. The service worker is not registered in local development unless `NEXT_PUBLIC_PWA_DEV=1`.
+
+Bill reminders and the 90-day cleanup run when something calls the daily job. Set `NOTIFICATION_JOB_SECRET` (at least 16 characters) on the API, then schedule one call a day. With Supabase, enable the `pg_cron` and `pg_net` extensions and run this in the SQL editor (03:30 UTC is 9:00 am in India):
+
+```sql
+select cron.schedule('homelyblock-daily-notifications', '30 3 * * *', $$
+  select net.http_post(
+    url := 'https://<api-host>/api/v1/jobs/notifications/daily',
+    headers := '{"Content-Type": "application/json", "x-job-key": "<NOTIFICATION_JOB_SECRET>"}'::jsonb,
+    timeout_milliseconds := 120000
+  );
+$$);
+```
+
+Each reminder is sent once, so running the job twice in a day is safe.
+
 ## Production database
 
 Take a backup before migrating a database that already has society data.
